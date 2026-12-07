@@ -499,15 +499,54 @@ def profile():
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         whatsapp = request.form.get("whatsapp", "").strip()
+        default_location = request.form.get("default_location", "").strip()
 
         if not name or not whatsapp:
             flash("Nama dan nomor WhatsApp tidak boleh kosong.", "danger")
         else:
             user.name = name
             user.whatsapp = whatsapp
+            if default_location:
+                user.default_location = default_location[:140]
             db.session.commit()
             session["user_name"] = user.name
             flash("Profil berhasil diperbarui.", "success")
         return redirect(url_for("customer.profile"))
 
     return render_template("customer/profile.html", user=user)
+
+
+@customer_bp.route("/profile/password", methods=["POST"])
+@customer_required
+def update_password():
+    user = get_current_user()
+    current_password = request.form.get("current_password", "")
+    new_password = request.form.get("new_password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if user.has_local_password:
+        if not current_password or not user.check_password(current_password):
+            flash("Password saat ini tidak sesuai.", "danger")
+            return redirect(url_for("customer.profile"))
+
+    if len(new_password) < 6:
+        flash("Password baru minimal 6 karakter.", "danger")
+        return redirect(url_for("customer.profile"))
+
+    if new_password != confirm_password:
+        flash("Konfirmasi password baru tidak cocok.", "danger")
+        return redirect(url_for("customer.profile"))
+
+    first_time = not user.has_local_password
+    user.set_password(new_password)
+    user.has_local_password = True
+    db.session.commit()
+
+    if first_time:
+        flash(
+            f"Password berhasil ditambahkan! Lain kali Anda bisa login langsung pakai email {user.email} tanpa SSO UI.",
+            "success",
+        )
+    else:
+        flash("Password berhasil diperbarui.", "success")
+    return redirect(url_for("customer.profile"))

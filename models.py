@@ -43,6 +43,7 @@ class User(db.Model):
     name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(256), nullable=False)
+    has_local_password = db.Column(db.Boolean, nullable=False, default=True)
     whatsapp = db.Column(db.String(30), nullable=True)
     npm = db.Column(db.String(30), nullable=True, index=True)
     fakultas_org = db.Column(db.String(100), nullable=True)

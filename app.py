@@ -1,6 +1,7 @@
 import os
 import socket
 from flask import Flask, session
+from sqlalchemy import text
 from models import db
 from seed import seed_database
 from routes import auth_bp, customer_bp, merchant_bp, api_bp
@@ -67,9 +68,28 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        _ensure_schema()
         seed_database()
 
     return app
+
+
+def _ensure_schema():
+    """Safely add newly introduced columns to existing local SQLite tables."""
+    try:
+        cols = {
+            row[1]
+            for row in db.session.execute(text("PRAGMA table_info(users)")).fetchall()
+        }
+        if "has_local_password" not in cols:
+            db.session.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN has_local_password BOOLEAN NOT NULL DEFAULT 1"
+                )
+            )
+            db.session.commit()
+    except Exception:
+        db.session.rollback()
 
 
 def _get_lan_ip():

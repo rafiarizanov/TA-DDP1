@@ -27,7 +27,7 @@
   </div>
   {% endif %}
 
-  <!-- Wireframe Settings Form -->
+  <!-- Profile Details Form -->
   <form method="post" action="{{ url_for('customer.profile') }}" class="bento-card rounded-[24px] p-5 space-y-4">
     <h2 class="font-display text-sm font-extrabold text-[#0B0E17]">{{ t('my_profile') }}</h2>
     <div>
@@ -42,8 +42,59 @@
         class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
     </div>
 
+    <div>
+      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Lokasi Default</label>
+      <input name="default_location" type="text" value="{{ user.default_location or 'Gedung Baru Fasilkom UI' }}" placeholder="Gedung Baru Fasilkom UI"
+        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+    </div>
+
     <button type="submit" class="w-full py-3 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold transition shadow-sm">
       {{ t('save_changes') }}
+    </button>
+  </form>
+
+  <!-- Set / Change Local Password (SSO-friendly: no email input required) -->
+  <form method="post" action="{{ url_for('customer.update_password') }}" class="bento-card rounded-[24px] p-5 space-y-3.5">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <h2 class="font-display text-sm font-extrabold text-[#0B0E17]">
+          {{ 'Ubah Password' if user.has_local_password else 'Tambah Password Login Langsung' }}
+        </h2>
+        <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+          {% if user.has_local_password %}
+            Perbarui password untuk login dengan <strong class="text-[#0B0E17]">{{ user.email }}</strong>.
+          {% else %}
+            Atur password baru agar lain kali bisa langsung login memakai <strong class="text-[#3B7BFF]">{{ user.email }}</strong> tanpa SSO UI.
+          {% endif %}
+        </p>
+      </div>
+      {% if not user.has_local_password %}
+        <span class="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-extrabold shrink-0">SSO UI</span>
+      {% endif %}
+    </div>
+
+    {% if user.has_local_password %}
+    <div>
+      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Password Saat Ini</label>
+      <input name="current_password" type="password" required placeholder="••••••••"
+        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+    </div>
+    {% endif %}
+
+    <div>
+      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Password Baru</label>
+      <input name="new_password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+    </div>
+
+    <div>
+      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Konfirmasi Password Baru</label>
+      <input name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password baru"
+        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+    </div>
+
+    <button type="submit" class="w-full py-3 rounded-full bg-[#3B7BFF] hover:bg-[#2563EB] text-white text-xs font-bold transition shadow-sm">
+      {{ 'Simpan Password Baru' if user.has_local_password else 'Aktifkan Login Password' }}
     </button>
   </form>
 
