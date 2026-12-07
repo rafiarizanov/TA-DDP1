@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ t('order_history_title') }} - CanChill{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="font-display text-2xl font-extrabold text-slate-900">{{ t('order_history_title') }}</h1>
+      <p class="text-sm text-slate-500">{{ t('order_history_sub') }}</p>
+    </div>
+    <a href="{{ url_for('customer.catalog') }}" class="px-4 py-2 rounded-xl bg-[#0055D4] text-white text-xs font-bold hover:bg-[#0044AD]">{{ t('order_again') }}</a>
+  </div>
+
+  {% if not orders %}
+    <div class="bento-card rounded-2xl p-10 text-center space-y-3">
+      <h2 class="font-display font-bold text-slate-900 text-lg">{{ t('no_orders_title') }}</h2>
+      <p class="text-sm text-slate-500">{{ t('no_orders_desc') }}</p>
+      <a href="{{ url_for('customer.catalog') }}" class="inline-block px-5 py-2.5 rounded-xl bg-[#0055D4] text-white text-sm font-bold">{{ t('explore_stalls') }}</a>
+    </div>
+  {% else %}
+    <div class="space-y-4">
+      {% for order in orders %}
+      <a href="{{ url_for('customer.order_tracking', order_code=order.order_code) }}"
+         class="block bento-card bento-card-hover rounded-2xl p-5 hover:border-[#0055D4] transition">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-mono font-black text-base shrink-0">
+              {{ order.queue_code }}
+            </span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-base text-slate-900">{{ order.stall.name }}</span>
+                {% if order.order_time_type == 'PREORDER' %}
+                  <span class="px-2 py-0.5 rounded bg-[#FFD100] text-slate-900 text-[10px] font-extrabold">PRE-ORDER {{ order.scheduled_time }}</span>
+                {% endif %}
+                {% if order.is_group_order %}
+                  <span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0055D4] text-[10px] font-bold">Group Order</span>
+                {% endif %}
+              </div>
+              <span class="block text-xs text-slate-400 font-mono">{{ order.order_code }} &bull; {{ order.created_at.strftime('%d %b %Y, %H:%M') if order.created_at else '' }}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">{{ order.payment_status }}</span>
+            {% set badge_cls = 'bg-blue-50 text-[#0055D4]' if order.order_status == 'Selesai' else ('bg-red-50 text-red-600' if order.order_status == 'Dibatalkan' else 'bg-amber-50 text-amber-800') %}
+            <span class="px-3 py-1 rounded-full text-xs font-bold {{ badge_cls }}">
+              {{ t_status(order.order_status) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-between text-sm">
+          <div class="text-slate-600 text-xs">
+            <span>{{ order.items|length }} {{ t('menu_types') }}</span> &bull;
+            <span>{{ order.delivery_location }}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-slate-900">{{ order.total_amount|rupiah }}</span>
+            <span class="text-xs font-bold text-[#0055D4]">{{ t('track') }} &rarr;</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

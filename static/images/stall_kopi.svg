@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6E9D7"/>
+      <stop offset="100%" stop-color="#E8D2B5"/>
+    </linearGradient>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8EFE4"/>
+      <stop offset="35%" stop-color="#C98A55"/>
+      <stop offset="80%" stop-color="#6F3E1D"/>
+      <stop offset="100%" stop-color="#4A2511"/>
+    </linearGradient>
+    <linearGradient id="toast" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E7A757"/>
+      <stop offset="100%" stop-color="#B96F28"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="140" cy="90" r="90" fill="#FFFFFF" opacity="0.35"/>
+  <circle cx="670" cy="370" r="120" fill="#D5B289" opacity="0.35"/>
+  <!-- Wooden coaster -->
+  <ellipse cx="265" cy="340" rx="115" ry="28" fill="#8C5832" opacity="0.3"/>
+  <!-- Iced Coffee Cup -->
+  <path d="M190 120 L340 120 L320 330 Q318 345 300 345 L230 345 Q212 345 210 330 Z" fill="url(#coffee)" stroke="#FFFFFF" stroke-width="5"/>
+  <rect x="182" y="108" width="166" height="18" rx="9" fill="#FFFFFF" opacity="0.92"/>
+  <!-- Ice cubes -->
+  <rect x="215" y="138" width="38" height="36" rx="8" fill="#FFFFFF" opacity="0.45" transform="rotate(-12 234 156)"/>
+  <rect x="268" y="142" width="40" height="36" rx="8" fill="#FFFFFF" opacity="0.4" transform="rotate(14 288 160)"/>
+  <rect x="238" y="176" width="36" height="34" rx="8" fill="#FFFFFF" opacity="0.32" transform="rotate(6 256 193)"/>
+  <!-- Straw -->
+  <rect x="278" y="40" width="12" height="170" rx="6" fill="#00B14F" transform="rotate(11 284 125)"/>
+  <!-- Palm sugar swirl -->
+  <path d="M214 290 Q245 270 270 295 T323 288 L320 330 Q318 345 300 345 L230 345 Q212 345 210 330 Z" fill="#4A2511" opacity="0.75"/>
+  <!-- Plate for Toast -->
+  <ellipse cx="535" cy="305" rx="185" ry="62" fill="#FFFFFF" stroke="#E5DDD3" stroke-width="4"/>
+  <ellipse cx="535" cy="300" rx="145" ry="44" fill="#FAF7F2"/>
+  <!-- Kaya Toast slices -->
+  <rect x="425" y="165" width="145" height="125" rx="18" fill="url(#toast)" transform="rotate(-8 495 227)"/>
+  <rect x="440" y="180" width="115" height="95" rx="12" fill="#FCE5B8" transform="rotate(-8 495 227)"/>
+  <rect x="485" y="185" width="150" height="125" rx="18" fill="url(#toast)" transform="rotate(6 560 247)"/>
+  <rect x="500" y="200" width="120" height="95" rx="12" fill="#FCE5B8" transform="rotate(6 560 247)"/>
+  <!-- Kaya jam & butter pat -->
+  <rect x="515" y="218" width="90" height="58" rx="10" fill="#77B255" opacity="0.85" transform="rotate(6 560 247)"/>
+  <rect x="542" y="232" width="38" height="28" rx="5" fill="#FFE066" transform="rotate(6 560 247)"/>
+  <!-- Coffee beans -->
+  <ellipse cx="145" cy="330" rx="14" ry="9" fill="#4A2511" transform="rotate(-25 145 330)"/>
+  <ellipse cx="385" cy="360" rx="12" ry="8" fill="#4A2511" transform="rotate(20 385 360)"/>
+  <ellipse cx="660" cy="180" rx="12" ry="8" fill="#6F3E1D" transform="rotate(-15 660 180)"/>
+</svg>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ t('merchant_login_title') }} - CanChill{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-10 sm:py-12">
+  <div class="bento-card rounded-2xl p-6 sm:p-8">
+    <div class="text-center mb-6 space-y-2">
+      <div class="font-display text-3xl font-extrabold tracking-tight">
+        <span class="text-[#0055D4]">Can</span><span class="text-[#DC2626]">Chill</span>
+      </div>
+      <span class="inline-block px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">{{ t('merchant_portal_badge') }}</span>
+      <h1 class="font-display text-xl font-extrabold text-slate-900">{{ t('merchant_login_title') }}</h1>
+      <p class="text-sm text-slate-500">{{ t('merchant_login_sub') }}</p>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.merchant_login') }}" class="space-y-4">
+      <div>
+        <label for="merchant-email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">{{ t('merchant_email') }}</label>
+        <input id="merchant-email" name="email" type="email" required value="{{ email|default('') }}"
+          placeholder="penjual1@kantin.com"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+      </div>
+
+      <div>
+        <label for="merchant-password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">{{ t('password') }}</label>
+        <input id="merchant-password" name="password" type="password" required
+          placeholder="{{ t('password_placeholder') }}"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white font-bold text-sm transition">
+        {{ t('login_to_merchant_dash') }}
+      </button>
+    </form>
+
+    <div class="mt-4 text-center text-xs text-slate-500">
+      {{ t('want_to_order') }} <a href="{{ url_for('auth.login') }}" class="text-[#0055D4] font-bold hover:underline">{{ t('login_as_customer') }}</a>
+    </div>
+
+    <!-- Akun Demo Testing Penjual -->
+    <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wide text-[#0055D4]">{{ t('demo_merchant_box_title') }}</span>
+        <span class="text-[11px] text-slate-500">Pass: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">password123</code></span>
+      </div>
+      <p class="text-[11px] text-slate-500 mb-2">{{ t('demo_merchant_box_sub') }}</p>
+      <div class="space-y-1.5">
+        {% for m in demo_merchants %}
+        <button type="button" onclick="fillMerchant('{{ m.email }}', '{{ m.password }}')"
+          class="w-full text-left px-3 py-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-[#0055D4] text-xs flex items-center justify-between transition">
+          <div class="truncate">
+            <span class="font-bold text-slate-800 block">{{ m.stall.name }}</span>
+            <span class="text-[11px] text-slate-500">{{ m.email }}</span>
+          </div>
+          <span class="text-[#0055D4] font-bold text-xs shrink-0 ml-2">{{ t('choose') }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function fillMerchant(email, password) {
+    document.getElementById('merchant-email').value = email;
+    document.getElementById('merchant-password').value = password;
+    showToast('{{ t("login_to_merchant_dash") }}: ' + email, 'info');
+  }
+</script>
+{% endblock %}

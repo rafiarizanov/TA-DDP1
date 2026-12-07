@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t('my_profile') }} - CanChill{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 py-8">
+  <div class="bento-card rounded-2xl p-6 sm:p-8 space-y-6">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-2xl bg-[#0055D4] text-white font-extrabold text-2xl flex items-center justify-center">
+        {{ user.name[0]|upper }}
+      </div>
+      <div>
+        <h1 class="font-display text-xl font-extrabold text-slate-900">{{ user.name }}</h1>
+        <p class="text-sm text-slate-500">{{ user.email }}</p>
+      </div>
+    </div>
+
+    {% if user.npm or user.fakultas_org %}
+    <div class="p-4 rounded-xl bg-yellow-50 border border-yellow-300 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div>
+        <span class="text-slate-500 block font-semibold">{{ t('npm_label') }}</span>
+        <span class="font-extrabold text-slate-900">{{ user.npm or '-' }}</span>
+      </div>
+      <div>
+        <span class="text-slate-500 block font-semibold">{{ t('faculty_label') }}</span>
+        <span class="font-extrabold text-slate-900">{{ user.fakultas_org or '-' }}</span>
+      </div>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('customer.profile') }}" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">{{ t('full_name') }}</label>
+        <input name="name" type="text" required value="{{ user.name }}"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">{{ t('whatsapp_number') }}</label>
+        <input name="whatsapp" type="text" required value="{{ user.whatsapp or '' }}" placeholder="0812xxxxxxxx"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <a href="{{ url_for('auth.logout') }}" class="px-4 py-2.5 rounded-xl bg-red-50 text-[#DC2626] text-sm font-bold hover:bg-red-100 transition">{{ t('logout_account') }}</a>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white text-sm font-bold transition">
+          {{ t('save_changes') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}{{ stall.name }} - CanChill{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- Breadcrumb & Smart Filters -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-xs text-slate-500">
+      <a href="{{ url_for('customer.catalog') }}" class="hover:text-[#0055D4] font-bold">&larr; {{ t('back_to_catalog') }}</a>
+      <span>/</span>
+      <span class="text-slate-900 font-semibold truncate">{{ stall.name }}</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{{ url_for('customer.stall_detail', slug=stall.slug, rec='all') }}"
+         class="px-3 py-1.5 rounded-lg text-xs font-bold border {{ 'bg-[#0055D4] text-white border-[#0055D4]' if rec_filter == 'all' else 'bg-white text-slate-700 border-slate-200' }}">
+        {{ t('filter_all') }}
+      </a>
+      <a href="{{ url_for('customer.stall_detail', slug=stall.slug, rec='under15') }}"
+         class="px-3 py-1.5 rounded-lg text-xs font-bold border {{ 'bg-[#0055D4] text-white border-[#0055D4]' if rec_filter == 'under15' else 'bg-white text-slate-700 border-slate-200' }}">
+        {{ t('filter_under15') }}
+      </a>
+      <a href="{{ url_for('customer.stall_detail', slug=stall.slug, rec='healthy') }}"
+         class="px-3 py-1.5 rounded-lg text-xs font-bold border {{ 'bg-emerald-600 text-white border-emerald-600' if rec_filter == 'healthy' else 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
+        {{ t('filter_healthy') }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Stall Header Card -->
+  <section class="bento-card rounded-2xl overflow-hidden">
+    <div class="relative h-48 sm:h-60 bg-slate-100">
+      <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/20 to-transparent"></div>
+      <div class="absolute bottom-4 left-4 right-4 text-white flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-md bg-white text-slate-900 text-xs font-extrabold">Gerai {{ stall.stall_code }}</span>
+            {% if stall.badge %}
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold {{ 'bg-[#0055D4]' if stall.badge == 'Promo' else 'bg-[#DC2626]' }} text-white">{{ t_badge(stall.badge) }}</span>
+            {% endif %}
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold {{ 'bg-emerald-600' if stall.is_open else 'bg-red-600' }}">
+              {{ t('open_now') if stall.is_open else t('closed_now') }}
+            </span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">{{ stall.name }}</h1>
+          <p class="text-xs sm:text-sm text-white/90">{{ stall.category }}</p>
+        </div>
+        <div class="flex items-center gap-2 bg-white text-slate-900 px-3 py-2 rounded-xl border border-slate-200 self-start sm:self-auto">
+          <span class="text-amber-500 text-base">&#9733;</span>
+          <span class="font-extrabold text-sm">{{ "%.1f"|format(stall.rating) }}</span>
+          <span class="text-xs text-slate-500">({{ stall.review_count }} {{ t('reviews') }})</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+      <p class="text-sm text-slate-600 max-w-2xl">{{ stall.description }}</p>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700 shrink-0">
+        <span class="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200">{{ t('open_hours') }} {{ stall.open_hours }}</span>
+        <span class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-[#0055D4]">{{ stall.delivery_time }} ({{ stall.distance }})</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Group Order Quick Bar -->
+  <section class="bento-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ 'border-[#0055D4] bg-blue-50/30' if cart_group_mode else '' }}">
+    <div>
+      <span class="font-bold text-sm text-slate-900">{{ t('group_order_banner_title') }}</span>
+      <span class="block text-xs text-slate-500">{{ t('group_order_banner_sub') }}</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% if cart_group_mode %}
+      <input id="stall-member-input" type="text" value="{{ cart_active_member }}" placeholder="{{ t('member_name_placeholder') }}"
+        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold w-36 focus:outline-none focus:border-[#0055D4]" />
+      <button type="button" onclick="setActiveGroupMember(document.getElementById('stall-member-input').value)"
+        class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">
+        {{ t('set_member_btn') }}
+      </button>
+      {% endif %}
+      <button type="button" onclick="toggleGroupMode({{ 'false' if cart_group_mode else 'true' }})"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition {{ 'bg-[#0055D4] text-white border-[#0055D4]' if cart_group_mode else 'bg-white text-slate-700 border-slate-300 hover:border-[#0055D4]' }}">
+        {{ t('group_mode_on') if cart_group_mode else t('group_mode_off') }}
+      </button>
+    </div>
+  </section>
+
+  <!-- Menu List Grouped by Category -->
+  <div class="space-y-8">
+    {% for cat_name, items in grouped_menus.items() %}
+    <section id="cat-{{ loop.index }}" class="space-y-3 scroll-mt-24">
+      <h2 class="font-display text-lg font-extrabold text-slate-900 flex items-center gap-2">
+        <span>{{ cat_name }}</span>
+        <span class="text-xs font-semibold text-slate-400">({{ items|length }})</span>
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for menu in items %}
+        {% set orderable = menu.is_orderable() and stall.is_open %}
+        <div class="bento-card rounded-xl p-4 flex justify-between gap-4 {{ 'opacity-65' if not orderable else 'hover:border-[#0055D4]/60 transition' }}">
+          <div class="flex-1 min-w-0 flex flex-col justify-between cursor-pointer"
+               {% if orderable %}
+               onclick='openMenuModal({{ {
+                 "id": menu.id,
+                 "name": menu.name,
+                 "price": menu.price,
+                 "description": menu.description,
+                 "stock": menu.stock,
+                 "image_url": menu.image_url,
+                 "variants": menu.variant_list()
+               }|tojson }})'
+               {% endif %}>
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 class="font-bold text-slate-900 text-base leading-snug">{{ menu.name }}</h3>
+                {% if menu.is_healthy %}
+                  <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">{{ t('healthy_badge') }}</span>
+                {% endif %}
+                {% if menu.price <= 15000 %}
+                  <span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0055D4] text-[10px] font-bold">{{ t('under15_badge') }}</span>
+                {% endif %}
+              </div>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">{{ menu.description }}</p>
+              {% if menu.variant_list() %}
+                <p class="text-[11px] text-[#0055D4] font-medium mt-1.5">{{ t('variants_available_prefix') }} {{ menu.variant_list()|length }} {{ t('variants_available_suffix') }}</p>
+              {% endif %}
+            </div>
+
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <span class="font-extrabold text-base text-slate-900">{{ menu.price|rupiah }}</span>
+              <span class="text-[11px] {{ 'text-slate-400' if menu.is_orderable() else 'text-red-600 font-bold' }}">
+                {{ (t('stock_prefix') ~ ' ' ~ menu.stock) if menu.is_orderable() else t('out_of_stock') }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end justify-between shrink-0 gap-2">
+            <img src="{{ menu.image_url }}" alt="{{ menu.name }}"
+                 {% if orderable %}
+                 onclick='openMenuModal({{ {
+                   "id": menu.id,
+                   "name": menu.name,
+                   "price": menu.price,
+                   "description": menu.description,
+                   "stock": menu.stock,
+                   "image_url": menu.image_url,
+                   "variants": menu.variant_list()
+                 }|tojson }})'
+                 {% endif %}
+                 class="w-24 h-24 rounded-xl object-contain bg-slate-50 p-1 border border-slate-100 {{ 'cursor-pointer' if orderable else '' }}" />
+
+            {% if orderable %}
+              <button type="button"
+                onclick='openMenuModal({{ {
+                  "id": menu.id,
+                  "name": menu.name,
+                  "price": menu.price,
+                  "description": menu.description,
+                  "stock": menu.stock,
+                  "image_url": menu.image_url,
+                  "variants": menu.variant_list()
+                }|tojson }})'
+                class="w-full px-3 py-1.5 rounded-lg bg-[#0055D4] hover:bg-[#0044AD] text-white text-xs font-bold transition">
+                {{ t('add_plus') }}
+              </button>
+            {% else %}
+              <span class="w-full text-center px-3 py-1.5 rounded-lg bg-slate-200 text-slate-500 text-xs font-bold">
+                {{ t('closed_short') if not stall.is_open else t('out_of_stock') }}
+              </span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% else %}
+    <div class="bento-card rounded-2xl p-10 text-center space-y-2">
+      <h3 class="font-bold text-slate-800">{{ t('no_results_title') }}</h3>
+      <a href="{{ url_for('customer.stall_detail', slug=stall.slug) }}" class="inline-block px-4 py-2 rounded-xl bg-[#0055D4] text-white text-xs font-bold">{{ t('reset_filter') }}</a>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<!-- Floating Cart Bar -->
+<div id="floating-cart-bar" class="{{ '' if totals.total_qty > 0 else 'hidden' }} fixed bottom-20 md:bottom-6 inset-x-0 z-30 px-4 pointer-events-none">
+  <div class="max-w-xl mx-auto pointer-events-auto">
+    <a href="{{ url_for('customer.cart_page') }}" class="flex items-center justify-between px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white shadow-xl border border-slate-700 transition">
+      <div class="flex items-center gap-3">
+        <span data-cart-count class="w-7 h-7 rounded-lg bg-[#0055D4] flex items-center justify-center font-extrabold text-sm">{{ totals.total_qty }}</span>
+        <div class="leading-tight">
+          <span class="block text-xs text-slate-300">{{ t('view_cart') }} {{ '(Group)' if cart_group_mode else '' }}</span>
+          <span data-floating-stall class="block text-sm font-bold truncate max-w-[200px]">{{ cart.stall_name or stall.name }}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 font-extrabold text-sm">
+        <span data-cart-subtotal>{{ totals.subtotal|rupiah }}</span>
+        <span>&rarr;</span>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

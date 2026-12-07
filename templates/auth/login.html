@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login_title') }}{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-10 sm:py-14">
+  <div class="bento-card rounded-2xl p-6 sm:p-8">
+    <div class="text-center mb-6 space-y-2">
+      <div class="font-display text-3xl font-extrabold tracking-tight">
+        <span class="text-[#0055D4]">Can</span><span class="text-[#DC2626]">Chill</span>
+      </div>
+      <h1 class="font-display text-xl font-extrabold text-slate-900">{{ t('login_title') }}</h1>
+      <p class="text-sm text-slate-500">{{ t('login_sub') }}</p>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" class="space-y-4">
+      <div>
+        <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">{{ t('email') }}</label>
+        <input id="login-email" name="email" type="email" required value="{{ email|default('') }}"
+          placeholder="nama@ui.ac.id"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+      </div>
+
+      <div>
+        <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">{{ t('password') }}</label>
+        <input id="login-password" name="password" type="password" required
+          placeholder="{{ t('password_placeholder') }}"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white font-bold text-sm transition">
+        {{ t('login_now') }}
+      </button>
+    </form>
+
+    <!-- SSO UI CAS Login Section -->
+    <div class="my-5 flex items-center gap-3">
+      <div class="flex-1 h-px bg-slate-200"></div>
+      <span class="text-[11px] font-medium text-slate-400">{{ t('or_sso') }}</span>
+      <div class="flex-1 h-px bg-slate-200"></div>
+    </div>
+
+    <div class="space-y-2">
+      <a href="{{ url_for('auth.login_sso') }}"
+         class="w-full py-3 px-4 rounded-xl bg-[#FFD100] hover:bg-[#F5C400] text-slate-900 font-extrabold text-sm border border-[#EAB308] flex items-center justify-center gap-2.5 transition">
+        <span class="w-6 h-6 rounded-full bg-white border border-slate-900 text-[11px] font-black flex items-center justify-center">UI</span>
+        <span>{{ t('sso_ui_btn') }}</span>
+      </a>
+
+      {% if is_debug %}
+      <a href="{{ url_for('auth.mock_sso_ui') }}"
+         class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold flex items-center justify-center transition">
+        {{ t('sso_ui_mock_link') }} &rarr;
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="mt-5 flex items-center justify-between text-xs text-slate-500">
+      <span>{{ t('no_account') }} <a href="{{ url_for('auth.signup') }}" class="text-[#0055D4] font-bold hover:underline">{{ t('register_customer') }}</a></span>
+      <a href="{{ url_for('auth.merchant_login') }}" class="text-slate-600 font-semibold hover:text-[#0055D4]">{{ t('merchant_login_link') }} &rarr;</a>
+    </div>
+
+    <!-- Akun Demo Testing Box -->
+    <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wide text-[#0055D4]">{{ t('demo_accounts') }}</span>
+        <span class="text-[11px] text-slate-500">Pass: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">password123</code></span>
+      </div>
+
+      <p class="text-[11px] font-semibold text-slate-600 mb-1.5">{{ t('demo_customer_hint') }}</p>
+      <button type="button" onclick="fillLogin('mahasiswa@kantin.com', 'password123')"
+        class="w-full text-left px-3 py-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-[#0055D4] text-xs flex items-center justify-between mb-3 transition">
+        <span><strong>mahasiswa@kantin.com</strong> (Rafi Mahasiswa UI)</span>
+        <span class="text-[#0055D4] font-bold">{{ t('use_btn') }}</span>
+      </button>
+
+      <p class="text-[11px] font-semibold text-slate-600 mb-1.5">{{ t('demo_merchant_hint') }}</p>
+      <div class="space-y-1.5">
+        {% for m in demo_merchants %}
+        <button type="button" onclick="fillLogin('{{ m.email }}', '{{ m.password }}')"
+          class="w-full text-left px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-[#0055D4] text-[11px] flex items-center justify-between transition">
+          <span class="truncate"><strong>{{ m.email }}</strong> &mdash; {{ m.stall.name }}</span>
+          <span class="text-[#0055D4] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function fillLogin(email, password) {
+    document.getElementById('login-email').value = email;
+    document.getElementById('login-password').value = password;
+    showToast('{{ t("login_now") }}: ' + email, 'info');
+  }
+</script>
+{% endblock %}

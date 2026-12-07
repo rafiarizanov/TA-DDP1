@@ -1,0 +1,181 @@
+from datetime import datetime, timezone, timedelta
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+db = SQLAlchemy()
+
+WIB = timezone(timedelta(hours=7))
+
+ORDER_STATUSES = [
+    "Sudah Masuk",
+    "Sedang Disiapkan",
+    "Ready Diambil",
+    "Selesai",
+]
+
+PREORDER_SLOTS = [
+    "10:00",
+    "11:50",
+    "12:30",
+    "14:00",
+    "15:50",
+]
+
+CATEGORY_TAGS = [
+    {"name": "Semua", "slug": "semua"},
+    {"name": "Nasi", "slug": "Nasi"},
+    {"name": "Mie & Bakso", "slug": "Mie & Bakso"},
+    {"name": "Ayam", "slug": "Ayam"},
+    {"name": "Minuman", "slug": "Minuman"},
+    {"name": "Kopi", "slug": "Kopi"},
+    {"name": "Snack", "slug": "Snack"},
+]
+
+
+def wib_now():
+    return datetime.now(WIB).replace(tzinfo=None)
+
+
+class User(db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    password_hash = db.Column(db.String(256), nullable=False)
+    whatsapp = db.Column(db.String(30), nullable=True)
+    npm = db.Column(db.String(30), nullable=True, index=True)
+    fakultas_org = db.Column(db.String(100), nullable=True)
+    role = db.Column(db.String(20), nullable=False, default="customer")
+    default_location = db.Column(
+        db.String(140),
+        nullable=False,
+        default="Gedung Baru Fasilkom UI",
+    )
+    created_at = db.Column(db.DateTime, default=wib_now)
+
+    stall = db.relationship("Stall", backref="merchant", uselist=False, lazy=True)
+    orders = db.relationship(
+        "Order", backref="customer", lazy=True, order_by="Order.created_at.desc()"
+    )
+
+    def set_password(self, password: str) -> None:
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password: str) -> bool:
+        return check_password_hash(self.password_hash, password)
+
+
+class Stall(db.Model):
+    __tablename__ = "stalls"
+
+    id = db.Column(db.Integer, primary_key=True)
+    merchant_id = db.Column(
+        db.Integer, db.ForeignKey("users.id"), unique=True, nullable=False
+    )
+    stall_code = db.Column(db.String(5), nullable=False, default="A")
+    name = db.Column(db.String(120), nullable=False)
+    slug = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    category = db.Column(db.String(80), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    banner_url = db.Column(db.String(500), nullable=False)
+    rating = db.Column(db.Float, default=4.8)
+    review_count = db.Column(db.Integer, default=120)
+    delivery_time = db.Column(db.String(40), default="10-15 mnt")
+    distance = db.Column(db.String(30), default="50 m")
+    open_hours = db.Column(db.String(50), default="07:30 - 17:00")
+    badge = db.Column(db.String(40), nullable=True)
+    is_open = db.Column(db.Boolean, default=True)
+
+    menus = db.relationship(
+        "MenuItem", backref="stall", lazy=True, cascade="all, delete-orphan"
+    )
+    orders = db.relationship(
+        "Order", backref="stall", lazy=True, order_by="Order.created_at.desc()"
+    )
+
+
+class MenuItem(db.Model):
+    __tablename__ = "menu_items"
+
+    id = db.Column(db.Integer, primary_key=True)
+    stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    category = db.Column(db.String(60), nullable=False, default="Makanan Utama")
+    filter_tag = db.Column(db.String(40), nullable=False, default="Nasi")
+    price = db.Column(db.Integer, nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    stock = db.Column(db.Integer, nullable=False, default=20)
+    image_url = db.Column(db.String(500), nullable=False)
+    variants = db.Column(db.String(300), nullable=True)
+    is_available = db.Column(db.Boolean, default=True)
+    is_popular = db.Column(db.Boolean, default=False)
+    is_healthy = db.Column(db.Boolean, default=False)
+
+    def variant_list(self):
+        if not self.variants:
+            return []
+        return [v.strip() for v in self.variants.split(",") if v.strip()]
+
+    def is_orderable(self):
+        return bool(self.is_available and self.stock > 0)
+
+
+class Order(db.Model):
+    __tablename__ = "orders"
+
+    id = db.Column(db.Integer, primary_key=True)
+    order_code = db.Column(db.String(30), unique=True, nullable=False, index=True)
+    queue_code = db.Column(db.String(20), nullable=False, index=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=False)
+    fulfillment_method = db.Column(db.String(30), nullable=False, default="pickup")
+    delivery_location = db.Column(db.String(180), nullable=False)
+    delivery_floor = db.Column(db.String(40), nullable=True)
+    delivery_room = db.Column(db.String(80), nullable=True)
+    delivery_note = db.Column(db.String(255), nullable=True)
+    customer_whatsapp = db.Column(db.String(30), nullable=False)
+    order_time_type = db.Column(db.String(20), nullable=False, default="ASAP")
+    scheduled_time = db.Column(db.String(20), nullable=True)
+    is_group_order = db.Column(db.Boolean, nullable=False, default=False)
+    group_summary = db.Column(db.Text, nullable=True)
+    payment_method = db.Column(db.String(40), nullable=False)
+    payment_channel = db.Column(db.String(60), nullable=True)
+    payment_account = db.Column(db.String(60), nullable=True)
+    payment_status = db.Column(db.String(40), nullable=False, default="Lunas (Paid)")
+    subtotal = db.Column(db.Integer, nullable=False)
+    delivery_fee = db.Column(db.Integer, nullable=False, default=0)
+    service_fee = db.Column(db.Integer, nullable=False, default=0)
+    total_amount = db.Column(db.Integer, nullable=False)
+    order_status = db.Column(db.String(50), nullable=False, default="Sudah Masuk")
+    created_at = db.Column(db.DateTime, default=wib_now)
+    updated_at = db.Column(db.DateTime, default=wib_now, onupdate=wib_now)
+
+    items = db.relationship(
+        "OrderItem", backref="order", lazy=True, cascade="all, delete-orphan"
+    )
+
+    @property
+    def status(self):
+        return self.order_status
+
+    @status.setter
+    def status(self, value):
+        self.order_status = value
+
+
+class OrderItem(db.Model):
+    __tablename__ = "order_items"
+
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey("orders.id"), nullable=False)
+    menu_item_id = db.Column(
+        db.Integer, db.ForeignKey("menu_items.id"), nullable=True
+    )
+    menu_name = db.Column(db.String(120), nullable=False)
+    member_name = db.Column(db.String(80), nullable=True)
+    unit_price = db.Column(db.Integer, nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    variant = db.Column(db.String(100), nullable=True)
+    note = db.Column(db.String(255), nullable=True)
+    subtotal = db.Column(db.Integer, nullable=False)

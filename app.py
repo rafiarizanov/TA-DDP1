@@ -1,0 +1,77 @@
+import os
+from flask import Flask, session
+from models import db
+from seed import seed_database
+from routes import auth_bp, customer_bp, merchant_bp, api_bp
+from utils import (
+    format_rupiah,
+    get_current_user,
+    get_cart,
+    compute_cart_totals,
+)
+from translations import (
+    get_lang,
+    translate,
+    translate_status,
+    translate_action,
+    translate_category,
+    translate_badge,
+    get_js_i18n,
+)
+
+
+def create_app():
+    app = Flask(__name__)
+    basedir = os.path.abspath(os.path.dirname(__file__))
+
+    app.config["SECRET_KEY"] = os.environ.get(
+        "FLASK_SECRET_KEY", "canchill-fasilkom-ui-secret-2026"
+    )
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(
+        basedir, "kantin.db"
+    )
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+    db.init_app(app)
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(customer_bp)
+    app.register_blueprint(merchant_bp)
+    app.register_blueprint(api_bp)
+
+    app.jinja_env.filters["rupiah"] = format_rupiah
+
+    @app.context_processor
+    def inject_globals():
+        cart = get_cart()
+        fulfillment = session.get("fulfillment_method", "pickup")
+        totals = compute_cart_totals(cart, fulfillment)
+        lang = get_lang()
+        return {
+            "current_user": get_current_user(),
+            "cart_count": totals["total_qty"],
+            "cart_subtotal": totals["subtotal"],
+            "cart_stall_name": cart.get("stall_name"),
+            "cart_group_mode": bool(cart.get("group_mode")),
+            "cart_active_member": cart.get("active_member", "Saya"),
+            "current_lang": lang,
+            "t": translate,
+            "t_status": translate_status,
+            "t_action": translate_action,
+            "t_category": translate_category,
+            "t_badge": translate_badge,
+            "js_i18n": get_js_i18n(lang),
+            "is_debug": app.debug,
+        }
+
+    with app.app_context():
+        db.create_all()
+        seed_database()
+
+    return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(debug=True, host="127.0.0.1", port=5000)

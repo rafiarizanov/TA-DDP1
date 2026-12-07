@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block title %}{{ t('catalog_title') }} - CanChill{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7">
+
+  <!-- Page Header & Group Order Control Bar -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2 bento-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ t('catalog_title') }}</h1>
+        <p class="text-sm text-slate-500 mt-1">{{ t('catalog_sub') }}</p>
+      </div>
+
+      <!-- Smart Recommendation Quick Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ url_for('customer.catalog', rec='all', category=selected_category, q=search_query) }}"
+           class="px-4 py-2 rounded-xl text-xs font-bold border transition {{ 'bg-[#0055D4] text-white border-[#0055D4]' if rec_filter == 'all' else 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300' }}">
+          {{ t('filter_all') }}
+        </a>
+        <a href="{{ url_for('customer.catalog', rec='under15', category=selected_category, q=search_query) }}"
+           class="px-4 py-2 rounded-xl text-xs font-bold border transition {{ 'bg-[#0055D4] text-white border-[#0055D4]' if rec_filter == 'under15' else 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0055D4]' }}">
+          {{ t('filter_under15') }}
+        </a>
+        <a href="{{ url_for('customer.catalog', rec='healthy', category=selected_category, q=search_query) }}"
+           class="px-4 py-2 rounded-xl text-xs font-bold border transition {{ 'bg-emerald-600 text-white border-emerald-600' if rec_filter == 'healthy' else 'bg-emerald-50/70 text-emerald-800 border-emerald-200 hover:border-emerald-400' }}">
+          {{ t('filter_healthy') }}
+        </a>
+        {% if rec_filter != 'all' or selected_category != 'semua' or search_query %}
+        <a href="{{ url_for('customer.catalog') }}" class="px-3 py-2 text-xs font-bold text-[#DC2626] hover:underline">
+          {{ t('reset_filter') }}
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Group Order (Titip Bareng) Bento Card -->
+    <div class="bento-card rounded-2xl p-5 flex flex-col justify-between gap-3 {{ 'border-[#0055D4] bg-blue-50/30' if cart_group_mode else '' }}">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider {{ 'text-[#0055D4]' if cart_group_mode else 'text-slate-400' }}">Group Order</span>
+          <h2 class="font-display font-bold text-base text-slate-900">{{ t('group_order_banner_title') }}</h2>
+          <p class="text-xs text-slate-500 mt-0.5">{{ t('group_order_banner_sub') }}</p>
+        </div>
+        <button type="button" onclick="toggleGroupMode({{ 'false' if cart_group_mode else 'true' }})"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 border transition {{ 'bg-[#0055D4] text-white border-[#0055D4]' if cart_group_mode else 'bg-white text-slate-700 border-slate-300 hover:border-[#0055D4]' }}">
+          {{ t('group_mode_on') if cart_group_mode else t('group_mode_off') }}
+        </button>
+      </div>
+
+      {% if cart_group_mode %}
+      <div class="pt-2 border-t border-slate-200 flex items-center gap-2">
+        <input id="catalog-member-input" type="text" value="{{ cart_active_member }}" placeholder="{{ t('member_name_placeholder') }}"
+          class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:border-[#0055D4]" />
+        <button type="button" onclick="setActiveGroupMember(document.getElementById('catalog-member-input').value)"
+          class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+          {{ t('set_member_btn') }}
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Category Pills -->
+  <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+    {% for cat in categories %}
+      {% set is_active = (selected_category|lower == cat.slug|lower) %}
+      <a href="{{ url_for('customer.catalog', category=cat.slug, rec=rec_filter, q=search_query) }}"
+         class="px-4 py-2 rounded-xl text-xs font-bold border shrink-0 transition
+         {{ 'bg-slate-900 text-white border-slate-900' if is_active else 'bg-white text-slate-700 border-slate-200 hover:border-slate-400' }}">
+        {{ t_category(cat.slug) }}
+      </a>
+    {% endfor %}
+  </section>
+
+  <!-- Live Search Matching Menus (shown dynamically when typing) -->
+  <section id="live-menu-results" class="hidden space-y-3">
+    <h2 class="font-display text-lg font-extrabold text-slate-900">{{ t('matching_menus') }}</h2>
+    <div id="live-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </section>
+
+  <!-- Filtered Menus Section (shown when Under 15.000, Menu Sehat, or Search active) -->
+  {% if rec_filter != 'all' or search_query or selected_category != 'semua' %}
+  <section class="space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-display text-lg font-extrabold text-slate-900">
+        {{ t('filtered_menus_title') }} ({{ featured_menus|length }})
+      </h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {% for menu in featured_menus %}
+      <div class="bento-card rounded-xl p-3.5 flex flex-col justify-between gap-3">
+        <div onclick='openMenuModal({{ {
+          "id": menu.id,
+          "name": menu.name,
+          "price": menu.price,
+          "description": menu.description,
+          "stock": menu.stock,
+          "image_url": menu.image_url,
+          "variants": menu.variant_list()
+        }|tojson }})' class="cursor-pointer flex gap-3 items-start">
+          <img src="{{ menu.image_url }}" alt="{{ menu.name }}" class="w-18 h-18 rounded-xl object-contain bg-slate-50 p-1 shrink-0 border border-slate-100" />
+          <div class="min-w-0 flex-1">
+            <span class="text-[11px] font-semibold text-[#0055D4] truncate block">{{ menu.stall.name }}</span>
+            <h3 class="font-bold text-sm text-slate-900 line-clamp-2 leading-snug mt-0.5">{{ menu.name }}</h3>
+            <div class="flex flex-wrap items-center gap-1 mt-1.5">
+              {% if menu.is_healthy %}
+                <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">{{ t('healthy_badge') }}</span>
+              {% endif %}
+              {% if menu.price <= 15000 %}
+                <span class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0055D4] text-[10px] font-bold">{{ t('under15_badge') }}</span>
+              {% endif %}
+            </div>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">{{ menu.price|rupiah }}</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <a href="{{ url_for('customer.stall_detail', slug=menu.stall.slug, rec=rec_filter) }}" class="text-xs font-semibold text-slate-500 hover:text-[#0055D4]">{{ t('to_stall') }}</a>
+          <button type="button" onclick="quickAddToCart({{ menu.id }}, '{{ menu.variant_list()[0] if menu.variant_list() else '' }}')"
+            class="px-3 py-1.5 rounded-lg bg-[#0055D4] hover:bg-[#0044AD] text-white text-xs font-bold transition">
+            {{ t('add_plus') }}
+          </button>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-span-full bento-card rounded-xl p-8 text-center">
+        <h3 class="font-bold text-slate-800">{{ t('no_results_title') }}</h3>
+        <p class="text-sm text-slate-500 mt-1">{{ t('no_results_desc') }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 5 Fasilkom UI Stalls -->
+  <section id="daftar-gerai" class="space-y-4">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h2 class="font-display text-xl font-extrabold text-slate-900">{{ t('popular_stalls') }}</h2>
+        <p class="text-xs sm:text-sm text-slate-500">{{ t('choose_fav_stall') }}</p>
+      </div>
+      <span id="stall-count-badge" class="text-xs font-bold px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 shrink-0">
+        {{ stalls|length }} {{ t('stalls_unit') }}
+      </span>
+    </div>
+
+    <div id="stalls-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for stall in stalls %}
+      <a href="{{ url_for('customer.stall_detail', slug=stall.slug, rec=rec_filter) }}"
+         class="bento-card bento-card-hover rounded-2xl overflow-hidden flex flex-col group">
+        <div class="relative h-44 bg-slate-100 overflow-hidden border-b border-slate-100">
+          <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <div class="absolute top-3 left-3 flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 text-white text-xs font-extrabold">
+              Gerai {{ stall.stall_code }}
+            </span>
+            {% if stall.badge %}
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold {{ 'bg-[#0055D4] text-white' if stall.badge == 'Promo' else 'bg-[#DC2626] text-white' }}">
+              {{ t_badge(stall.badge) }}
+            </span>
+            {% endif %}
+          </div>
+          {% if not stall.is_open %}
+            <div class="absolute inset-0 bg-slate-900/60 flex items-center justify-center">
+              <span class="px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold">{{ t('stall_closed_overlay') }}</span>
+            </div>
+          {% endif %}
+          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 border border-slate-200 text-xs font-bold text-slate-800">
+            {{ stall.delivery_time }}
+          </span>
+        </div>
+
+        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display font-bold text-base text-slate-900 group-hover:text-[#0055D4] transition line-clamp-1">{{ stall.name }}</h3>
+              <div class="flex items-center gap-1 shrink-0 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                <span class="text-amber-500 text-xs">&#9733;</span>
+                <span class="text-xs font-bold text-slate-800">{{ "%.1f"|format(stall.rating) }}</span>
+              </div>
+            </div>
+            <p class="text-xs font-semibold text-[#0055D4] mt-0.5">{{ stall.category }}</p>
+            <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">{{ stall.description }}</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>{{ stall.distance }} &bull; {{ stall.review_count }}+ {{ t('reviews') }}</span>
+            <span class="font-bold text-[#0055D4]">{{ t('view_menu') }} &rarr;</span>
+          </div>
+        </div>
+      </a>
+      {% else %}
+      <div class="col-span-full bento-card rounded-2xl p-10 text-center">
+        <h3 class="font-bold text-slate-800">{{ t('no_results_title') }}</h3>
+        <p class="text-sm text-slate-500 mt-1">{{ t('no_results_desc') }}</p>
+        <a href="{{ url_for('customer.catalog') }}" class="inline-block mt-4 px-4 py-2 rounded-xl bg-[#0055D4] text-white text-sm font-bold">{{ t('view_all_stalls') }}</a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Featured Recommendations (when no filter active) -->
+  {% if featured_menus and rec_filter == 'all' and not search_query and selected_category == 'semua' %}
+  <section class="space-y-4">
+    <div>
+      <h2 class="font-display text-xl font-extrabold text-slate-900">{{ t('best_selling_menus') }}</h2>
+      <p class="text-xs sm:text-sm text-slate-500">{{ t('best_selling_sub') }}</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {% for menu in featured_menus %}
+      <div class="bento-card rounded-xl p-3.5 flex flex-col justify-between gap-3">
+        <div onclick='openMenuModal({{ {
+          "id": menu.id,
+          "name": menu.name,
+          "price": menu.price,
+          "description": menu.description,
+          "stock": menu.stock,
+          "image_url": menu.image_url,
+          "variants": menu.variant_list()
+        }|tojson }})' class="cursor-pointer flex gap-3 items-start">
+          <img src="{{ menu.image_url }}" alt="{{ menu.name }}" class="w-18 h-18 rounded-xl object-contain bg-slate-50 p-1 shrink-0 border border-slate-100" />
+          <div class="min-w-0 flex-1">
+            <span class="text-[11px] font-semibold text-[#0055D4] truncate block">{{ menu.stall.name }}</span>
+            <h3 class="font-bold text-sm text-slate-900 line-clamp-2 leading-snug mt-0.5">{{ menu.name }}</h3>
+            <div class="flex flex-wrap gap-1 mt-1">
+              {% if menu.is_healthy %}
+                <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">{{ t('healthy_badge') }}</span>
+              {% endif %}
+              {% if menu.price <= 15000 %}
+                <span class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0055D4] text-[10px] font-bold">{{ t('under15_badge') }}</span>
+              {% endif %}
+            </div>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">{{ menu.price|rupiah }}</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <a href="{{ url_for('customer.stall_detail', slug=menu.stall.slug) }}" class="text-xs font-medium text-slate-500 hover:text-[#0055D4]">{{ t('to_stall') }}</a>
+          <button type="button" onclick="quickAddToCart({{ menu.id }}, '{{ menu.variant_list()[0] if menu.variant_list() else '' }}')"
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0055D4] text-slate-800 hover:text-white text-xs font-bold transition">
+            {{ t('add_plus') }}
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+
+<!-- Floating Cart Bar -->
+<div id="floating-cart-bar" class="{{ '' if cart_count > 0 else 'hidden' }} fixed bottom-20 md:bottom-6 inset-x-0 z-30 px-4 pointer-events-none">
+  <div class="max-w-lg mx-auto pointer-events-auto">
+    <a href="{{ url_for('customer.cart_page') }}" class="flex items-center justify-between px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white shadow-xl border border-slate-700 transition">
+      <div class="flex items-center gap-3">
+        <span data-cart-count class="w-7 h-7 rounded-lg bg-[#0055D4] flex items-center justify-center font-extrabold text-sm">{{ cart_count }}</span>
+        <div class="leading-tight">
+          <span class="block text-xs text-slate-300">{{ t('your_cart') }} {{ '(Group)' if cart_group_mode else '' }}</span>
+          <span data-floating-stall class="block text-sm font-bold truncate max-w-[170px]">{{ cart_stall_name or t('view_order') }}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 font-extrabold text-sm">
+        <span data-cart-subtotal>{{ cart_subtotal|rupiah }}</span>
+        <span>&rarr;</span>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const activeCategory = "{{ selected_category }}";
+  const activeRec = "{{ rec_filter }}";
+  let searchTimer = null;
+
+  function setupLiveSearch(inputEl) {
+    if (!inputEl) return;
+    inputEl.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(async () => {
+        const q = inputEl.value.trim();
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(activeCategory)}&rec=${encodeURIComponent(activeRec)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        renderLiveSearchResults(q, data);
+      }, 220);
+    });
+  }
+
+  setupLiveSearch(document.getElementById('global-search-input'));
+  setupLiveSearch(document.getElementById('mobile-search-input'));
+
+  function renderLiveSearchResults(query, data) {
+    const stallsGrid = document.getElementById('stalls-grid');
+    const countBadge = document.getElementById('stall-count-badge');
+    const menuSection = document.getElementById('live-menu-results');
+    const menuGrid = document.getElementById('live-menu-grid');
+
+    if (countBadge) countBadge.textContent = `${data.stalls.length} ${i18n('stalls_unit', 'Gerai')}`;
+
+    if (query && data.menus && data.menus.length > 0) {
+      menuSection.classList.remove('hidden');
+      menuGrid.innerHTML = data.menus.map(m => `
+        <a href="/stall/${m.stall_slug}" class="bento-card rounded-xl p-3 flex items-center gap-3 hover:border-[#0055D4] transition">
+          <img src="${m.image_url}" alt="${m.name}" class="w-14 h-14 rounded-lg object-contain bg-slate-50 p-1 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <span class="text-[11px] font-semibold text-[#0055D4] block truncate">${m.stall_name}</span>
+            <span class="font-bold text-sm text-slate-900 block truncate">${m.name}</span>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span class="text-xs font-bold text-slate-800">${m.price_formatted}</span>
+              ${m.is_healthy ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">${i18n('healthy_badge', 'Menu Sehat')}</span>` : ''}
+            </div>
+          </div>
+          <span class="text-xs font-bold text-[#0055D4]">${i18n('view', 'Lihat')}</span>
+        </a>
+      `).join('');
+    } else {
+      menuSection.classList.add('hidden');
+      menuGrid.innerHTML = '';
+    }
+
+    if (data.stalls.length === 0) {
+      stallsGrid.innerHTML = `
+        <div class="col-span-full bento-card rounded-2xl p-10 text-center">
+          <h3 class="font-bold text-slate-800">${i18n('no_results', 'Tidak ada hasil untuk')} "${query}"</h3>
+          <p class="text-sm text-slate-500 mt-1">${i18n('try_other_keyword', 'Coba kata kunci lain.')}</p>
+        </div>
+      `;
+      return;
+    }
+
+    stallsGrid.innerHTML = data.stalls.map(s => {
+      const badgeText = s.badge && window.I18N.badges && window.I18N.badges[s.badge] ? window.I18N.badges[s.badge] : s.badge;
+      return `
+      <a href="/stall/${s.slug}?rec=${encodeURIComponent(activeRec)}" class="bento-card bento-card-hover rounded-2xl overflow-hidden flex flex-col group">
+        <div class="relative h-44 bg-slate-100 overflow-hidden border-b border-slate-100">
+          <img src="${s.banner_url}" alt="${s.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <div class="absolute top-3 left-3 flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 text-white text-xs font-extrabold">Gerai ${s.stall_code}</span>
+            ${s.badge ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold ${s.badge === 'Promo' ? 'bg-[#0055D4] text-white' : 'bg-[#DC2626] text-white'}">${badgeText}</span>` : ''}
+          </div>
+          ${!s.is_open ? `<div class="absolute inset-0 bg-slate-900/60 flex items-center justify-center"><span class="px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-extrabold">${i18n('stall_closed', 'Gerai Sedang Tutup')}</span></div>` : ''}
+          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 border border-slate-200 text-xs font-bold text-slate-800">${s.delivery_time}</span>
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display font-bold text-base text-slate-900 group-hover:text-[#0055D4] transition line-clamp-1">${s.name}</h3>
+              <div class="flex items-center gap-1 shrink-0 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                <span class="text-amber-500 text-xs">&#9733;</span>
+                <span class="text-xs font-bold text-slate-800">${Number(s.rating).toFixed(1)}</span>
+              </div>
+            </div>
+            <p class="text-xs font-semibold text-[#0055D4] mt-0.5">${s.category}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>${s.distance} &bull; ${s.review_count}+ ${i18n('reviews', 'ulasan')}</span>
+            <span class="font-bold text-[#0055D4]">${i18n('view_menu', 'Lihat Menu')} &rarr;</span>
+          </div>
+        </div>
+      </a>
+    `}).join('');
+  }
+</script>
+{% endblock %}
