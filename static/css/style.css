@@ -1,22 +1,93 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
-  --canchill-blue: #0055D4;
-  --canchill-red: #DC2626;
-  --bg-page: #FAF9F6;
+  /* Zenith-inspired Mobile UI Palette */
+  --zenith-ink: #0B0E17;
+  --zenith-blue: #3B7BFF;
+  --zenith-blue-dark: #2563EB;
+  --zenith-blue-soft: #EEF4FF;
+  --zenith-coral: #FF6B57;
+  --zenith-coral-dark: #EA5240;
+  --zenith-coral-soft: #FFF1EE;
+  --zenith-peach: #FFB4A2;
+  --bg-outer: #EAEFF7;
+  --bg-page: #F7F8FC;
   --bg-card: #FFFFFF;
-  --border-clean: #E2E8F0;
+  --border-clean: #E8ECF4;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--bg-page);
-  color: #0F172A;
+  background-color: var(--bg-outer);
+  color: #0B0E17;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 480px) {
+  body {
+    background-color: var(--bg-page);
+  }
 }
 
 h1, h2, h3, h4, .font-display {
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+/* Mobile Web App Frame */
+.app-shell {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background-color: var(--bg-page);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 481px) {
+  .app-shell {
+    box-shadow: 0 0 48px rgba(11, 14, 23, 0.09);
+    border-left: 1px solid rgba(226, 232, 240, 0.8);
+    border-right: 1px solid rgba(226, 232, 240, 0.8);
+  }
+}
+
+/* Zenith Brand Gradient */
+.zenith-text {
+  background: linear-gradient(100deg, #3B7BFF 0%, #6D9BFF 45%, #FF6B57 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.zenith-gradient {
+  background: linear-gradient(135deg, #0B0E17 0%, #172342 58%, #3B7BFF 100%);
+}
+
+.zenith-accent-gradient {
+  background: linear-gradient(115deg, #3B7BFF 0%, #6D9BFF 50%, #FF6B57 100%);
+}
+
+/* Soft Mobile Cards (Smorodina Wireframe Style) */
+.bento-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-clean);
+  box-shadow: 0 2px 10px rgba(11, 14, 23, 0.03);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.bento-card-hover:hover {
+  border-color: #D4DEEE;
+  box-shadow: 0 8px 22px rgba(11, 14, 23, 0.06);
+}
+
+.bento-card-hover:active {
+  transform: scale(0.985);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -27,22 +98,18 @@ h1, h2, h3, h4, .font-display {
   scrollbar-width: none;
 }
 
-.bento-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.bento-card-hover:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-}
-
 .card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.bottom-nav-shell {
+  width: 100%;
+  max-width: 440px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .pulse-dot {

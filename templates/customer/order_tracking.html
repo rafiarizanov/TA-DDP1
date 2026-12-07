@@ -2,67 +2,55 @@
 {% block title %}{{ order.queue_code }} - {{ t('live_tracking') }} - CanChill{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<div class="px-4 py-5 space-y-4">
 
   <div class="flex items-center justify-between gap-2">
-    <a href="{{ url_for('customer.order_history') }}" class="text-xs font-bold text-[#0055D4] hover:underline">&larr; {{ t('all_order_history') }}</a>
-    <span class="text-xs font-mono text-slate-500">{{ t('order_code') }} <strong class="text-slate-800">{{ order.order_code }}</strong></span>
+    <a href="{{ url_for('customer.order_history') }}" class="text-xs font-bold text-[#3B7BFF] hover:underline">&larr; {{ t('all_order_history') }}</a>
+    <span class="text-[11px] font-mono font-bold text-slate-500">{{ order.order_code }}</span>
   </div>
 
-  <!-- Prominent Queue Code Hero Card -->
-  <section class="bg-slate-900 rounded-2xl p-6 sm:p-7 text-white flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-800">
-    <div class="text-center sm:text-left space-y-1.5">
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-300 block">{{ t('queue_code_title') }}</span>
-      <div class="text-5xl sm:text-6xl font-black tracking-tight font-mono text-white">{{ order.queue_code }}</div>
-      <p class="text-xs text-slate-300 max-w-md">{{ t('queue_code_hint') }}</p>
-    </div>
-    <div class="flex flex-col items-center sm:items-end gap-2 shrink-0">
-      <span class="px-3.5 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-extrabold">
-        {{ order.payment_status }}
-      </span>
+  <!-- Zenith Queue Code Hero Card -->
+  <section class="zenith-gradient rounded-[26px] p-5 text-white text-center space-y-3 shadow-lg">
+    <span class="text-[10px] font-bold uppercase tracking-widest text-blue-200 block">{{ t('queue_code_title') }}</span>
+    <div class="text-5xl font-black tracking-tight font-mono text-white leading-none">{{ order.queue_code }}</div>
+    <p class="text-[11px] text-blue-100/90 leading-relaxed">{{ t('queue_code_hint') }}</p>
+    <div class="flex items-center justify-center flex-wrap gap-1.5 pt-1">
+      <span class="px-3 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold">{{ order.payment_status }}</span>
       {% if order.order_time_type == 'PREORDER' %}
-        <span class="px-3 py-1 rounded-lg bg-[#FFD100] text-slate-900 text-xs font-extrabold">
-          PRE-ORDER &bull; {{ order.scheduled_time }} WIB
-        </span>
+        <span class="px-3 py-1 rounded-full bg-[#FFD100] text-[#0B0E17] text-[10px] font-extrabold">PRE-ORDER &bull; {{ order.scheduled_time }} WIB</span>
       {% else %}
-        <span class="px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold">
-          ASAP
-        </span>
+        <span class="px-3 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold">ASAP</span>
       {% endif %}
-      <span class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold">
+      <span class="px-3 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold">
         {{ t('delivery_label') if order.fulfillment_method == 'delivery' else t('pickup_label') }}
       </span>
     </div>
   </section>
 
   <!-- Live Status & Progress Bar -->
-  <section class="bento-card rounded-2xl p-6 space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#0055D4] pulse-dot"></span>
-          <span class="text-xs font-bold uppercase tracking-wider text-[#0055D4]">{{ t('live_tracking') }}</span>
-        </div>
-        <h1 id="live-status-text" class="font-display text-2xl font-extrabold text-slate-900 mt-1">{{ t_status(order.order_status) }}</h1>
-        <p class="text-xs text-slate-500 mt-0.5">{{ t('last_updated') }} <span id="live-updated-at">{{ order.updated_at.strftime('%H:%M:%S') if order.updated_at else '-' }}</span> WIB</p>
+  <section class="bento-card rounded-[22px] p-4 space-y-4">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#3B7BFF] pulse-dot"></span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#3B7BFF]">{{ t('live_tracking') }}</span>
       </div>
+      <h1 id="live-status-text" class="font-display text-lg font-extrabold text-[#0B0E17] mt-0.5">{{ t_status(order.order_status) }}</h1>
+      <p class="text-[11px] text-slate-400">{{ t('last_updated') }} <span id="live-updated-at">{{ order.updated_at.strftime('%H:%M:%S') if order.updated_at else '-' }}</span> WIB</p>
     </div>
 
     {% if order.order_status == 'Dibatalkan' %}
-      <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">
+      <div class="p-3.5 rounded-2xl bg-[#FFF1EE] border border-[#FFB4A2] text-[#C93B2B] text-xs font-bold">
         {{ t('order_cancelled_msg') }}
       </div>
     {% else %}
       {% set current_idx = statuses.index(order.order_status) if order.order_status in statuses else 0 %}
       {% set pct_map = {0: 15, 1: 45, 2: 75, 3: 100} %}
 
-      <!-- Progress Bar -->
-      <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-        <div id="tracking-progress-bar" class="h-full bg-[#0055D4] rounded-full transition-all duration-500" style="width: {{ pct_map.get(current_idx, 15) }}%"></div>
+      <div class="w-full h-2 rounded-full bg-[#EEF1F7] overflow-hidden">
+        <div id="tracking-progress-bar" class="h-full zenith-accent-gradient rounded-full transition-all duration-500" style="width: {{ pct_map.get(current_idx, 15) }}%"></div>
       </div>
 
-      <!-- 4-Step Progress Cards -->
-      <div id="tracking-stepper" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div id="tracking-stepper" class="grid grid-cols-2 gap-2.5">
         {% set step_descs = [
           t('step_desc_0'),
           t('step_desc_1'),
@@ -72,39 +60,39 @@
         {% for st in statuses %}
           {% set idx = loop.index0 %}
           <div data-step-index="{{ idx }}"
-               class="step-card p-3.5 rounded-xl border-2 transition-all
-               {{ 'border-[#0055D4] bg-blue-50/40' if idx <= current_idx else 'border-slate-200 bg-slate-50 opacity-60' }}">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-extrabold text-slate-400">0{{ idx + 1 }}</span>
-              <span class="step-badge text-[10px] font-bold px-2 py-0.5 rounded-full {{ 'bg-[#0055D4] text-white' if idx <= current_idx else 'bg-slate-200 text-slate-500' }}">
+               class="step-card p-3 rounded-2xl border transition-all
+               {{ 'border-[#3B7BFF] bg-[#EEF4FF]/50' if idx <= current_idx else 'border-[#E8ECF4] bg-[#F7F8FC] opacity-60' }}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-extrabold text-slate-400">0{{ idx + 1 }}</span>
+              <span class="step-badge text-[9px] font-bold px-2 py-0.5 rounded-full {{ 'bg-[#3B7BFF] text-white' if idx <= current_idx else 'bg-slate-200 text-slate-500' }}">
                 {{ t('step_status_done') if idx < current_idx or (idx == 3 and current_idx == 3) else (t('step_status_active') if idx == current_idx else t('step_status_wait')) }}
               </span>
             </div>
-            <p class="font-bold text-xs text-slate-900 leading-snug">{{ t_status(st) }}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">{{ step_descs[idx] }}</p>
+            <p class="font-bold text-xs text-[#0B0E17] leading-snug">{{ t_status(st) }}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">{{ step_descs[idx] }}</p>
           </div>
         {% endfor %}
       </div>
     {% endif %}
   </section>
 
-  <!-- Group Order Split Summary (if Group Order) -->
+  <!-- Group Order Split Summary -->
   {% if order.is_group_order and group_members %}
-  <section class="bento-card rounded-2xl p-6 space-y-4">
+  <section class="bento-card rounded-[22px] p-4 space-y-3">
     <div class="flex items-center justify-between">
-      <h2 class="font-display font-extrabold text-base text-slate-900">{{ t('group_split_title') }}</h2>
-      <span class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#0055D4] text-xs font-bold">Group Order</span>
+      <h2 class="font-display font-extrabold text-sm text-[#0B0E17]">{{ t('group_split_title') }}</h2>
+      <span class="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-bold">Group</span>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="space-y-2">
       {% for gm in group_members %}
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+      <div class="p-3 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] flex items-center justify-between gap-2">
         <div>
-          <span class="font-bold text-sm text-slate-900 block">{{ gm.member_name }}</span>
-          <span class="text-[11px] text-slate-500">{{ gm.payment_method }} ({{ gm.payment_channel }})</span>
+          <span class="font-bold text-xs text-[#0B0E17] block">{{ gm.member_name }}</span>
+          <span class="text-[10px] text-slate-500">{{ gm.payment_method }} ({{ gm.payment_channel }})</span>
         </div>
         <div class="text-right">
-          <span class="font-extrabold text-sm text-slate-900 block">{{ gm.member_total|rupiah }}</span>
-          <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">{{ gm.status }}</span>
+          <span class="font-display font-extrabold text-xs text-[#0B0E17] block">{{ gm.member_total|rupiah }}</span>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold">{{ gm.status }}</span>
         </div>
       </div>
       {% endfor %}
@@ -112,74 +100,62 @@
   </section>
   {% endif %}
 
-  <!-- Order Details & Receipt -->
-  <section class="bento-card rounded-2xl p-6 space-y-5">
-    <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+  <!-- Order Receipt -->
+  <section class="bento-card rounded-[22px] p-4 space-y-4">
+    <div class="flex items-start justify-between border-b border-[#F1F4FA] pb-3 gap-2">
       <div>
-        <span class="text-xs text-slate-400 block">{{ t('kantin_stall') }}</span>
-        <a href="{{ url_for('customer.stall_detail', slug=order.stall.slug) }}" class="font-extrabold text-base text-slate-900 hover:text-[#0055D4]">
-          {{ order.stall.name }} (Gerai {{ order.stall.stall_code }})
+        <span class="text-[10px] text-slate-400 block">{{ t('kantin_stall') }}</span>
+        <a href="{{ url_for('customer.stall_detail', slug=order.stall.slug) }}" class="font-display font-extrabold text-sm text-[#0B0E17] hover:text-[#3B7BFF]">
+          {{ order.stall.name }}
         </a>
       </div>
       <div class="text-right">
-        <span class="text-xs text-slate-400 block">{{ t('payment_method_label') }}</span>
-        <span class="font-bold text-xs text-slate-800">{{ order.payment_method }} ({{ order.payment_channel }})</span>
-        <span class="block text-[11px] font-bold text-emerald-700">{{ order.payment_status }}</span>
+        <span class="text-[10px] text-slate-400 block">{{ t('payment_method_label') }}</span>
+        <span class="font-bold text-[11px] text-[#0B0E17]">{{ order.payment_method }}</span>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm bg-slate-50 border border-slate-200 p-4 rounded-xl">
-      <div>
-        <span class="text-xs text-slate-400 block">{{ t('delivery_or_pickup_loc') }}</span>
-        <span class="font-bold text-slate-900">{{ order.delivery_location }}</span>
-        {% if order.delivery_floor or order.delivery_room %}
-          <span class="block text-xs font-semibold text-[#0055D4] mt-0.5">{{ order.delivery_floor }} &bull; {{ order.delivery_room }}</span>
-        {% endif %}
-        {% if order.delivery_note %}
-          <span class="block text-xs text-slate-500 mt-0.5">{{ t('landmark') }} {{ order.delivery_note }}</span>
-        {% endif %}
-      </div>
-      <div>
-        <span class="text-xs text-slate-400 block">{{ t('customer_wa') }}</span>
-        <span class="font-bold text-slate-900">{{ order.customer_whatsapp }}</span>
-      </div>
+    <div class="bg-[#F7F8FC] border border-[#E8ECF4] p-3 rounded-2xl space-y-1 text-xs">
+      <span class="text-[10px] text-slate-400 block">{{ t('delivery_or_pickup_loc') }}</span>
+      <span class="font-bold text-[#0B0E17] block">{{ order.delivery_location }}</span>
+      {% if order.delivery_note %}
+        <span class="block text-[11px] text-slate-500">{{ t('landmark') }} {{ order.delivery_note }}</span>
+      {% endif %}
+      <span class="block text-[11px] text-slate-500 pt-1">WA: <strong class="text-[#0B0E17]">{{ order.customer_whatsapp }}</strong></span>
     </div>
 
-    <div class="space-y-3">
-      <h2 class="font-bold text-sm text-slate-900">{{ t('menu_details') }}</h2>
-      <div class="divide-y divide-slate-100">
-        {% for item in order.items %}
-        <div class="py-2.5 flex justify-between gap-3 text-sm">
-          <div>
-            <span class="font-bold text-slate-900">{{ item.quantity }}x {{ item.menu_name }}</span>
-            {% if item.member_name %}
-              <span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-blue-50 text-[#0055D4] text-[10px] font-bold">{{ item.member_name }}</span>
-            {% endif %}
-            {% if item.variant %}
-              <span class="block text-xs text-slate-500">{{ t('variant_label') }} {{ item.variant }}</span>
-            {% endif %}
-            {% if item.note %}
-              <span class="block text-xs text-slate-400 italic">{{ t('note_label') }} "{{ item.note }}"</span>
-            {% endif %}
-          </div>
-          <span class="font-semibold text-slate-800 shrink-0">{{ item.subtotal|rupiah }}</span>
+    <div class="divide-y divide-[#F1F4FA]">
+      {% for item in order.items %}
+      <div class="py-2 flex justify-between gap-2 text-xs">
+        <div>
+          <span class="font-bold text-[#0B0E17]">{{ item.quantity }}x {{ item.menu_name }}</span>
+          {% if item.member_name %}
+            <span class="inline-block ml-1 px-1.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[9px] font-bold">{{ item.member_name }}</span>
+          {% endif %}
+          {% if item.variant %}
+            <span class="block text-[10px] text-slate-500">{{ item.variant }}</span>
+          {% endif %}
+          {% if item.note %}
+            <span class="block text-[10px] text-slate-400 italic">"{{ item.note }}"</span>
+          {% endif %}
         </div>
-        {% endfor %}
+        <span class="font-bold text-[#0B0E17] shrink-0">{{ item.subtotal|rupiah }}</span>
       </div>
+      {% endfor %}
     </div>
 
-    <div class="pt-3 border-t border-slate-200 space-y-1.5 text-sm">
-      <div class="flex justify-between text-slate-600">
+    <div class="pt-3 border-t border-[#E8ECF4] space-y-1 text-xs">
+      <div class="flex justify-between text-slate-500">
         <span>{{ t('menu_subtotal') }}</span>
         <span>{{ order.subtotal|rupiah }}</span>
       </div>
-      <div class="flex justify-between text-slate-600">
+      <div class="flex justify-between text-slate-500">
         <span>{{ t('delivery_fee') }}</span>
         <span>{{ 'Rp 0' if order.delivery_fee == 0 else order.delivery_fee|rupiah }}</span>
       </div>
-      <div class="pt-2 border-t border-slate-200 flex justify-between font-extrabold text-base text-slate-900">
+      <div class="pt-2 border-t border-[#E8ECF4] flex justify-between font-display font-extrabold text-sm text-[#0B0E17]">
         <span>{{ t('total_paid') }}</span>
-        <span class="text-[#0055D4]">{{ order.total_amount|rupiah }}</span>
+        <span class="text-[#3B7BFF]">{{ order.total_amount|rupiah }}</span>
       </div>
     </div>
   </section>
@@ -224,16 +200,16 @@
         const idx = parseInt(card.getAttribute('data-step-index'), 10);
         const badge = card.querySelector('.step-badge');
         if (idx <= stepIdx) {
-          card.classList.remove('border-slate-200', 'bg-slate-50', 'opacity-60');
-          card.classList.add('border-[#0055D4]', 'bg-blue-50/40');
+          card.classList.remove('border-[#E8ECF4]', 'bg-[#F7F8FC]', 'opacity-60');
+          card.classList.add('border-[#3B7BFF]', 'bg-[#EEF4FF]/50');
           badge.classList.remove('bg-slate-200', 'text-slate-500');
-          badge.classList.add('bg-[#0055D4]', 'text-white');
+          badge.classList.add('bg-[#3B7BFF]', 'text-white');
           badge.textContent = (idx < stepIdx || stepIdx === 3) ? i18n('step_done', 'Selesai') : i18n('step_active', 'Aktif');
         } else {
-          card.classList.add('border-slate-200', 'bg-slate-50', 'opacity-60');
-          card.classList.remove('border-[#0055D4]', 'bg-blue-50/40');
+          card.classList.add('border-[#E8ECF4]', 'bg-[#F7F8FC]', 'opacity-60');
+          card.classList.remove('border-[#3B7BFF]', 'bg-[#EEF4FF]/50');
           badge.classList.add('bg-slate-200', 'text-slate-500');
-          badge.classList.remove('bg-[#0055D4]', 'text-white');
+          badge.classList.remove('bg-[#3B7BFF]', 'text-white');
           badge.textContent = i18n('step_wait', 'Menunggu');
         }
       });
