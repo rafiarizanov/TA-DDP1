@@ -171,7 +171,11 @@ def api_set_schedule():
 def api_add_to_cart():
     data = request.get_json(silent=True) or {}
     menu_id = data.get("menu_id")
-    quantity = int(data.get("quantity") or 1)
+    raw_qty = data.get("quantity", 1)
+    try:
+        quantity = int(raw_qty if raw_qty is not None and raw_qty != "" else 1)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Jumlah pesanan harus berupa angka valid."}), 400
     variant = (data.get("variant") or "").strip()
     note = (data.get("note") or "").strip()
     member_name = (data.get("member_name") or "").strip()
@@ -267,7 +271,11 @@ def api_add_to_cart():
 def api_update_cart():
     data = request.get_json(silent=True) or {}
     key = data.get("key")
-    quantity = int(data.get("quantity") or 0)
+    raw_qty = data.get("quantity", 0)
+    try:
+        quantity = int(raw_qty if raw_qty is not None and raw_qty != "" else 0)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Jumlah item harus berupa angka valid."}), 400
 
     cart = get_cart()
     item = next((i for i in cart["items"] if i["key"] == key), None)

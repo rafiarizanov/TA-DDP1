@@ -1,4 +1,5 @@
 import os
+import socket
 from flask import Flask, session
 from models import db
 from seed import seed_database
@@ -71,7 +72,21 @@ def create_app():
     return app
 
 
+def _get_lan_ip():
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+
+
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    host = os.environ.get("FLASK_HOST", "0.0.0.0")
+    port = int(os.environ.get("FLASK_PORT", "5000"))
+    lan_ip = _get_lan_ip()
+    print(f" * Local:   http://127.0.0.1:{port}")
+    print(f" * Network: http://{lan_ip}:{port}")
+    app.run(debug=True, host=host, port=port)

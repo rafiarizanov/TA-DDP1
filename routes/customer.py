@@ -21,6 +21,7 @@ from models import (
     CATEGORY_TAGS,
     ORDER_STATUSES,
     PREORDER_SLOTS,
+    wib_now,
 )
 from utils import (
     customer_required,
@@ -372,7 +373,7 @@ def checkout():
                 return redirect(url_for("customer.cart_page"))
             verified_items.append((menu_item, qty, item))
 
-        date_part = datetime.now(timezone.utc).strftime("%Y%m%d")
+        date_part = wib_now().strftime("%Y%m%d")
         rand_part = uuid.uuid4().hex[:5].upper()
         order_code = f"CNC-{date_part}-{rand_part}"
         queue_code = generate_queue_code(stall)

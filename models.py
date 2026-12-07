@@ -170,7 +170,7 @@ class OrderItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     order_id = db.Column(db.Integer, db.ForeignKey("orders.id"), nullable=False)
     menu_item_id = db.Column(
-        db.Integer, db.ForeignKey("menu_items.id"), nullable=True
+        db.Integer, db.ForeignKey("menu_items.id", ondelete="SET NULL"), nullable=True
     )
     menu_name = db.Column(db.String(120), nullable=False)
     member_name = db.Column(db.String(80), nullable=True)
