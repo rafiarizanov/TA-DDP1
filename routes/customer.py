@@ -23,6 +23,7 @@ from models import (
     Order,
     OrderItem,
     Review,
+    GroupCart,
     CATEGORY_TAGS,
     ORDER_STATUSES,
     PREORDER_SLOTS,
@@ -35,6 +36,7 @@ from utils import (
     save_cart,
     compute_cart_totals,
     generate_queue_code,
+    PROMO_CODES,
 )
 
 customer_bp = Blueprint("customer", __name__)
@@ -195,7 +197,46 @@ def cart_page():
         order_time_type=order_time_type,
         scheduled_time=scheduled_time,
         preorder_slots=PREORDER_SLOTS,
+        promo_codes=PROMO_CODES,
     )
+
+
+@customer_bp.route("/group/<group_code>")
+def join_group(group_code):
+    code = group_code.strip().upper()
+    gc = GroupCart.query.filter_by(code=code).first()
+    if not gc:
+        flash(f"Grup pesanan '{code}' tidak ditemukan atau sudah selesai.", "danger")
+        return redirect(url_for("customer.catalog"))
+
+    user = get_current_user()
+    member_name = (
+        request.args.get("name", "").strip()
+        or (user.name.split()[0] if user else "")
+        or "Teman"
+    )
+    try:
+        items = json.loads(gc.items_json or "[]")
+    except json.JSONDecodeError:
+        items = []
+
+    save_cart(
+        {
+            "stall_id": gc.stall_id,
+            "stall_name": gc.stall_name,
+            "group_mode": True,
+            "group_code": gc.code,
+            "active_member": member_name[:40],
+            "promo_code": None,
+            "items": items,
+        }
+    )
+    flash(f"Berhasil bergabung ke Group Order {gc.code} sebagai '{member_name}'!", "success")
+    if gc.stall_id:
+        stall = Stall.query.get(gc.stall_id)
+        if stall:
+            return redirect(url_for("customer.stall_detail", slug=stall.slug))
+    return redirect(url_for("customer.catalog"))
 
 
 @customer_bp.route("/checkout", methods=["GET", "POST"])
@@ -414,6 +455,8 @@ def checkout():
             subtotal=totals["subtotal"],
             delivery_fee=totals["delivery_fee"],
             service_fee=totals["service_fee"],
+            promo_code=totals.get("promo_code"),
+            discount_amount=totals.get("discount", 0),
             total_amount=totals["total"],
             order_status=ORDER_STATUSES[0],
         )

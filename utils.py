@@ -1,11 +1,12 @@
 from collections import OrderedDict
 from functools import wraps
 import io
+import json
 import os
 import secrets
 from flask import session, redirect, url_for, flash, jsonify, request, current_app
 from PIL import Image, ImageOps
-from models import User, Order, wib_now
+from models import db, User, Order, GroupCart, wib_now
 
 try:
     import pillow_heif
@@ -22,6 +23,51 @@ MAX_IMAGE_DIMENSION = 1000                 # Max width/height in px
 
 DELIVERY_FEE = 2000
 SERVICE_FEE = 0
+
+PROMO_CODES = {
+    "PACILHEMAT": {
+        "type": "percent",
+        "value": 10,
+        "max_discount": 5000,
+        "min_subtotal": 15000,
+        "label": "Diskon 10% (maks Rp 5.000, min. belanja Rp 15.000)",
+    },
+    "MABA2K": {
+        "type": "flat",
+        "value": 2000,
+        "min_subtotal": 10000,
+        "label": "Potongan langsung Rp 2.000 (min. belanja Rp 10.000)",
+    },
+    "FREEONGKIR": {
+        "type": "delivery",
+        "value": 2000,
+        "min_subtotal": 12000,
+        "label": "Gratis Ongkir Gedung Baru Rp 2.000 (min. Rp 12.000)",
+    },
+}
+
+
+def calculate_promo_discount(promo_code: str, subtotal: int, delivery_fee: int):
+    code = (promo_code or "").strip().upper()
+    if not code or code not in PROMO_CODES:
+        return 0, None, "Kode promo tidak ditemukan."
+    promo = PROMO_CODES[code]
+    if subtotal < promo.get("min_subtotal", 0):
+        return (
+            0,
+            None,
+            f"Minimal belanja {format_rupiah(promo['min_subtotal'])} untuk kode {code}.",
+        )
+    if promo["type"] == "percent":
+        disc = int(round(subtotal * promo["value"] / 100))
+        disc = min(disc, promo.get("max_discount", disc))
+    elif promo["type"] == "delivery":
+        if delivery_fee <= 0:
+            return 0, None, "Kode FREEONGKIR hanya berlaku untuk metode Antar Gedung Baru."
+        disc = min(delivery_fee, promo["value"])
+    else:
+        disc = min(subtotal, promo["value"])
+    return disc, code, None
 
 NEXT_STATUS_MAP = {
     "Sudah Masuk": "Sedang Disiapkan",
@@ -125,12 +171,13 @@ def get_current_user():
 def get_cart():
     cart = session.get("cart")
     if not isinstance(cart, dict):
-        return {
+        cart = {
             "stall_id": None,
             "stall_name": None,
             "group_mode": False,
             "group_code": None,
             "active_member": "Saya",
+            "promo_code": None,
             "items": [],
         }
     cart.setdefault("stall_id", None)
@@ -138,26 +185,67 @@ def get_cart():
     cart.setdefault("group_mode", False)
     cart.setdefault("group_code", None)
     cart.setdefault("active_member", "Saya")
+    cart.setdefault("promo_code", None)
     if "items" not in cart or not isinstance(cart["items"], list):
         cart["items"] = []
+
+    # Sync with shared DB GroupCart when in multi-device group mode
+    if cart.get("group_mode") and cart.get("group_code"):
+        gc = GroupCart.query.filter_by(code=cart["group_code"]).first()
+        if gc:
+            try:
+                shared_items = json.loads(gc.items_json or "[]")
+            except json.JSONDecodeError:
+                shared_items = []
+            cart["stall_id"] = gc.stall_id
+            cart["stall_name"] = gc.stall_name
+            cart["items"] = shared_items
     return cart
 
 
 def save_cart(cart):
     if not cart or not cart.get("items"):
-        session["cart"] = {
+        group_mode = bool(cart.get("group_mode", False)) if cart else False
+        group_code = cart.get("group_code") if cart else None
+        if group_mode and not group_code:
+            group_code = f"GRP-{secrets.token_hex(2).upper()}"
+        new_cart = {
             "stall_id": None,
             "stall_name": None,
-            "group_mode": bool(cart.get("group_mode", False)) if cart else False,
-            "group_code": cart.get("group_code") if cart else None,
+            "group_mode": group_mode,
+            "group_code": group_code,
             "active_member": cart.get("active_member", "Saya") if cart else "Saya",
+            "promo_code": None,
             "items": [],
         }
+        session["cart"] = new_cart
+        if group_mode and group_code:
+            _sync_group_cart_db(new_cart)
     else:
         if cart.get("group_mode") and not cart.get("group_code"):
             cart["group_code"] = f"GRP-{secrets.token_hex(2).upper()}"
+        cart.setdefault("promo_code", None)
         session["cart"] = cart
+        if cart.get("group_mode") and cart.get("group_code"):
+            _sync_group_cart_db(cart)
     session.modified = True
+
+
+def _sync_group_cart_db(cart):
+    code = cart.get("group_code")
+    if not code:
+        return
+    try:
+        gc = GroupCart.query.filter_by(code=code).first()
+        if not gc:
+            gc = GroupCart(code=code)
+            db.session.add(gc)
+        gc.stall_id = cart.get("stall_id")
+        gc.stall_name = cart.get("stall_name")
+        gc.items_json = json.dumps(cart.get("items", []))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
 
 def compute_group_breakdown(cart, delivery_fee: int):
@@ -201,6 +289,8 @@ def compute_cart_totals(cart, fulfillment_method="pickup"):
             "subtotal": 0,
             "delivery_fee": 0,
             "service_fee": 0,
+            "promo_code": None,
+            "discount": 0,
             "total": 0,
             "total_qty": 0,
             "fulfillment_method": fulfillment_method,
@@ -208,12 +298,16 @@ def compute_cart_totals(cart, fulfillment_method="pickup"):
         }
     delivery_fee = DELIVERY_FEE if fulfillment_method == "delivery" else 0
     service_fee = SERVICE_FEE
-    total = subtotal + delivery_fee + service_fee
+    promo_code = cart.get("promo_code")
+    discount, valid_code, _ = calculate_promo_discount(promo_code, subtotal, delivery_fee)
+    total = max(0, subtotal + delivery_fee + service_fee - discount)
     group_breakdown = compute_group_breakdown(cart, delivery_fee)
     return {
         "subtotal": subtotal,
         "delivery_fee": delivery_fee,
         "service_fee": service_fee,
+        "promo_code": valid_code,
+        "discount": discount,
         "total": total,
         "total_qty": total_qty,
         "fulfillment_method": fulfillment_method,

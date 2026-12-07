@@ -7,6 +7,7 @@ from utils import (
     get_cart,
     save_cart,
     compute_cart_totals,
+    calculate_promo_discount,
     format_rupiah,
     customer_required,
     merchant_required,
@@ -331,10 +332,45 @@ def api_clear_cart():
             "group_mode": False,
             "group_code": None,
             "active_member": "Saya",
+            "promo_code": None,
             "items": [],
         }
     )
     return jsonify({"ok": True})
+
+
+@api_bp.route("/cart/promo", methods=["POST"])
+def api_apply_promo():
+    data = request.get_json(silent=True) or {}
+    raw_code = (data.get("promo_code") or "").strip().upper()
+    cart = get_cart()
+    fulfillment = session.get("fulfillment_method", "pickup")
+
+    if not raw_code:
+        cart["promo_code"] = None
+        save_cart(cart)
+        totals = compute_cart_totals(cart, fulfillment)
+        return jsonify({"ok": True, "removed": True, "totals": totals})
+
+    totals_before = compute_cart_totals({**cart, "promo_code": None}, fulfillment)
+    discount, valid_code, err = calculate_promo_discount(
+        raw_code, totals_before["subtotal"], totals_before["delivery_fee"]
+    )
+    if err:
+        return jsonify({"error": err}), 400
+
+    cart["promo_code"] = valid_code
+    save_cart(cart)
+    totals = compute_cart_totals(cart, fulfillment)
+    return jsonify(
+        {
+            "ok": True,
+            "promo_code": valid_code,
+            "discount": discount,
+            "discount_formatted": format_rupiah(discount),
+            "totals": totals,
+        }
+    )
 
 
 @api_bp.route("/orders/<order_code>/status")

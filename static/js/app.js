@@ -5,6 +5,60 @@ function i18n(key, fallback = '') {
   return fallback || key;
 }
 
+// --- Automatic CSRF Protection for Forms & Fetch ---
+function getCsrfToken() {
+  const meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.getAttribute('content') : '';
+}
+
+(function setupCsrfAndOfflineResilience() {
+  const origFetch = window.fetch;
+  window.fetch = function (input, init = {}) {
+    const method = (init.method || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      const headers = new Headers(init.headers || {});
+      if (!headers.has('X-CSRFToken')) {
+        headers.set('X-CSRFToken', getCsrfToken());
+      }
+      init = { ...init, headers };
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  function injectFormCsrf(form) {
+    if (!form || (form.method || '').toLowerCase() !== 'post') return;
+    let input = form.querySelector('input[name="csrf_token"]');
+    if (!input) {
+      input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'csrf_token';
+      form.appendChild(input);
+    }
+    input.value = getCsrfToken();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form').forEach(injectFormCsrf);
+    document.addEventListener('submit', (e) => injectFormCsrf(e.target), true);
+
+    // Offline / Weak Network Banner
+    const banner = document.getElementById('offline-banner');
+    const syncOnline = () => {
+      if (!banner) return;
+      if (navigator.onLine) banner.classList.add('hidden');
+      else banner.classList.remove('hidden');
+    };
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+
+    // Register Service Worker for offline/weak-Wi-Fi caching
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  });
+})();
+
 function formatRupiah(amount) {
   const num = Math.round(Number(amount) || 0);
   return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');

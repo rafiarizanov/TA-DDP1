@@ -239,6 +239,9 @@
       <div class="pt-2.5 border-t border-[#E8ECF4] space-y-1.5 text-xs">
         <div class="flex justify-between text-slate-500"><span>Subtotal</span><span>{{ totals.subtotal|rupiah }}</span></div>
         <div class="flex justify-between text-slate-500"><span>{{ t('delivery_fee') }}</span><span>{{ 'Rp 0' if totals.delivery_fee == 0 else totals.delivery_fee|rupiah }}</span></div>
+        {% if totals.discount > 0 %}
+        <div class="flex justify-between text-emerald-600 font-bold"><span>Diskon ({{ totals.promo_code }})</span><span>-{{ totals.discount|rupiah }}</span></div>
+        {% endif %}
         <div class="pt-2 border-t border-[#E8ECF4] flex justify-between items-center">
           <span class="font-extrabold text-[#0B0E17]">{{ t('total_pay') }}</span>
           <span class="font-display font-extrabold text-base text-[#3B7BFF]">{{ totals.total|rupiah }}</span>

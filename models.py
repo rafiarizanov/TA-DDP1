@@ -151,6 +151,8 @@ class Order(db.Model):
     subtotal = db.Column(db.Integer, nullable=False)
     delivery_fee = db.Column(db.Integer, nullable=False, default=0)
     service_fee = db.Column(db.Integer, nullable=False, default=0)
+    promo_code = db.Column(db.String(30), nullable=True)
+    discount_amount = db.Column(db.Integer, nullable=False, default=0)
     total_amount = db.Column(db.Integer, nullable=False)
     order_status = db.Column(db.String(50), nullable=False, default="Sudah Masuk")
     created_at = db.Column(db.DateTime, default=wib_now)
@@ -203,3 +205,14 @@ class Review(db.Model):
     created_at = db.Column(db.DateTime, default=wib_now)
 
     customer = db.relationship("User", lazy=True)
+
+
+class GroupCart(db.Model):
+    __tablename__ = "group_carts"
+
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(20), unique=True, nullable=False, index=True)
+    stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=True)
+    stall_name = db.Column(db.String(120), nullable=True)
+    items_json = db.Column(db.Text, nullable=False, default="[]")
+    updated_at = db.Column(db.DateTime, default=wib_now, onupdate=wib_now)
