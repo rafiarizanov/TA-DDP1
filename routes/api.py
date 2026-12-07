@@ -471,3 +471,66 @@ def api_merchant_advance(order_id):
             "next_action_label": NEXT_ACTION_LABEL.get(order.order_status),
         }
     )
+
+
+@api_bp.route("/merchant/orders/verify-qr", methods=["POST"])
+@merchant_required
+def api_merchant_verify_qr():
+    user = get_current_user()
+    stall = user.stall
+    data = request.get_json(silent=True) or {}
+    raw = (data.get("qr_data") or "").strip()
+    if not raw:
+        return jsonify({"error": "Kode QR atau kode pesanan tidak boleh kosong."}), 400
+
+    order = None
+    if raw.startswith("CANCHILL|"):
+        parts = raw.split("|")
+        if len(parts) == 3:
+            _, code, token = parts
+            order = Order.query.filter_by(
+                order_code=code.strip(),
+                pickup_token=token.strip(),
+                stall_id=stall.id,
+            ).first()
+    else:
+        # Fallback: manual entry by order_code or active queue_code
+        order = Order.query.filter_by(order_code=raw.upper(), stall_id=stall.id).first()
+        if not order:
+            order = (
+                Order.query.filter(
+                    Order.stall_id == stall.id,
+                    Order.queue_code == raw.upper(),
+                    Order.order_status.in_(ORDER_STATUSES[:3]),
+                )
+                .order_by(Order.created_at.desc())
+                .first()
+            )
+
+    if not order:
+        return (
+            jsonify(
+                {
+                    "error": "QR / Kode pesanan tidak valid atau bukan milik gerai Anda."
+                }
+            ),
+            404,
+        )
+
+    if order.order_status == "Dibatalkan":
+        return jsonify({"error": "Pesanan ini sudah dibatalkan."}), 400
+    if order.order_status == "Selesai":
+        return jsonify({"error": f"Pesanan {order.queue_code} sudah pernah diambil."}), 400
+
+    order.order_status = "Selesai"
+    db.session.commit()
+    return jsonify(
+        {
+            "ok": True,
+            "order_code": order.order_code,
+            "queue_code": order.queue_code,
+            "customer_name": order.customer.name,
+            "order_status": order.order_status,
+            "message": f"Pengambilan terverifikasi! Pesanan {order.queue_code} ({order.customer.name}) selesai.",
+        }
+    )

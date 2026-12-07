@@ -94,6 +94,9 @@ class Stall(db.Model):
     orders = db.relationship(
         "Order", backref="stall", lazy=True, order_by="Order.created_at.desc()"
     )
+    reviews = db.relationship(
+        "Review", backref="stall", lazy=True, order_by="Review.created_at.desc()"
+    )
 
 
 class MenuItem(db.Model):
@@ -128,6 +131,7 @@ class Order(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     order_code = db.Column(db.String(30), unique=True, nullable=False, index=True)
     queue_code = db.Column(db.String(20), nullable=False, index=True)
+    pickup_token = db.Column(db.String(40), nullable=True, index=True)
     customer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=False)
     fulfillment_method = db.Column(db.String(30), nullable=False, default="pickup")
@@ -155,6 +159,9 @@ class Order(db.Model):
     items = db.relationship(
         "OrderItem", backref="order", lazy=True, cascade="all, delete-orphan"
     )
+    review = db.relationship(
+        "Review", backref="order", uselist=False, lazy=True, cascade="all, delete-orphan"
+    )
 
     @property
     def status(self):
@@ -180,3 +187,19 @@ class OrderItem(db.Model):
     variant = db.Column(db.String(100), nullable=True)
     note = db.Column(db.String(255), nullable=True)
     subtotal = db.Column(db.Integer, nullable=False)
+
+
+class Review(db.Model):
+    __tablename__ = "reviews"
+
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(
+        db.Integer, db.ForeignKey("orders.id"), unique=True, nullable=False
+    )
+    stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=False)
+    customer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    rating = db.Column(db.Integer, nullable=False)
+    comment = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=wib_now)
+
+    customer = db.relationship("User", lazy=True)

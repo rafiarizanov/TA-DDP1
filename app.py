@@ -77,15 +77,25 @@ def create_app():
 def _ensure_schema():
     """Safely add newly introduced columns to existing local SQLite tables."""
     try:
-        cols = {
+        user_cols = {
             row[1]
             for row in db.session.execute(text("PRAGMA table_info(users)")).fetchall()
         }
-        if "has_local_password" not in cols:
+        if "has_local_password" not in user_cols:
             db.session.execute(
                 text(
                     "ALTER TABLE users ADD COLUMN has_local_password BOOLEAN NOT NULL DEFAULT 1"
                 )
+            )
+            db.session.commit()
+
+        order_cols = {
+            row[1]
+            for row in db.session.execute(text("PRAGMA table_info(orders)")).fetchall()
+        }
+        if "pickup_token" not in order_cols:
+            db.session.execute(
+                text("ALTER TABLE orders ADD COLUMN pickup_token VARCHAR(40)")
             )
             db.session.commit()
     except Exception:

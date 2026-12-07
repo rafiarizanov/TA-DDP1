@@ -30,6 +30,13 @@
         {{ t('manage_menus') }} ({{ available_menus }})
       </a>
     </div>
+
+    <button type="button" onclick="openQrScannerModal()" class="w-full py-2.5 rounded-full bg-[#3B7BFF] hover:bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/>
+      </svg>
+      <span>Scan QR / Verifikasi Ambil Makanan</span>
+    </button>
   </section>
 
   <!-- 2x2 Stats Cards -->
@@ -141,9 +148,36 @@
   </section>
 
 </div>
+
+<!-- QR Pickup Verification Bottom Sheet Modal -->
+<div id="qr-scanner-modal" class="hidden fixed inset-0 z-50 bg-[#0B0E17]/60 backdrop-blur-[2px] flex items-end justify-center">
+  <div class="bg-white w-full max-w-[440px] rounded-t-[28px] shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+    <div class="p-4 border-b border-[#E8ECF4] flex items-center justify-between">
+      <h3 class="font-display font-extrabold text-sm text-[#0B0E17]">Verifikasi QR Pengambilan</h3>
+      <button type="button" onclick="closeQrScannerModal()" class="w-8 h-8 rounded-full bg-[#F1F4FA] flex items-center justify-center font-bold">&times;</button>
+    </div>
+    <div class="p-4 space-y-4 overflow-y-auto">
+      <div id="qr-reader" class="w-full rounded-2xl overflow-hidden bg-[#F7F8FC] border border-[#E8ECF4] min-h-[200px]"></div>
+      <p id="qr-scan-status" class="text-[11px] text-center text-slate-500">Arahkan kamera ke QR pesanan pelanggan, atau masukkan kode secara manual di bawah.</p>
+
+      <div class="pt-2 border-t border-[#F1F4FA] space-y-2">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Input Manual (Kode Pesanan / Antrean)</label>
+        <div class="flex gap-2">
+          <input id="manual-qr-input" type="text" placeholder="Contoh: A-01 atau CNC-..."
+            class="flex-1 px-3.5 py-2.5 rounded-full bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-bold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+          <button type="button" onclick="verifyQrCode(document.getElementById('manual-qr-input').value)"
+            class="px-4 py-2.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold shrink-0 transition">
+            Verifikasi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
   const currentFilter = "{{ status_filter }}";
   let lastOrderCount = {{ orders|length }};
@@ -234,5 +268,62 @@
   }
 
   setInterval(refreshMerchantOrders, 4000);
+
+  let html5QrScanner = null;
+
+  function openQrScannerModal() {
+    document.getElementById('qr-scanner-modal').classList.remove('hidden');
+    document.getElementById('manual-qr-input').value = '';
+    const statusEl = document.getElementById('qr-scan-status');
+    if (typeof Html5Qrcode !== 'undefined') {
+      try {
+        html5QrScanner = new Html5Qrcode("qr-reader");
+        html5QrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 210, height: 210 } },
+          (decodedText) => {
+            verifyQrCode(decodedText);
+          },
+          () => {}
+        ).catch(() => {
+          statusEl.textContent = 'Kamera tidak tersedia di koneksi ini. Gunakan input manual kode pesanan / antrean di bawah.';
+        });
+      } catch (e) {
+        statusEl.textContent = 'Gunakan input manual kode pesanan / antrean di bawah.';
+      }
+    }
+  }
+
+  function closeQrScannerModal() {
+    document.getElementById('qr-scanner-modal').classList.add('hidden');
+    if (html5QrScanner) {
+      html5QrScanner.stop().catch(() => {}).finally(() => {
+        try { html5QrScanner.clear(); } catch (e) {}
+        html5QrScanner = null;
+      });
+    }
+  }
+
+  async function verifyQrCode(qrData) {
+    const trimmed = (qrData || '').trim();
+    if (!trimmed) return;
+    try {
+      const res = await fetch('/api/merchant/orders/verify-qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qr_data: trimmed }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Verifikasi QR gagal.', 'danger');
+        return;
+      }
+      showToast(data.message || 'Pengambilan terverifikasi!', 'success');
+      closeQrScannerModal();
+      await refreshMerchantOrders();
+    } catch (e) {
+      showToast('Gagal menghubungi server.', 'danger');
+    }
+  }
 </script>
 {% endblock %}

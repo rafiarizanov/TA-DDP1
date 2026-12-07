@@ -138,6 +138,30 @@
       </div>
       {% endfor %}
     </div>
+
+    <!-- Customer Reviews Section -->
+    {% if reviews %}
+    <section class="pt-2 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-sm font-extrabold text-[#0B0E17]">Ulasan Pelanggan</h2>
+        <span class="text-[10px] font-bold text-amber-600">&#9733; {{ "%.1f"|format(stall.rating) }} ({{ stall.review_count }})</span>
+      </div>
+      <div class="space-y-2.5">
+        {% for rev in reviews %}
+        <div class="bento-card rounded-[18px] p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs text-[#0B0E17]">{{ rev.customer.name }}</span>
+            <span class="text-amber-500 text-xs font-bold">{% for _ in range(rev.rating) %}&#9733;{% endfor %}</span>
+          </div>
+          {% if rev.comment %}
+            <p class="text-[11px] text-slate-600 leading-relaxed">{{ rev.comment }}</p>
+          {% endif %}
+          <span class="block text-[10px] text-slate-400">{{ rev.created_at.strftime('%d %b %Y, %H:%M') if rev.created_at else '' }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
   </div>
 
 </div>
