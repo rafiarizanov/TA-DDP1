@@ -8,9 +8,10 @@ __pycache__/
 venv/
 ENV/
 
-# Local SQLite database
+# Local SQLite database & user uploads
 kantin.db
 *.sqlite3
+static/uploads/
 
 # Environment & IDE
 .env

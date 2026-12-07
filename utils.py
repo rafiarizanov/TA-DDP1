@@ -1,8 +1,24 @@
 from collections import OrderedDict
 from functools import wraps
+import io
+import os
 import secrets
-from flask import session, redirect, url_for, flash, jsonify, request
+from flask import session, redirect, url_for, flash, jsonify, request, current_app
+from PIL import Image, ImageOps
 from models import User, Order, wib_now
+
+try:
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+    HEIF_SUPPORTED = True
+except ImportError:
+    HEIF_SUPPORTED = False
+
+ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"}
+BLOCKED_VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".3gp", ".wmv", ".flv"}
+MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB raw limit
+TARGET_COMPRESSED_BYTES = 250 * 1024       # Auto-compress target ~250 KB
+MAX_IMAGE_DIMENSION = 1000                 # Max width/height in px
 
 DELIVERY_FEE = 2000
 SERVICE_FEE = 0
@@ -27,6 +43,64 @@ def format_rupiah(value) -> str:
         amount = 0
     formatted = f"{amount:,}".replace(",", ".")
     return f"Rp {formatted}"
+
+
+def save_compressed_image(file_storage, prefix="menu"):
+    """Validate image (allow JPG/PNG/WEBP/HEIC, block videos), resize & auto-compress to WebP."""
+    if not file_storage or not file_storage.filename:
+        return None, None
+
+    filename = file_storage.filename.strip()
+    ext = os.path.splitext(filename)[1].lower()
+    mimetype = (file_storage.mimetype or "").lower()
+
+    if ext in BLOCKED_VIDEO_EXTS or mimetype.startswith("video/"):
+        return None, "Format video tidak didukung. Hanya menerima file foto (JPG, PNG, WEBP, HEIC)."
+
+    if ext not in ALLOWED_IMAGE_EXTS:
+        return None, "Format file tidak didukung. Gunakan foto JPG, PNG, WEBP, atau HEIC."
+
+    raw_bytes = file_storage.read()
+    if not raw_bytes:
+        return None, "File foto kosong."
+
+    if len(raw_bytes) > MAX_IMAGE_UPLOAD_BYTES:
+        return None, "Ukuran foto melebihi batas maksimal 10 MB."
+
+    try:
+        img = Image.open(io.BytesIO(raw_bytes))
+        img = ImageOps.exif_transpose(img)
+        if img.mode in ("RGBA", "LA", "P"):
+            bg = Image.new("RGB", img.size, (255, 255, 255))
+            if img.mode == "P":
+                img = img.convert("RGBA")
+            bg.paste(img, mask=img.split()[-1] if "A" in img.mode else None)
+            img = bg
+        elif img.mode != "RGB":
+            img = img.convert("RGB")
+    except Exception:
+        return None, "File tidak dapat dibaca sebagai gambar yang valid."
+
+    # Resize down if larger than MAX_IMAGE_DIMENSION
+    img.thumbnail((MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION), Image.Resampling.LANCZOS)
+
+    # Iteratively compress to WebP until <= TARGET_COMPRESSED_BYTES
+    out_buf = io.BytesIO()
+    for quality in (82, 70, 58, 45, 35):
+        out_buf.seek(0)
+        out_buf.truncate(0)
+        img.save(out_buf, format="WEBP", quality=quality, method=4)
+        if out_buf.tell() <= TARGET_COMPRESSED_BYTES:
+            break
+
+    upload_dir = os.path.join(current_app.root_path, "static", "uploads")
+    os.makedirs(upload_dir, exist_ok=True)
+    saved_name = f"{prefix}_{secrets.token_hex(8)}.webp"
+    saved_path = os.path.join(upload_dir, saved_name)
+    with open(saved_path, "wb") as f:
+        f.write(out_buf.getvalue())
+
+    return f"/static/uploads/{saved_name}", None
 
 
 def generate_queue_code(stall) -> str:

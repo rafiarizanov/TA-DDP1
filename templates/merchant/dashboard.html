@@ -20,14 +20,17 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-3 gap-2">
       <form method="post" action="{{ url_for('merchant.toggle_stall') }}">
-        <button type="submit" class="w-full py-2.5 rounded-full border text-[11px] font-bold transition {{ 'border-[#FFB4A2] bg-[#FFF1EE] text-[#FF6B57]' if stall.is_open else 'border-[#3B7BFF] bg-[#EEF4FF] text-[#3B7BFF]' }}">
-          {{ t('close_stall_temp') if stall.is_open else t('open_stall_now') }}
+        <button type="submit" class="w-full py-2 rounded-full border text-[10px] font-bold transition {{ 'border-[#FFB4A2] bg-[#FFF1EE] text-[#FF6B57]' if stall.is_open else 'border-[#3B7BFF] bg-[#EEF4FF] text-[#3B7BFF]' }}">
+          {{ 'Tutup' if stall.is_open else 'Buka' }}
         </button>
       </form>
-      <a href="{{ url_for('merchant.menus') }}" class="w-full py-2.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-[11px] font-bold text-center transition">
-        {{ t('manage_menus') }} ({{ available_menus }})
+      <button type="button" onclick="openEditStallModal()" class="w-full py-2 rounded-full bg-[#F1F4FA] hover:bg-slate-200 text-[#0B0E17] text-[10px] font-bold transition">
+        Edit Gerai
+      </button>
+      <a href="{{ url_for('merchant.analytics') }}" class="w-full py-2 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-[10px] font-bold text-center transition">
+        Laporan
       </a>
     </div>
 
@@ -66,6 +69,9 @@
         <span class="w-2 h-2 rounded-full bg-[#3B7BFF] pulse-dot"></span>
         <h2 class="font-display text-sm font-extrabold text-[#0B0E17]">{{ t('realtime_incoming_orders') }}</h2>
       </div>
+      <button type="button" id="sound-toggle-btn" onclick="toggleOrderSound()" class="px-2.5 py-1 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-bold">
+        Suara: ON
+      </button>
     </div>
 
     <div class="bg-[#EEF1F7] p-1 rounded-full grid grid-cols-3 gap-1 text-center">
@@ -149,6 +155,50 @@
 
 </div>
 
+<!-- Edit Stall Profile Bottom Sheet Modal -->
+<div id="edit-stall-modal" class="hidden fixed inset-0 z-50 bg-[#0B0E17]/60 backdrop-blur-[2px] flex items-end justify-center">
+  <div class="bg-white w-full max-w-[440px] rounded-t-[28px] shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+    <div class="p-4 border-b border-[#E8ECF4] flex items-center justify-between">
+      <h3 class="font-display font-extrabold text-sm text-[#0B0E17]">Edit Profil Gerai</h3>
+      <button type="button" onclick="closeEditStallModal()" class="w-8 h-8 rounded-full bg-[#F1F4FA] flex items-center justify-center font-bold">&times;</button>
+    </div>
+    <form method="post" action="{{ url_for('merchant.edit_stall') }}" enctype="multipart/form-data" class="p-4 overflow-y-auto space-y-3">
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nama Gerai</label>
+        <input name="name" type="text" required value="{{ stall.name }}" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Jam Buka</label>
+          <input name="open_hours" type="text" value="{{ stall.open_hours }}" placeholder="07:30 - 17:00" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Estimasi</label>
+          <input name="delivery_time" type="text" value="{{ stall.delivery_time }}" placeholder="10-15 mnt" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Kategori</label>
+        <input name="category" type="text" value="{{ stall.category }}" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Deskripsi</label>
+        <textarea name="description" rows="2" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]">{{ stall.description }}</textarea>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ganti Foto Banner (Opsional)</label>
+        <input name="banner_file" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*"
+          class="w-full px-3 py-2 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-[11px] font-semibold file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-[#0B0E17] file:text-white file:text-[10px] file:font-bold" />
+        <p class="text-[10px] text-slate-400 mt-1">JPG, PNG, WEBP, HEIC (maks 10 MB, auto-compress). Video tidak didukung.</p>
+      </div>
+      <div class="pt-1 flex gap-2">
+        <button type="button" onclick="closeEditStallModal()" class="flex-1 py-2.5 rounded-full border border-[#E8ECF4] text-xs font-bold text-slate-600">{{ t('cancel') }}</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold transition">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- QR Pickup Verification Bottom Sheet Modal -->
 <div id="qr-scanner-modal" class="hidden fixed inset-0 z-50 bg-[#0B0E17]/60 backdrop-blur-[2px] flex items-end justify-center">
   <div class="bg-white w-full max-w-[440px] rounded-t-[28px] shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
@@ -223,6 +273,7 @@
 
       if (data.orders.length > lastOrderCount) {
         showToast(i18n('new_order_alert', 'Pesanan baru masuk!'), 'success');
+        playNewOrderChime();
       }
       lastOrderCount = data.orders.length;
 
@@ -268,6 +319,45 @@
   }
 
   setInterval(refreshMerchantOrders, 4000);
+
+  let soundEnabled = true;
+  function toggleOrderSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById('sound-toggle-btn');
+    if (btn) {
+      btn.textContent = soundEnabled ? 'Suara: ON' : 'Suara: OFF';
+      btn.className = soundEnabled
+        ? 'px-2.5 py-1 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-bold'
+        : 'px-2.5 py-1 rounded-full bg-[#F1F4FA] text-slate-500 text-[10px] font-bold';
+    }
+    if (soundEnabled) playNewOrderChime();
+  }
+
+  function playNewOrderChime() {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1174].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.2);
+      });
+    } catch (e) {}
+  }
+
+  function openEditStallModal() {
+    document.getElementById('edit-stall-modal').classList.remove('hidden');
+  }
+  function closeEditStallModal() {
+    document.getElementById('edit-stall-modal').classList.add('hidden');
+  }
 
   let html5QrScanner = null;
 

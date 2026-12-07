@@ -33,6 +33,13 @@ def create_app():
         basedir, "kantin.db"
     )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB max upload
+
+    @app.errorhandler(413)
+    def file_too_large(_e):
+        from flask import flash, redirect, request, url_for
+        flash("Ukuran file terlalu besar. Maksimal 10 MB per foto.", "danger")
+        return redirect(request.referrer or url_for("merchant.dashboard"))
 
     db.init_app(app)
 

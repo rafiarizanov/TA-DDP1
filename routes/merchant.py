@@ -1,11 +1,16 @@
+from collections import OrderedDict
+import csv
+from datetime import timedelta
+import io
 import json
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from models import db, MenuItem, Order, ORDER_STATUSES
+from flask import Blueprint, render_template, request, redirect, url_for, flash, Response
+from models import db, MenuItem, Order, ORDER_STATUSES, wib_now
 from utils import (
     merchant_required,
     get_current_user,
     NEXT_STATUS_MAP,
     NEXT_ACTION_LABEL,
+    save_compressed_image,
 )
 
 merchant_bp = Blueprint("merchant", __name__, url_prefix="/merchant")
@@ -112,6 +117,156 @@ def toggle_stall():
     return redirect(url_for("merchant.dashboard"))
 
 
+@merchant_bp.route("/stall/edit", methods=["POST"])
+@merchant_required
+def edit_stall():
+    user = get_current_user()
+    stall = user.stall
+
+    name = request.form.get("name", "").strip()
+    category = request.form.get("category", "").strip()
+    description = request.form.get("description", "").strip()
+    open_hours = request.form.get("open_hours", "").strip()
+    delivery_time = request.form.get("delivery_time", "").strip()
+
+    if not name:
+        flash("Nama gerai tidak boleh kosong.", "danger")
+        return redirect(url_for("merchant.dashboard"))
+
+    banner_file = request.files.get("banner_file")
+    if banner_file and banner_file.filename:
+        saved_url, err = save_compressed_image(banner_file, prefix=f"stall_{stall.id}")
+        if err:
+            flash(err, "danger")
+            return redirect(url_for("merchant.dashboard"))
+        stall.banner_url = saved_url
+
+    stall.name = name[:120]
+    if category:
+        stall.category = category[:80]
+    if description:
+        stall.description = description
+    if open_hours:
+        stall.open_hours = open_hours[:50]
+    if delivery_time:
+        stall.delivery_time = delivery_time[:40]
+
+    db.session.commit()
+    flash("Profil gerai berhasil diperbarui.", "success")
+    return redirect(url_for("merchant.dashboard"))
+
+
+def _filter_orders_by_period(stall_id, period):
+    now = wib_now()
+    query = Order.query.filter_by(stall_id=stall_id)
+    if period == "today":
+        start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        query = query.filter(Order.created_at >= start)
+    elif period == "week":
+        start = (now - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0)
+        query = query.filter(Order.created_at >= start)
+    elif period == "month":
+        start = (now - timedelta(days=29)).replace(hour=0, minute=0, second=0, microsecond=0)
+        query = query.filter(Order.created_at >= start)
+    return query.order_by(Order.created_at.desc()).all()
+
+
+@merchant_bp.route("/analytics")
+@merchant_required
+def analytics():
+    user = get_current_user()
+    stall = user.stall
+    period = request.args.get("period", "week").strip().lower()
+    if period not in ("today", "week", "month", "all"):
+        period = "week"
+
+    orders = _filter_orders_by_period(stall.id, period)
+    valid_orders = [o for o in orders if o.order_status != "Dibatalkan"]
+    done_orders = [o for o in orders if o.order_status == "Selesai"]
+    cancelled_orders = [o for o in orders if o.order_status == "Dibatalkan"]
+
+    total_revenue = sum(o.subtotal for o in valid_orders)
+    avg_order = int(round(total_revenue / len(valid_orders))) if valid_orders else 0
+
+    menu_stats = {}
+    daily_stats = OrderedDict()
+    for o in valid_orders:
+        day_key = o.created_at.strftime("%d %b") if o.created_at else "-"
+        if day_key not in daily_stats:
+            daily_stats[day_key] = {"orders": 0, "revenue": 0}
+        daily_stats[day_key]["orders"] += 1
+        daily_stats[day_key]["revenue"] += o.subtotal
+
+        for it in o.items:
+            entry = menu_stats.setdefault(it.menu_name, {"name": it.menu_name, "qty": 0, "revenue": 0})
+            entry["qty"] += it.quantity
+            entry["revenue"] += it.subtotal
+
+    top_menus = sorted(menu_stats.values(), key=lambda x: (-x["qty"], -x["revenue"]))[:5]
+
+    return render_template(
+        "merchant/analytics.html",
+        stall=stall,
+        period=period,
+        total_orders=len(orders),
+        valid_count=len(valid_orders),
+        done_count=len(done_orders),
+        cancelled_count=len(cancelled_orders),
+        total_revenue=total_revenue,
+        avg_order=avg_order,
+        top_menus=top_menus,
+        daily_stats=list(daily_stats.items()),
+    )
+
+
+@merchant_bp.route("/analytics/export")
+@merchant_required
+def export_analytics_csv():
+    user = get_current_user()
+    stall = user.stall
+    period = request.args.get("period", "all").strip().lower()
+    if period not in ("today", "week", "month", "all"):
+        period = "all"
+
+    orders = _filter_orders_by_period(stall.id, period)
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(
+        [
+            "Tanggal",
+            "Kode Pesanan",
+            "Antrean",
+            "Pelanggan",
+            "Metode",
+            "Status",
+            "Pembayaran",
+            "Subtotal Menu (Rp)",
+            "Total Bayar (Rp)",
+        ]
+    )
+    for o in orders:
+        writer.writerow(
+            [
+                o.created_at.strftime("%Y-%m-%d %H:%M") if o.created_at else "",
+                o.order_code,
+                o.queue_code,
+                o.customer.name if o.customer else "",
+                o.fulfillment_method,
+                o.order_status,
+                o.payment_method,
+                o.subtotal,
+                o.total_amount,
+            ]
+        )
+
+    filename = f"laporan_{stall.slug}_{period}.csv"
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
 @merchant_bp.route("/menus")
 @merchant_required
 def menus():
@@ -158,6 +313,13 @@ def add_menu():
     description = request.form.get("description", "").strip()
     variants = request.form.get("variants", "").strip()
     image_url = request.form.get("image_url", "/static/images/menu_nasi.svg").strip()
+    image_file = request.files.get("image_file")
+    if image_file and image_file.filename:
+        saved_url, err = save_compressed_image(image_file, prefix=f"menu_{stall.id}")
+        if err:
+            flash(err, "danger")
+            return redirect(url_for("merchant.menus"))
+        image_url = saved_url
     is_popular = request.form.get("is_popular") == "on"
     is_healthy = request.form.get("is_healthy") == "on"
 
@@ -206,6 +368,13 @@ def edit_menu(menu_id):
     description = request.form.get("description", "").strip()
     variants = request.form.get("variants", "").strip()
     image_url = request.form.get("image_url", "").strip()
+    image_file = request.files.get("image_file")
+    if image_file and image_file.filename:
+        saved_url, err = save_compressed_image(image_file, prefix=f"menu_{user.stall.id}")
+        if err:
+            flash(err, "danger")
+            return redirect(url_for("merchant.menus"))
+        image_url = saved_url
     is_popular = request.form.get("is_popular") == "on"
     is_healthy = request.form.get("is_healthy") == "on"
 
