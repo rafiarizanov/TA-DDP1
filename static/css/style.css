@@ -38,6 +38,13 @@ h1, h2, h3, h4, .font-display {
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
 
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .pulse-dot {
   animation: pulseDot 1.6s infinite;
 }

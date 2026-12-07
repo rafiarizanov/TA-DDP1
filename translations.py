@@ -35,21 +35,21 @@ ACTION_TRANSLATIONS = {
 CATEGORY_TRANSLATIONS = {
     "id": {
         "semua": "Semua",
-        "Nasi": "Nasi",
+        "Nasi & Lauk": "Nasi & Lauk",
         "Mie & Bakso": "Mie & Bakso",
-        "Ayam": "Ayam",
+        "Ayam & Bebek": "Ayam & Bebek",
         "Minuman": "Minuman",
-        "Kopi": "Kopi",
-        "Snack": "Snack",
+        "Kopi & Teh": "Kopi & Teh",
+        "Cemilan": "Cemilan",
     },
     "en": {
         "semua": "All",
-        "Nasi": "Rice",
+        "Nasi & Lauk": "Rice & Dishes",
         "Mie & Bakso": "Noodles",
-        "Ayam": "Chicken",
+        "Ayam & Bebek": "Chicken & Duck",
         "Minuman": "Drinks",
-        "Kopi": "Coffee",
-        "Snack": "Snacks",
+        "Kopi & Teh": "Coffee & Tea",
+        "Cemilan": "Snacks",
     },
 }
 

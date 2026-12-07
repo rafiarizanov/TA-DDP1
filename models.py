@@ -23,12 +23,12 @@ PREORDER_SLOTS = [
 
 CATEGORY_TAGS = [
     {"name": "Semua", "slug": "semua"},
-    {"name": "Nasi", "slug": "Nasi"},
+    {"name": "Nasi & Lauk", "slug": "Nasi & Lauk"},
     {"name": "Mie & Bakso", "slug": "Mie & Bakso"},
-    {"name": "Ayam", "slug": "Ayam"},
+    {"name": "Ayam & Bebek", "slug": "Ayam & Bebek"},
     {"name": "Minuman", "slug": "Minuman"},
-    {"name": "Kopi", "slug": "Kopi"},
-    {"name": "Snack", "slug": "Snack"},
+    {"name": "Kopi & Teh", "slug": "Kopi & Teh"},
+    {"name": "Cemilan", "slug": "Cemilan"},
 ]
 
 
