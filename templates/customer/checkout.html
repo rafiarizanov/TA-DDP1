@@ -14,26 +14,31 @@
 
   <form id="checkout-form" method="post" action="{{ url_for('customer.checkout') }}" class="space-y-4">
     <input type="hidden" name="fulfillment_method" value="{{ fulfillment }}" />
+    <input type="hidden" name="service_type" value="{{ service_type }}" />
     <input type="hidden" name="order_time_type" id="chk-order-time-type" value="{{ order_time_type }}" />
     <input type="hidden" name="scheduled_time" id="chk-scheduled-time" value="{{ scheduled_time }}" />
     <input type="hidden" id="payment_channel_input" name="payment_channel" value="KANTIN FASILKOM UI" />
     <input type="hidden" id="group_payments_json" name="group_payments_json" value="" />
 
-    <!-- 1. Delivery Method -->
+    <!-- 1. Service Type (Only options enabled by Merchant) -->
     <section class="cc-card p-4 space-y-3.5">
-      <h2 class="font-display font-extrabold text-sm text-[#111827]">{{ t('fulfillment_method') }}</h2>
-      <div class="bg-[#F8FAFC] border border-[#E5E7EB] p-1 rounded-xl grid grid-cols-2 gap-1">
-        <button type="button" onclick="switchFulfillment('pickup')"
-          class="min-h-[40px] px-3 rounded-lg text-xs font-bold transition {{ 'bg-[#0055D4] text-white' if fulfillment == 'pickup' else 'text-[#6B7280]' }}">
-          {{ t('pickup_label') }} &bull; Rp 0
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display font-extrabold text-sm text-[#111827]">Opsi Layanan</h2>
+        <span class="text-[11px] font-semibold text-[#6B7280]">{{ available_services|length }} layanan aktif</span>
+      </div>
+      <div class="grid gap-1.5 {{ 'grid-cols-1' if available_services|length == 1 else ('grid-cols-2' if available_services|length == 2 else 'grid-cols-3') }}">
+        {% for svc in available_services %}
+        <button type="button" onclick="switchServiceType('{{ svc.code }}')"
+          class="min-h-[44px] px-2.5 py-2 rounded-xl border text-center transition {{ 'bg-[#0055D4] border-[#0055D4] text-white' if service_type == svc.code else 'bg-[#F8FAFC] border-[#E5E7EB] text-[#111827] hover:border-[#0055D4]' }}">
+          <span class="block text-xs font-bold leading-tight">{{ svc.label }}</span>
+          <span class="block text-[10px] mt-0.5 {{ 'text-white/85' if service_type == svc.code else 'text-[#6B7280]' }}">
+            {{ 'Rp 2.000' if svc.code == 'delivery' else 'Rp 0' }}
+          </span>
         </button>
-        <button type="button" onclick="switchFulfillment('delivery')"
-          class="min-h-[40px] px-3 rounded-lg text-xs font-bold transition {{ 'bg-[#0055D4] text-white' if fulfillment == 'delivery' else 'text-[#6B7280]' }}">
-          {{ t('delivery_label') }} &bull; Rp 2K
-        </button>
+        {% endfor %}
       </div>
 
-      {% if fulfillment == 'delivery' %}
+      {% if service_type == 'delivery' %}
       <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-3">
         <div class="text-[11px] font-bold text-[#0055D4]">{{ t('confirm_delivery_point') }}</div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -53,7 +58,11 @@
       </div>
       {% else %}
       <div class="p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-[#0055D4] font-semibold">
-        {{ t('pickup_notice') }} (<strong>{{ stall.name }}</strong>)
+        {% if service_type == 'dine_in' %}
+          Dine-in: makan di tempat area kantin <strong>{{ stall.name }}</strong>.
+        {% else %}
+          Takeaway: ambil pesanan bungkus di konter <strong>{{ stall.name }}</strong>.
+        {% endif %}
       </div>
       <div>
         <label for="delivery_note" class="block text-xs font-bold text-[#111827] mb-1">{{ t('extra_note') }} <span class="font-normal text-[#6B7280]">{{ t('optional') }}</span></label>
@@ -260,6 +269,21 @@
 
 {% block scripts %}
 <script>
+  async function switchServiceType(code) {
+    try {
+      const res = await fetch('/api/cart/fulfillment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service_type: code }),
+      });
+      if (res.ok) {
+        window.location.href = `/checkout?service_type=${encodeURIComponent(code)}`;
+      }
+    } catch (e) {
+      window.location.href = `/checkout?service_type=${encodeURIComponent(code)}`;
+    }
+  }
+
   function setCheckoutSchedule(type, timeVal) {
     document.getElementById('chk-order-time-type').value = type;
     const btnAsap = document.getElementById('btn-asap');

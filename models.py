@@ -87,6 +87,12 @@ class Stall(db.Model):
     open_hours = db.Column(db.String(50), default="07:30 - 17:00")
     badge = db.Column(db.String(40), nullable=True)
     is_open = db.Column(db.Boolean, default=True)
+    is_open_manual = db.Column(db.Boolean, nullable=False, default=True)
+    open_time = db.Column(db.String(10), nullable=False, default="07:30")
+    close_time = db.Column(db.String(10), nullable=False, default="17:00")
+    accept_dine_in = db.Column(db.Boolean, nullable=False, default=True)
+    accept_takeaway = db.Column(db.Boolean, nullable=False, default=True)
+    accept_delivery = db.Column(db.Boolean, nullable=False, default=False)
 
     menus = db.relationship(
         "MenuItem", backref="stall", lazy=True, cascade="all, delete-orphan"
@@ -97,6 +103,50 @@ class Stall(db.Model):
     reviews = db.relationship(
         "Review", backref="stall", lazy=True, order_by="Review.created_at.desc()"
     )
+
+    @staticmethod
+    def _parse_hhmm(value: str, fallback: tuple):
+        try:
+            parts = (value or "").strip().split(":")
+            if len(parts) >= 2:
+                h = int(parts[0])
+                m = int(parts[1])
+                if 0 <= h <= 23 and 0 <= m <= 59:
+                    return (h, m)
+        except (TypeError, ValueError):
+            pass
+        return fallback
+
+    def is_currently_open(self, now=None) -> bool:
+        if not self.is_open_manual:
+            return False
+        current = now or wib_now()
+        now_hm = (current.hour, current.minute)
+        open_hm = self._parse_hhmm(self.open_time, (7, 30))
+        close_hm = self._parse_hhmm(self.close_time, (17, 0))
+        if open_hm <= close_hm:
+            return open_hm <= now_hm <= close_hm
+        return now_hm >= open_hm or now_hm <= close_hm
+
+    def open_status_reason(self, now=None) -> str:
+        if not self.is_open_manual:
+            return "Tutup Sementara (Manual)"
+        if self.is_currently_open(now):
+            return f"Buka ({self.open_time} - {self.close_time} WIB)"
+        return f"Tutup (Jam Operasional {self.open_time} - {self.close_time} WIB)"
+
+    def supported_services(self):
+        services = []
+        if self.accept_dine_in:
+            services.append({"code": "dine_in", "label": "Dine-in", "fee": 0})
+        if self.accept_takeaway:
+            services.append({"code": "takeaway", "label": "Takeaway", "fee": 0})
+        if self.accept_delivery:
+            services.append({"code": "delivery", "label": "Delivery Kampus", "fee": 2000})
+        return services
+
+    def supported_service_codes(self):
+        return [s["code"] for s in self.supported_services()]
 
 
 class MenuItem(db.Model):
@@ -135,6 +185,7 @@ class Order(db.Model):
     customer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=False)
     fulfillment_method = db.Column(db.String(30), nullable=False, default="pickup")
+    service_type = db.Column(db.String(20), nullable=False, default="takeaway")
     delivery_location = db.Column(db.String(180), nullable=False)
     delivery_floor = db.Column(db.String(40), nullable=True)
     delivery_room = db.Column(db.String(80), nullable=True)
@@ -147,7 +198,10 @@ class Order(db.Model):
     payment_method = db.Column(db.String(40), nullable=False)
     payment_channel = db.Column(db.String(60), nullable=True)
     payment_account = db.Column(db.String(60), nullable=True)
-    payment_status = db.Column(db.String(40), nullable=False, default="Lunas (Paid)")
+    payment_status = db.Column(db.String(40), nullable=False, default="Menunggu Verifikasi")
+    payment_proof_status = db.Column(
+        db.String(30), nullable=False, default="pending_verification"
+    )
     subtotal = db.Column(db.Integer, nullable=False)
     delivery_fee = db.Column(db.Integer, nullable=False, default=0)
     service_fee = db.Column(db.Integer, nullable=False, default=0)

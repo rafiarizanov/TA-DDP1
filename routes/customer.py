@@ -350,8 +350,8 @@ def _resolve_group_member(group, auto_join_logged_in=True):
 def create_group_order(slug):
     user = get_current_user()
     stall = Stall.query.filter_by(slug=slug).first_or_404()
-    if not stall.is_open:
-        flash(f"Maaf, {stall.name} sedang tutup saat ini.", "danger")
+    if not stall.is_currently_open():
+        flash(f"Maaf, {stall.name} sedang tutup ({stall.open_status_reason()}).", "danger")
         return redirect(url_for("customer.stall_detail", slug=stall.slug))
 
     group_code = f"GRP-{secrets.token_hex(3).upper()}"
@@ -482,8 +482,8 @@ def group_add_item(group_code):
     if group.status != "open":
         return _err("Group Order ini sudah dikirim ke merchant dan tidak bisa diubah.")
 
-    if not group.stall.is_open:
-        return _err(f"{group.stall.name} sedang tutup.")
+    if not group.stall.is_currently_open():
+        return _err(f"{group.stall.name}: {group.stall.open_status_reason()}.")
 
     member = _resolve_group_member(group, auto_join_logged_in=True)
     if not member:
@@ -653,6 +653,7 @@ def group_basket(group_code):
         basket_members=basket_members,
         unpaid_names=unpaid_names,
         can_submit=group.can_submit(),
+        available_services=group.stall.supported_services(),
         share_url=share_url,
         user=user,
     )
@@ -723,8 +724,9 @@ def group_submit_order(group_code):
         return redirect(url_for("customer.catalog"))
 
     stall = group.stall
-    if not stall or not stall.is_open:
-        flash(f"Maaf, {stall.name if stall else 'Gerai'} sedang tutup saat ini.", "danger")
+    if not stall or not stall.is_currently_open():
+        reason = stall.open_status_reason() if stall else "Tutup"
+        flash(f"Maaf, {stall.name if stall else 'Gerai'} sedang tutup ({reason}).", "danger")
         return redirect(url_for("customer.group_basket", group_code=group.group_code))
 
     if not group.can_submit():
@@ -735,9 +737,24 @@ def group_submit_order(group_code):
         )
         return redirect(url_for("customer.group_basket", group_code=group.group_code))
 
-    fulfillment = (request.form.get("fulfillment_method") or "pickup").strip()
-    if fulfillment not in ("pickup", "delivery"):
-        fulfillment = "pickup"
+    allowed_services = stall.supported_service_codes()
+    if not allowed_services:
+        flash("Gerai ini belum mengaktifkan metode layanan apapun.", "danger")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    raw_service = (request.form.get("service_type") or "").strip()
+    if not raw_service:
+        legacy_fulfillment = (request.form.get("fulfillment_method") or "pickup").strip()
+        raw_service = "delivery" if legacy_fulfillment == "delivery" else (
+            "takeaway" if "takeaway" in allowed_services else allowed_services[0]
+        )
+
+    if raw_service not in allowed_services:
+        flash(f"Layanan '{raw_service}' tidak diaktifkan oleh {stall.name}.", "danger")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    service_type = raw_service
+    fulfillment = "delivery" if service_type == "delivery" else "pickup"
 
     delivery_floor = (request.form.get("delivery_floor") or "").strip()
     delivery_room = (request.form.get("delivery_room") or "").strip()
@@ -748,16 +765,21 @@ def group_submit_order(group_code):
         or "081200000000"
     )
 
-    if fulfillment == "delivery":
+    if service_type == "delivery":
         if not delivery_floor or not delivery_room:
             flash("Isi Lantai dan Ruang untuk pengantaran ke Gedung Baru Fasilkom UI.", "danger")
             return redirect(url_for("customer.group_basket", group_code=group.group_code))
         delivery_location = f"Gedung Baru Fasilkom UI - {delivery_floor}, {delivery_room}"
         delivery_fee = DELIVERY_FEE
+    elif service_type == "dine_in":
+        delivery_floor = None
+        delivery_room = None
+        delivery_location = f"Dine-in di {stall.name}"
+        delivery_fee = 0
     else:
         delivery_floor = None
         delivery_room = None
-        delivery_location = f"Self Pick-Up di {stall.name}"
+        delivery_location = f"Takeaway di {stall.name}"
         delivery_fee = 0
 
     # Validate aggregated stock per menu item
@@ -811,6 +833,7 @@ def group_submit_order(group_code):
         customer_id=user.id,
         stall_id=stall.id,
         fulfillment_method=fulfillment,
+        service_type=service_type,
         delivery_location=delivery_location,
         delivery_floor=delivery_floor,
         delivery_room=delivery_room,
@@ -823,7 +846,8 @@ def group_submit_order(group_code):
         payment_method="Group Split Payment",
         payment_channel=f"{len(active_members)} Anggota Paid ({group.group_code})",
         payment_account=group.group_code,
-        payment_status="Lunas (Paid)",
+        payment_status="Menunggu Verifikasi",
+        payment_proof_status="pending_verification",
         subtotal=grand_subtotal,
         delivery_fee=delivery_fee,
         service_fee=0,
@@ -905,15 +929,30 @@ def checkout():
         flash("Gerai tidak ditemukan. Silakan pilih menu kembali.", "danger")
         return redirect(url_for("customer.catalog"))
 
-    if not stall.is_open:
-        flash(f"Maaf, {stall.name} sedang tutup saat ini.", "danger")
+    if not stall.is_currently_open():
+        flash(f"Maaf, {stall.name} sedang tutup ({stall.open_status_reason()}).", "danger")
         return redirect(url_for("customer.stall_detail", slug=stall.slug))
 
-    fulfillment = request.form.get(
-        "fulfillment_method", session.get("fulfillment_method", "pickup")
-    )
-    if fulfillment not in ("delivery", "pickup"):
-        fulfillment = "pickup"
+    available_services = stall.supported_services()
+    allowed_codes = [s["code"] for s in available_services]
+    if not allowed_codes:
+        flash(f"Maaf, {stall.name} belum mengaktifkan opsi layanan pemesanan.", "danger")
+        return redirect(url_for("customer.stall_detail", slug=stall.slug))
+
+    requested_service = (
+        request.form.get("service_type")
+        or request.args.get("service_type")
+        or session.get("service_type")
+        or ("delivery" if session.get("fulfillment_method") == "delivery" else "takeaway")
+    ).strip()
+
+    if request.method == "POST" and requested_service not in allowed_codes:
+        flash(f"Opsi layanan yang dipilih tidak tersedia di {stall.name}.", "danger")
+        return redirect(url_for("customer.checkout"))
+
+    service_type = requested_service if requested_service in allowed_codes else allowed_codes[0]
+    fulfillment = "delivery" if service_type == "delivery" else "pickup"
+    session["service_type"] = service_type
     session["fulfillment_method"] = fulfillment
 
     order_time_type = request.form.get(
@@ -930,6 +969,22 @@ def checkout():
     totals = compute_cart_totals(cart, fulfillment)
     is_group = bool(cart.get("group_mode")) or len(totals["group_breakdown"]) > 1
 
+    def _render_checkout():
+        return render_template(
+            "customer/checkout.html",
+            cart=cart,
+            stall=stall,
+            totals=totals,
+            fulfillment=fulfillment,
+            service_type=service_type,
+            available_services=available_services,
+            order_time_type=order_time_type,
+            scheduled_time=scheduled_time,
+            preorder_slots=PREORDER_SLOTS,
+            is_group=is_group,
+            user=user,
+        )
+
     if request.method == "POST":
         delivery_floor = request.form.get("delivery_floor", "").strip()
         delivery_room = request.form.get("delivery_room", "").strip()
@@ -938,59 +993,30 @@ def checkout():
 
         if order_time_type == "PREORDER" and not scheduled_time:
             flash("Silakan pilih jam pengambilan/pengantaran untuk Pre-Order.", "danger")
-            return render_template(
-                "customer/checkout.html",
-                cart=cart,
-                stall=stall,
-                totals=totals,
-                fulfillment=fulfillment,
-                order_time_type=order_time_type,
-                scheduled_time=scheduled_time,
-                preorder_slots=PREORDER_SLOTS,
-                is_group=is_group,
-                user=user,
-            )
+            return _render_checkout()
 
-        if fulfillment == "delivery":
+        if service_type == "delivery":
             if not delivery_floor or not delivery_room:
                 flash(
                     "Mohon isi Lantai dan Ruang untuk pengantaran ke Gedung Baru Fasilkom UI.",
                     "danger",
                 )
-                return render_template(
-                    "customer/checkout.html",
-                    cart=cart,
-                    stall=stall,
-                    totals=totals,
-                    fulfillment=fulfillment,
-                    order_time_type=order_time_type,
-                    scheduled_time=scheduled_time,
-                    preorder_slots=PREORDER_SLOTS,
-                    is_group=is_group,
-                    user=user,
-                )
+                return _render_checkout()
             delivery_location = (
-                f"Gedung Baru Fasilkom UI — {delivery_floor}, {delivery_room}"
+                f"Gedung Baru Fasilkom UI - {delivery_floor}, {delivery_room}"
             )
+        elif service_type == "dine_in":
+            delivery_floor = None
+            delivery_room = None
+            delivery_location = f"Dine-in di {stall.name}"
         else:
             delivery_floor = None
             delivery_room = None
-            delivery_location = f"Self Pick-Up di {stall.name}"
+            delivery_location = f"Takeaway di {stall.name}"
 
         if not customer_whatsapp:
             flash("Nomor WhatsApp wajib diisi untuk koordinasi pesanan.", "danger")
-            return render_template(
-                "customer/checkout.html",
-                cart=cart,
-                stall=stall,
-                totals=totals,
-                fulfillment=fulfillment,
-                order_time_type=order_time_type,
-                scheduled_time=scheduled_time,
-                preorder_slots=PREORDER_SLOTS,
-                is_group=is_group,
-                user=user,
-            )
+            return _render_checkout()
 
         # Payment validation (Group Order per-member vs Solo)
         group_summary_json = None
@@ -1012,18 +1038,7 @@ def checkout():
                     f"Anggota berikut belum konfirmasi pembayaran: {', '.join(missing)}.",
                     "danger",
                 )
-                return render_template(
-                    "customer/checkout.html",
-                    cart=cart,
-                    stall=stall,
-                    totals=totals,
-                    fulfillment=fulfillment,
-                    order_time_type=order_time_type,
-                    scheduled_time=scheduled_time,
-                    preorder_slots=PREORDER_SLOTS,
-                    is_group=is_group,
-                    user=user,
-                )
+                return _render_checkout()
 
             summary_list = []
             for g in totals["group_breakdown"]:
@@ -1090,6 +1105,7 @@ def checkout():
             customer_id=user.id,
             stall_id=stall.id,
             fulfillment_method=fulfillment,
+            service_type=service_type,
             delivery_location=delivery_location,
             delivery_floor=delivery_floor,
             delivery_room=delivery_room,
@@ -1102,7 +1118,8 @@ def checkout():
             payment_method=payment_method,
             payment_channel=payment_channel,
             payment_account=payment_account,
-            payment_status="Lunas (Paid)",
+            payment_status="Menunggu Verifikasi",
+            payment_proof_status="pending_verification",
             subtotal=totals["subtotal"],
             delivery_fee=totals["delivery_fee"],
             service_fee=totals["service_fee"],
@@ -1151,18 +1168,7 @@ def checkout():
         )
         return redirect(url_for("customer.order_tracking", order_code=order.order_code))
 
-    return render_template(
-        "customer/checkout.html",
-        cart=cart,
-        stall=stall,
-        totals=totals,
-        fulfillment=fulfillment,
-        order_time_type=order_time_type,
-        scheduled_time=scheduled_time,
-        preorder_slots=PREORDER_SLOTS,
-        is_group=is_group,
-        user=user,
-    )
+    return _render_checkout()
 
 
 @customer_bp.route("/orders")
@@ -1264,7 +1270,7 @@ def reorder(order_code):
         abort(403)
 
     stall = order.stall
-    if not stall or not stall.is_open:
+    if not stall or not stall.is_currently_open():
         flash("Maaf, gerai sedang tutup saat ini.", "warning")
         return redirect(url_for("customer.order_history"))
 

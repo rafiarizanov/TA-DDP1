@@ -17,17 +17,28 @@
   </section>
 
   <!-- Merchant Identity Header -->
+  {% set stall_open = stall.is_currently_open() %}
   <div class="px-4 pt-4 space-y-4">
     <section class="space-y-2 pb-3 border-b border-[#E5E7EB]">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="px-2 py-0.5 rounded-md bg-[#111827] text-white text-[10px] font-bold">Gerai {{ stall.stall_code }}</span>
-        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold {{ 'bg-[#EFF6FF] text-[#0055D4] border border-[#BFDBFE]' if stall.is_open else 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]' }}">
-          {{ t('open_now') if stall.is_open else t('closed_now') }}
+        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold {{ 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' if stall_open else 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]' }}">
+          {{ 'Buka' if stall_open else 'Tutup' }}
         </span>
-        <span class="text-[11px] font-medium text-[#6B7280]">{{ stall.open_hours }}</span>
+        <span class="text-[11px] font-medium text-[#6B7280]">{{ stall.open_time }} - {{ stall.close_time }} WIB</span>
       </div>
       <h1 class="font-display text-xl font-extrabold text-[#111827] leading-tight">{{ stall.name }}</h1>
       <p class="text-xs text-[#6B7280] leading-relaxed">{{ stall.description }}</p>
+      <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+        {% for svc in stall.supported_services() %}
+          <span class="px-2 py-0.5 rounded-md bg-[#F8FAFC] border border-[#E5E7EB] text-[10px] font-bold text-[#111827]">
+            {{ svc.label }}
+          </span>
+        {% endfor %}
+      </div>
+      {% if not stall_open %}
+      <p class="text-xs font-bold text-[#B91C1C]">{{ stall.open_status_reason() }}</p>
+      {% endif %}
     </section>
 
     <!-- Group Order per Merchant -->
@@ -39,8 +50,8 @@
         </div>
         <form method="post" action="{{ url_for('customer.create_group_order', slug=stall.slug) }}" class="shrink-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-          <button type="submit" {% if not stall.is_open %}disabled{% endif %}
-            class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition {{ 'bg-[#0055D4] hover:opacity-95 text-white' if stall.is_open else 'bg-[#E5E7EB] text-[#6B7280]' }}">
+          <button type="submit" {% if not stall_open %}disabled{% endif %}
+            class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition {{ 'bg-[#0055D4] hover:opacity-95 text-white' if stall_open else 'bg-[#E5E7EB] text-[#6B7280]' }}">
             Group Order
           </button>
         </form>
@@ -82,7 +93,7 @@
 
         <div class="divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB]">
           {% for menu in items %}
-          {% set orderable = menu.is_orderable() and stall.is_open %}
+          {% set orderable = menu.is_orderable() and stall_open %}
           <article class="py-3.5 flex items-center gap-3.5 {{ 'opacity-60' if not orderable else '' }}">
             <button type="button"
               {% if orderable %}

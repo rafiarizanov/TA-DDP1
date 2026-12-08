@@ -189,8 +189,8 @@ def api_add_to_cart():
     if not menu_item:
         return jsonify({"error": "Menu tidak ditemukan."}), 404
 
-    if not menu_item.stall.is_open:
-        return jsonify({"error": f"{menu_item.stall.name} sedang tutup."}), 400
+    if not menu_item.stall.is_currently_open():
+        return jsonify({"error": f"{menu_item.stall.name}: {menu_item.stall.open_status_reason()}."}), 400
 
     if not menu_item.is_orderable():
         return jsonify({"error": "Menu ini sedang habis atau tidak tersedia."}), 400
@@ -313,14 +313,27 @@ def api_update_cart():
 @api_bp.route("/cart/fulfillment", methods=["POST"])
 def api_set_fulfillment():
     data = request.get_json(silent=True) or {}
-    method = data.get("fulfillment_method", "pickup")
-    if method not in ("delivery", "pickup"):
-        return jsonify({"error": "Metode pengambilan tidak valid."}), 400
+    service_type = (data.get("service_type") or "").strip()
+    if service_type in ("dine_in", "takeaway", "delivery"):
+        session["service_type"] = service_type
+        method = "delivery" if service_type == "delivery" else "pickup"
+    else:
+        method = data.get("fulfillment_method", "pickup")
+        if method not in ("delivery", "pickup"):
+            return jsonify({"error": "Metode pengambilan tidak valid."}), 400
+        session["service_type"] = "delivery" if method == "delivery" else "takeaway"
     session["fulfillment_method"] = method
     session.modified = True
     cart = get_cart()
     totals = compute_cart_totals(cart, method)
-    return jsonify({"ok": True, "totals": totals, "fulfillment_method": method})
+    return jsonify(
+        {
+            "ok": True,
+            "totals": totals,
+            "fulfillment_method": method,
+            "service_type": session.get("service_type"),
+        }
+    )
 
 
 @api_bp.route("/cart/clear", methods=["POST"])
@@ -434,6 +447,7 @@ def api_merchant_orders():
                 "customer_name": o.customer.name,
                 "customer_whatsapp": o.customer_whatsapp,
                 "fulfillment_method": o.fulfillment_method,
+                "service_type": o.service_type,
                 "delivery_location": o.delivery_location,
                 "delivery_floor": o.delivery_floor or "",
                 "delivery_room": o.delivery_room or "",
@@ -445,6 +459,7 @@ def api_merchant_orders():
                 "payment_method": o.payment_method,
                 "payment_channel": o.payment_channel or "",
                 "payment_status": o.payment_status,
+                "payment_proof_status": o.payment_proof_status,
                 "subtotal": o.subtotal,
                 "subtotal_formatted": format_rupiah(o.subtotal),
                 "total_amount": o.total_amount,
@@ -479,6 +494,29 @@ def api_merchant_orders():
             "revenue_formatted": format_rupiah(
                 sum(o.subtotal for o in orders if o.order_status != "Dibatalkan")
             ),
+        }
+    )
+
+
+@api_bp.route("/merchant/orders/<int:order_id>/verify-payment", methods=["POST"])
+@merchant_required
+def api_merchant_verify_payment(order_id):
+    user = get_current_user()
+    order = Order.query.filter_by(id=order_id, stall_id=user.stall.id).first()
+    if not order:
+        return jsonify({"error": "Pesanan tidak ditemukan."}), 404
+    if order.payment_proof_status != "pending_verification":
+        return jsonify({"error": "Pesanan tidak dalam status menunggu verifikasi pembayaran."}), 400
+    order.payment_proof_status = "verified"
+    order.payment_status = "Lunas (Verified)"
+    db.session.commit()
+    return jsonify(
+        {
+            "ok": True,
+            "order_id": order.id,
+            "queue_code": order.queue_code,
+            "payment_proof_status": order.payment_proof_status,
+            "payment_status": order.payment_status,
         }
     )
 

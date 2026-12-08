@@ -3,7 +3,8 @@ import csv
 from datetime import timedelta
 import io
 import json
-from flask import Blueprint, render_template, request, redirect, url_for, flash, Response
+import re
+from flask import Blueprint, render_template, request, redirect, url_for, flash, Response, jsonify
 from models import db, MenuItem, Order, ORDER_STATUSES, wib_now
 from utils import (
     merchant_required,
@@ -105,14 +106,132 @@ def cancel_order(order_id):
     return redirect(url_for("merchant.dashboard"))
 
 
+@merchant_bp.route("/orders/<int:order_id>/verify-payment", methods=["POST"])
+@merchant_required
+def verify_payment(order_id):
+    user = get_current_user()
+    order = Order.query.filter_by(id=order_id, stall_id=user.stall.id).first_or_404()
+    if order.payment_proof_status == "pending_verification":
+        order.payment_proof_status = "verified"
+        order.payment_status = "Lunas (Verified)"
+        db.session.commit()
+        flash(
+            f"Pembayaran pesanan {order.queue_code} ({order.order_code}) berhasil diverifikasi.",
+            "success",
+        )
+    else:
+        flash("Pembayaran pesanan ini sudah diverifikasi atau tidak menunggu verifikasi.", "info")
+    return redirect(url_for("merchant.dashboard"))
+
+
+@merchant_bp.route("/store/toggle-status", methods=["POST"])
+@merchant_required
+def toggle_store_status():
+    user = get_current_user()
+    stall = user.stall
+    stall.is_open_manual = not stall.is_open_manual
+    stall.is_open = stall.is_open_manual
+    db.session.commit()
+
+    currently_open = stall.is_currently_open()
+    reason = stall.open_status_reason()
+    wants_json = (
+        request.is_json
+        or request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    )
+    if wants_json:
+        return jsonify(
+            {
+                "ok": True,
+                "is_open_manual": stall.is_open_manual,
+                "is_currently_open": currently_open,
+                "status_reason": reason,
+            }
+        )
+
+    if stall.is_open_manual:
+        flash(f"Toko {stall.name} diaktifkan ({reason}).", "success")
+    else:
+        flash(f"Toko {stall.name} ditutup sementara (Manual).", "warning")
+    return redirect(request.referrer or url_for("merchant.dashboard"))
+
+
+@merchant_bp.route("/store/settings", methods=["GET", "POST"])
+@merchant_required
+def store_settings():
+    user = get_current_user()
+    stall = user.stall
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        category = request.form.get("category", "").strip()
+        description = request.form.get("description", "").strip()
+        delivery_time = request.form.get("delivery_time", "").strip()
+        open_time = request.form.get("open_time", "").strip()
+        close_time = request.form.get("close_time", "").strip()
+
+        accept_dine_in = request.form.get("accept_dine_in") == "on"
+        accept_takeaway = request.form.get("accept_takeaway") == "on"
+        accept_delivery = request.form.get("accept_delivery") == "on"
+
+        if not name:
+            flash("Nama gerai tidak boleh kosong.", "danger")
+            return redirect(url_for("merchant.store_settings"))
+
+        hhmm_re = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
+        if not hhmm_re.match(open_time) or not hhmm_re.match(close_time):
+            flash("Format jam buka dan jam tutup harus valid (HH:MM).", "danger")
+            return redirect(url_for("merchant.store_settings"))
+
+        if not (accept_dine_in or accept_takeaway or accept_delivery):
+            flash(
+                "Aktifkan minimal satu opsi layanan (Dine-in, Takeaway, atau Delivery Kampus).",
+                "danger",
+            )
+            return redirect(url_for("merchant.store_settings"))
+
+        banner_file = request.files.get("banner_file")
+        if banner_file and banner_file.filename:
+            saved_url, err = save_compressed_image(banner_file, prefix=f"stall_{stall.id}")
+            if err:
+                flash(err, "danger")
+                return redirect(url_for("merchant.store_settings"))
+            stall.banner_url = saved_url
+
+        stall.name = name[:120]
+        if category:
+            stall.category = category[:80]
+        if description:
+            stall.description = description
+        if delivery_time:
+            stall.delivery_time = delivery_time[:40]
+        stall.open_time = open_time
+        stall.close_time = close_time
+        stall.open_hours = f"{open_time} - {close_time}"
+        stall.accept_dine_in = accept_dine_in
+        stall.accept_takeaway = accept_takeaway
+        stall.accept_delivery = accept_delivery
+
+        db.session.commit()
+        flash("Pengaturan toko, jadwal operasional, dan opsi layanan berhasil disimpan.", "success")
+        return redirect(url_for("merchant.store_settings"))
+
+    return render_template(
+        "merchant/store_settings.html",
+        stall=stall,
+        now_wib=wib_now().strftime("%H:%M"),
+    )
+
+
 @merchant_bp.route("/stall/toggle", methods=["POST"])
 @merchant_required
 def toggle_stall():
     user = get_current_user()
     stall = user.stall
-    stall.is_open = not stall.is_open
+    stall.is_open_manual = not stall.is_open_manual
+    stall.is_open = stall.is_open_manual
     db.session.commit()
-    state_label = "BUKA" if stall.is_open else "TUTUP"
+    state_label = "BUKA" if stall.is_open_manual else "TUTUP"
     flash(f"Status gerai {stall.name} diubah menjadi {state_label}.", "success")
     return redirect(url_for("merchant.dashboard"))
 

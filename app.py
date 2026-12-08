@@ -184,6 +184,35 @@ def _ensure_schema():
                 text("ALTER TABLE orders ADD COLUMN discount_amount INTEGER NOT NULL DEFAULT 0")
             )
             db.session.commit()
+        if "service_type" not in order_cols:
+            db.session.execute(
+                text("ALTER TABLE orders ADD COLUMN service_type VARCHAR(20) NOT NULL DEFAULT 'takeaway'")
+            )
+            db.session.commit()
+        if "payment_proof_status" not in order_cols:
+            db.session.execute(
+                text("ALTER TABLE orders ADD COLUMN payment_proof_status VARCHAR(30) NOT NULL DEFAULT 'verified'")
+            )
+            db.session.commit()
+
+        stall_cols = {
+            row[1]
+            for row in db.session.execute(text("PRAGMA table_info(stalls)")).fetchall()
+        }
+        stall_migrations = [
+            ("is_open_manual", "BOOLEAN NOT NULL DEFAULT 1"),
+            ("open_time", "VARCHAR(10) NOT NULL DEFAULT '07:30'"),
+            ("close_time", "VARCHAR(10) NOT NULL DEFAULT '17:00'"),
+            ("accept_dine_in", "BOOLEAN NOT NULL DEFAULT 1"),
+            ("accept_takeaway", "BOOLEAN NOT NULL DEFAULT 1"),
+            ("accept_delivery", "BOOLEAN NOT NULL DEFAULT 0"),
+        ]
+        for col_name, col_def in stall_migrations:
+            if col_name not in stall_cols:
+                db.session.execute(
+                    text(f"ALTER TABLE stalls ADD COLUMN {col_name} {col_def}")
+                )
+                db.session.commit()
     except Exception:
         db.session.rollback()
 
