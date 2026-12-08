@@ -165,6 +165,11 @@ def _ensure_schema():
                 )
             )
             db.session.commit()
+        if "avatar_mascot" not in user_cols:
+            db.session.execute(
+                text("ALTER TABLE users ADD COLUMN avatar_mascot VARCHAR(40)")
+            )
+            db.session.commit()
 
         order_cols = {
             row[1]

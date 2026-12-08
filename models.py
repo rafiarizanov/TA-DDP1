@@ -1,8 +1,21 @@
 from datetime import datetime, timezone, timedelta
+import hashlib
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
 db = SQLAlchemy()
+
+FOOD_MASCOT_AVATARS = [
+    {"slug": "geprek", "name": "Si Geprek", "url": "/static/images/avatars/geprek.svg"},
+    {"slug": "bakso", "name": "Si Bakso", "url": "/static/images/avatars/bakso.svg"},
+    {"slug": "kopi", "name": "Si Kopi", "url": "/static/images/avatars/kopi.svg"},
+    {"slug": "onigiri", "name": "Si Nasi", "url": "/static/images/avatars/onigiri.svg"},
+    {"slug": "roti", "name": "Si Roti", "url": "/static/images/avatars/roti.svg"},
+    {"slug": "jus", "name": "Si Jus", "url": "/static/images/avatars/jus.svg"},
+    {"slug": "mie", "name": "Si Mie", "url": "/static/images/avatars/mie.svg"},
+    {"slug": "esteh", "name": "Si Es Teh", "url": "/static/images/avatars/esteh.svg"},
+]
+VALID_MASCOT_SLUGS = {m["slug"] for m in FOOD_MASCOT_AVATARS}
 
 WIB = timezone(timedelta(hours=7))
 
@@ -53,6 +66,7 @@ class User(db.Model):
         nullable=False,
         default="Gedung Baru Fasilkom UI",
     )
+    avatar_mascot = db.Column(db.String(40), nullable=True)
     created_at = db.Column(db.DateTime, default=wib_now)
 
     stall = db.relationship("Stall", backref="merchant", uselist=False, lazy=True)
@@ -65,6 +79,16 @@ class User(db.Model):
 
     def check_password(self, password: str) -> bool:
         return check_password_hash(self.password_hash, password)
+
+    def get_avatar_slug(self) -> str:
+        if self.avatar_mascot in VALID_MASCOT_SLUGS:
+            return self.avatar_mascot
+        seed_str = f"{self.id or 0}:{(self.email or self.name or '').lower()}"
+        digest = int(hashlib.md5(seed_str.encode("utf-8")).hexdigest(), 16)
+        return FOOD_MASCOT_AVATARS[digest % len(FOOD_MASCOT_AVATARS)]["slug"]
+
+    def get_avatar_url(self) -> str:
+        return f"/static/images/avatars/{self.get_avatar_slug()}.svg"
 
 
 class Stall(db.Model):
