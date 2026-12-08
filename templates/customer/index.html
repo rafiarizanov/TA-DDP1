@@ -5,50 +5,53 @@
 {% set recent_orders = current_user.orders[:5] if (current_user and current_user.role == 'customer') else [] %}
 <div class="cc-home-page pb-8">
 
-  <!-- 1. FLOATING TOP LOCATION BAR (Mengambang di Atas Banner) -->
-  <div class="px-4 pt-3 pb-3 relative z-20">
-    <section class="cc-home-loc-bar flex items-stretch" aria-label="Lokasi Kantin dan Akses Cepat">
-      <!-- Sisi Kiri (Utama): Kantin Fasilkom UI + Indikator Metode Pesanan + Panah Bulat -->
-      <div class="flex-1 min-w-0 px-3.5 py-3 flex items-center justify-between gap-2.5">
+  <!-- 1. TOP ROW: LOGO CANCHILL SEJAJAR DENGAN LOCATION BAR + FAVORIT -->
+  <div class="px-4 pt-3.5 pb-3 relative z-20 flex items-center gap-2.5">
+    <a href="/" class="shrink-0 leading-none pr-0.5" aria-label="Beranda CanChill">
+      <span class="font-display text-lg font-extrabold tracking-tight block"><span style="color:#2C221E">Can</span><span style="color:#A67B5B">Chill</span></span>
+      <span class="text-[9px] font-semibold text-[#7D6E66] block mt-0.5">Fasilkom UI</span>
+    </a>
+
+    <section class="cc-home-loc-bar flex-1 min-w-0 flex items-stretch" aria-label="Lokasi Kantin dan Favorit">
+      <!-- Sisi Kiri (Utama): Kantin Fasilkom UI + Indikator Metode Pesanan -->
+      <div class="flex-1 min-w-0 px-3 py-2.5 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h1 class="font-display text-sm font-extrabold text-[#2C221E] truncate leading-snug">
+          <h1 class="font-display text-[13px] font-extrabold text-[#2C221E] truncate leading-snug">
             Kantin Fasilkom UI
           </h1>
-          <div class="flex items-center gap-2.5 mt-1 flex-wrap">
+          <div class="flex items-center gap-2 mt-0.5 flex-wrap">
             <button type="button" onclick="switchFulfillment('pickup')"
-              class="inline-flex items-center gap-1 text-[11px] font-bold transition {{ 'text-[#2C221E]' if fulfillment == 'pickup' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
-              <span class="w-2 h-2 rounded-full {{ 'bg-[#A67B5B]' if fulfillment == 'pickup' else 'bg-[#DFCBB9]' }}" aria-hidden="true"></span>
-              <span>Dine-in / Takeaway</span>
+              class="inline-flex items-center gap-1 text-[10px] font-bold transition {{ 'text-[#2C221E]' if fulfillment == 'pickup' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
+              <span class="w-1.5 h-1.5 rounded-full {{ 'bg-[#A67B5B]' if fulfillment == 'pickup' else 'bg-[#DFCBB9]' }}" aria-hidden="true"></span>
+              <span>Takeaway</span>
             </button>
             <button type="button" onclick="switchFulfillment('delivery')"
-              class="inline-flex items-center gap-1 text-[11px] font-bold transition {{ 'text-[#2C221E]' if fulfillment == 'delivery' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
-              <span class="w-2 h-2 rounded-full {{ 'bg-[#A67B5B]' if fulfillment == 'delivery' else 'bg-[#DFCBB9]' }}" aria-hidden="true"></span>
+              class="inline-flex items-center gap-1 text-[10px] font-bold transition {{ 'text-[#2C221E]' if fulfillment == 'delivery' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
+              <span class="w-1.5 h-1.5 rounded-full {{ 'bg-[#A67B5B]' if fulfillment == 'delivery' else 'bg-[#DFCBB9]' }}" aria-hidden="true"></span>
               <span>Delivery</span>
             </button>
           </div>
         </div>
 
         <a href="/kantin" aria-label="Pilih stan Kantin Fasilkom UI"
-           class="w-7 h-7 rounded-full bg-[#F5EDE6] hover:bg-[#EAE0D7] text-[#8C6244] flex items-center justify-center shrink-0 transition">
-          <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+           class="w-6 h-6 rounded-full bg-[#F5EDE6] hover:bg-[#EAE0D7] text-[#8C6244] flex items-center justify-center shrink-0 transition">
+          <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
           </svg>
         </a>
       </div>
 
-      <!-- Sisi Kanan (Kotak Aksen #F5EDE6): Ikon Keranjang / Scan -->
-      <a href="{{ url_for('customer.cart_page') }}" aria-label="Buka Keranjang Belanja"
-         class="w-[62px] bg-[#F5EDE6] hover:bg-[#EFE3D8] border-l border-[#EFE6DD] flex flex-col items-center justify-center gap-0.5 shrink-0 relative transition">
+      <!-- Sisi Kanan: Menu Favorit / Wishlist -->
+      <button type="button" onclick="openWishlistModal()" aria-label="Buka Menu Favorit"
+         class="w-[58px] bg-[#F5EDE6] hover:bg-[#EFE3D8] border-l border-[#EFE6DD] flex flex-col items-center justify-center gap-0.5 shrink-0 relative transition">
         <span class="relative text-[#A67B5B]">
           <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13M10 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
           </svg>
-          <span data-cart-count class="{{ '' if cart_count > 0 else 'hidden' }} absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A67B5B] text-white text-[9px] font-extrabold flex items-center justify-center">
-            {{ cart_count }}
-          </span>
+          <span id="wishlist-count-badge" class="hidden absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#C94A38] text-white text-[9px] font-extrabold leading-none flex items-center justify-center">0</span>
         </span>
-        <span class="text-[9px] font-bold text-[#8C6244]">Keranjang</span>
-      </a>
+        <span class="text-[9px] font-bold text-[#8C6244]">Favorit</span>
+      </button>
     </section>
   </div>
 
@@ -239,6 +242,15 @@
                     Favorit
                   </span>
                 {% endif %}
+                <button type="button"
+                  onclick='event.preventDefault(); event.stopPropagation(); toggleWishlistItem({{ {"id": menu.id, "name": menu.name, "price": menu.price, "price_fmt": menu.price|rupiah, "stall": stall.name, "slug": stall.slug, "img": menu.image_url}|tojson }}, this)'
+                  data-wish-id="{{ menu.id }}"
+                  aria-label="Simpan {{ menu.name }} ke Favorit"
+                  class="wish-heart-btn absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 text-[#7D6E66] flex items-center justify-center shadow-xs transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                </button>
               </div>
               <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
                 <div>
@@ -392,6 +404,20 @@
     <span data-cart-subtotal class="font-display font-extrabold text-xs text-white shrink-0">{{ cart_subtotal|rupiah }}</span>
   </a>
 </div>
+
+<!-- Wishlist / Favorit Bottom Sheet Modal -->
+<div id="wishlist-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-[#2C221E]/45 flex items-end justify-center">
+  <div class="bg-white w-full max-w-[440px] rounded-t-2xl overflow-hidden max-h-[82dvh] flex flex-col border-t border-[#EAE0D7]">
+    <div class="p-4 border-b border-[#EAE0D7] flex items-center justify-between">
+      <div>
+        <h3 class="font-display font-extrabold text-sm text-[#2C221E]">Menu Favorit &amp; Wishlist</h3>
+        <p class="text-[11px] text-[#7D6E66]">Simpan menu favoritmu untuk dipesan lebih cepat</p>
+      </div>
+      <button type="button" onclick="closeWishlistModal()" aria-label="Tutup Favorit" class="w-9 h-9 rounded-full bg-[#FAF7F4] border border-[#DFCBB9] flex items-center justify-center text-[#2C221E] font-bold">&times;</button>
+    </div>
+    <div id="wishlist-items-container" class="p-4 overflow-y-auto space-y-2.5"></div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -431,5 +457,100 @@
       }, 5500);
     }
   })();
+
+  // --- Wishlist / Favorit (localStorage) ---
+  const WISHLIST_KEY = 'canchill_wishlist_v1';
+
+  function getWishlist() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveWishlist(list) {
+    try { localStorage.setItem(WISHLIST_KEY, JSON.stringify(list)); } catch (e) {}
+    syncWishlistUI();
+  }
+
+  function syncWishlistUI() {
+    const list = getWishlist();
+    const ids = new Set(list.map(i => Number(i.id)));
+    const badge = document.getElementById('wishlist-count-badge');
+    if (badge) {
+      badge.textContent = list.length;
+      badge.classList.toggle('hidden', list.length === 0);
+    }
+    document.querySelectorAll('.wish-heart-btn').forEach(btn => {
+      const id = Number(btn.getAttribute('data-wish-id'));
+      const svg = btn.querySelector('svg');
+      if (ids.has(id)) {
+        btn.classList.add('text-[#C94A38]');
+        btn.classList.remove('text-[#7D6E66]');
+        if (svg) svg.setAttribute('fill', 'currentColor');
+      } else {
+        btn.classList.remove('text-[#C94A38]');
+        btn.classList.add('text-[#7D6E66]');
+        if (svg) svg.setAttribute('fill', 'none');
+      }
+    });
+  }
+
+  function toggleWishlistItem(item) {
+    const list = getWishlist();
+    const idx = list.findIndex(x => Number(x.id) === Number(item.id));
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      showToast('Dihapus dari Favorit', 'info');
+    } else {
+      list.unshift(item);
+      showToast('Disimpan ke Favorit!', 'success');
+    }
+    saveWishlist(list);
+  }
+
+  function openWishlistModal() {
+    const modal = document.getElementById('wishlist-modal');
+    const wrap = document.getElementById('wishlist-items-container');
+    const list = getWishlist();
+    if (list.length === 0) {
+      wrap.innerHTML = `
+        <div class="cc-surface p-6 text-center space-y-2">
+          <p class="font-display text-sm font-extrabold text-[#2C221E]">Belum Ada Menu Favorit</p>
+          <p class="text-xs text-[#7D6E66]">Ketuk ikon hati pada menu di Beranda untuk menyimpannya di sini.</p>
+          <a href="/kantin" class="inline-flex mt-2 cc-btn-primary text-xs min-h-[40px] px-5">Jelajahi Menu</a>
+        </div>
+      `;
+    } else {
+      wrap.innerHTML = list.map(it => `
+        <div class="cc-card p-3 flex items-center gap-3">
+          <img src="${it.img}" alt="${it.name}" class="w-14 h-14 rounded-xl object-cover bg-[#FAF7F4] border border-[#EAE0D7] shrink-0" />
+          <div class="min-w-0 flex-1">
+            <span class="block text-[10px] font-semibold text-[#7D6E66] truncate">${it.stall}</span>
+            <a href="/stall/${it.slug}" class="block font-bold text-xs text-[#2C221E] hover:text-[#8C6244] truncate">${it.name}</a>
+            <span class="font-display text-xs font-extrabold text-[#8C6244]">${it.price_fmt}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="/stall/${it.slug}" class="px-2.5 py-1.5 rounded-lg bg-[#A67B5B] text-white text-[10px] font-bold">Lihat</a>
+            <button type="button" onclick="removeWishlistById(${it.id})" class="w-7 h-7 rounded-lg bg-[#FAF7F4] border border-[#EAE0D7] text-[#7D6E66] text-xs font-bold">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    modal.classList.remove('hidden');
+  }
+
+  function removeWishlistById(id) {
+    saveWishlist(getWishlist().filter(x => Number(x.id) !== Number(id)));
+    openWishlistModal();
+  }
+
+  function closeWishlistModal() {
+    document.getElementById('wishlist-modal').classList.add('hidden');
+  }
+
+  document.addEventListener('DOMContentLoaded', syncWishlistUI);
 </script>
 {% endblock %}

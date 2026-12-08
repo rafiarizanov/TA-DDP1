@@ -4,8 +4,26 @@
 {% block content %}
 <div class="bg-white pb-6">
 
-  <!-- Sticky Horizontal Scrollable Underline Tabs (Top of /kantin) -->
+  <!-- Sticky Top Search Bar + Horizontal Scrollable Underline Tabs -->
   <div class="cc-underline-tabs-wrap">
+    <div class="px-4 pt-3 pb-1.5">
+      <form id="kantin-search-form" action="/kantin" method="get" class="relative">
+        <input type="hidden" id="kantin-category-input" name="category" value="{{ selected_category }}" />
+        <label for="kantin-search-input" class="sr-only">Cari menu atau nama merchant</label>
+        <svg class="w-4 h-4 text-[#7D6E66] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input id="kantin-search-input" name="q" value="{{ search_query }}" type="text" placeholder="Cari menu atau gerai di Kantin Fasilkom..."
+          class="cc-input pl-10 pr-16" />
+        {% if search_query %}
+        <a href="/kantin?category={{ selected_category }}"
+           class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#8C6244]">
+          Reset
+        </a>
+        {% endif %}
+      </form>
+    </div>
+
     <nav class="cc-underline-tabs no-scrollbar" aria-label="Kategori Menu Kantin">
       {% for tab in tabs %}
       {% set is_active = (selected_category == tab.slug) %}
@@ -21,23 +39,6 @@
   </div>
 
   <div class="px-4 pt-3.5 space-y-4">
-
-    <!-- Compact Search Box -->
-    <form id="kantin-search-form" action="/kantin" method="get" class="relative">
-      <input type="hidden" id="kantin-category-input" name="category" value="{{ selected_category }}" />
-      <label for="kantin-search-input" class="sr-only">Cari menu atau nama merchant</label>
-      <svg class="w-4 h-4 text-[#7D6E66] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
-      </svg>
-      <input id="kantin-search-input" name="q" value="{{ search_query }}" type="text" placeholder="Cari menu atau gerai di Kantin Fasilkom..."
-        class="cc-input pl-10 pr-16" />
-      {% if search_query %}
-      <a href="/kantin?category={{ selected_category }}"
-         class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#8C6244]">
-        Reset
-      </a>
-      {% endif %}
-    </form>
 
     <!-- Active Extra Category Notice -->
     <div id="extra-cat-banner" class="{{ '' if selected_category == 'beef' else 'hidden' }} flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#F5EDE6] border border-[#DFCBB9] text-xs">

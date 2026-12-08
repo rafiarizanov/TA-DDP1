@@ -94,6 +94,19 @@
 
   <!-- Settings Navigation List -->
   <div class="divide-y divide-[#EAE0D7] border-t border-b border-[#EAE0D7] text-xs font-bold">
+    <div class="min-h-[48px] py-3 flex items-center justify-between text-[#2C221E]">
+      <span>{{ 'Language' if current_lang == 'en' else 'Bahasa' }}</span>
+      <div class="inline-flex items-center rounded-lg bg-[#FAF7F4] border border-[#EAE0D7] p-0.5 text-[10px] font-bold" aria-label="Language Switcher">
+        <a href="{{ url_for('auth.set_language', lang_code='id', next=request.full_path) }}"
+           class="px-2.5 py-1 rounded-md transition {{ 'bg-white text-[#2C221E] border border-[#DFCBB9]' if current_lang == 'id' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
+          ID
+        </a>
+        <a href="{{ url_for('auth.set_language', lang_code='en', next=request.full_path) }}"
+           class="px-2.5 py-1 rounded-md transition {{ 'bg-white text-[#2C221E] border border-[#DFCBB9]' if current_lang == 'en' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
+          EN
+        </a>
+      </div>
+    </div>
     <a href="{{ url_for('customer.order_history') }}" class="min-h-[48px] py-3 flex items-center justify-between text-[#2C221E] hover:text-[#8C6244]">
       <span>{{ t('order_history_title') }}</span>
       <span class="text-[#7D6E66]">&rsaquo;</span>

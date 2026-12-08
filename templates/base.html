@@ -29,47 +29,17 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[408px] z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
 
-    <!-- Clean Mobile Top Header -->
-    <header class="sticky top-0 z-40 {{ 'bg-[#F5EDE6] border-b border-[#EAE0D7]/60' if request.endpoint == 'customer.welcome' else 'bg-white border-b border-[#EAE0D7]' }}">
+    <!-- Clean Mobile Top Header (Merchant Dashboard only; Home logo sits inline with location bar) -->
+    {% if current_user and current_user.role == 'merchant' and request.endpoint == 'merchant.dashboard' %}
+    <header class="bg-white border-b border-[#EAE0D7]">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
-        <!-- Pure Typography Brand Logo (Warm Latte Monochrome) -->
-        <a href="{{ url_for('merchant.dashboard') if current_user and current_user.role == 'merchant' else '/' }}" class="shrink-0 leading-none">
+        <a href="{{ url_for('merchant.dashboard') }}" class="shrink-0 leading-none">
           <span class="font-display text-xl font-extrabold tracking-tight block"><span style="color:#2C221E">Can</span><span style="color:#A67B5B">Chill</span></span>
-          <span class="text-[10px] font-medium text-[#7D6E66] block mt-0.5">
-            {{ 'Merchant Portal' if current_user and current_user.role == 'merchant' else 'Kantin Fasilkom UI' }}
-          </span>
+          <span class="text-[10px] font-medium text-[#7D6E66] block mt-0.5">Merchant Portal</span>
         </a>
-
-        <!-- Right Compact Actions -->
-        <div class="flex items-center gap-2">
-          <!-- Language Switcher -->
-          <div class="inline-flex items-center rounded-lg bg-[#FAF7F4] border border-[#EAE0D7] p-0.5 text-[10px] font-bold" aria-label="Language Switcher">
-            <a href="{{ url_for('auth.set_language', lang_code='id', next=request.full_path) }}"
-               class="px-2 py-1 rounded-md transition {{ 'bg-white text-[#2C221E] border border-[#DFCBB9]' if current_lang == 'id' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
-              ID
-            </a>
-            <a href="{{ url_for('auth.set_language', lang_code='en', next=request.full_path) }}"
-               class="px-2 py-1 rounded-md transition {{ 'bg-white text-[#2C221E] border border-[#DFCBB9]' if current_lang == 'en' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
-              EN
-            </a>
-          </div>
-
-          {% if current_user and current_user.role == 'merchant' %}
-            <a href="{{ url_for('auth.logout') }}" class="px-3 py-1.5 rounded-lg bg-[#F5EDE6] border border-[#DFCBB9] text-[#2C221E] text-[11px] font-bold">
-              {{ t('logout') }}
-            </a>
-          {% elif current_user %}
-            <a href="{{ url_for('customer.profile') }}" class="w-8 h-8 rounded-full bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-extrabold flex items-center justify-center transition" title="{{ current_user.name }}">
-              {{ current_user.name[0]|upper }}
-            </a>
-          {% else %}
-            <a href="{{ url_for('auth.login') }}" class="px-3.5 py-1.5 rounded-lg bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold transition">
-              {{ t('login') }}
-            </a>
-          {% endif %}
-        </div>
       </div>
     </header>
+    {% endif %}
 
     <!-- Flash Messages (Warm Latte Monochrome) -->
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -157,7 +127,7 @@
           <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13M10 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
           </svg>
-          <span data-cart-count class="{{ '' if cart_count > 0 else 'hidden' }} absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A67B5B] ring-2 ring-white text-white text-[9px] font-extrabold flex items-center justify-center">
+          <span data-cart-count class="{{ '' if cart_count > 0 else 'hidden' }} absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C94A38] ring-2 ring-white text-white text-[10px] font-extrabold leading-none flex items-center justify-center shadow-sm">
             {{ cart_count }}
           </span>
         </span>
@@ -173,13 +143,19 @@
         <span class="cc-nav-label">Pesanan</span>
       </a>
 
-      <a href="{{ url_for('customer.profile') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] else '' }}" {% if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] %}aria-current="page"{% endif %}>
+      <a href="{{ url_for('customer.profile') if current_user else url_for('auth.login') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] else '' }}" {% if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] %}aria-current="page"{% endif %}>
         <span class="cc-nav-icon-wrap">
-          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-          </svg>
+          {% if current_user %}
+            <span class="w-6 h-6 rounded-full bg-[#A67B5B] text-white text-[11px] font-extrabold flex items-center justify-center {{ 'ring-2 ring-[#2C221E] ring-offset-1' if request.endpoint == 'customer.profile' else '' }}">
+              {{ current_user.name[0]|upper }}
+            </span>
+          {% else %}
+            <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+          {% endif %}
         </span>
-        <span class="cc-nav-label">Saya</span>
+        <span class="cc-nav-label">{{ 'Profil' if current_user else t('login') }}</span>
       </a>
     </nav>
     {% endif %}

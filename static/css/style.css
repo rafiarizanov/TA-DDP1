@@ -411,7 +411,7 @@ h1, h2, h3, h4, .font-display {
 /* Sticky Horizontal Scrollable Underline Tabs */
 .cc-underline-tabs-wrap {
   position: sticky;
-  top: 56px;
+  top: 0;
   z-index: 30;
   background-color: #FFFFFF;
   border-bottom: 1px solid var(--border-light);
@@ -532,7 +532,7 @@ h1, h2, h3, h4, .font-display {
   background: #FFFFFF;
   border-radius: 16px;
   padding: 12px 8px;
-  box-shadow: 0 6px 18px rgba(44, 34, 30, 0.06);
+  box-shadow: 0 6px 16px rgba(44, 34, 30, 0.09), 0 2px 4px rgba(44, 34, 30, 0.05), inset 0 -2px 0 rgba(166, 123, 91, 0.18);
   border: 1px solid #EFE6DD;
   display: flex;
   flex-direction: column;
@@ -541,12 +541,18 @@ h1, h2, h3, h4, .font-display {
   gap: 8px;
   text-decoration: none;
   color: var(--latte-ink);
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .cc-quick-card:hover {
   transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(44, 34, 30, 0.12), 0 3px 6px rgba(44, 34, 30, 0.06), inset 0 -2px 0 rgba(166, 123, 91, 0.25);
   border-color: var(--latte-primary);
+}
+
+.cc-quick-card:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(44, 34, 30, 0.08);
 }
 
 .cc-home-product-card {
@@ -556,15 +562,18 @@ h1, h2, h3, h4, .font-display {
   background: #FFFFFF;
   border-radius: 14px;
   border: 1px solid #EFE6DD;
+  box-shadow: 0 4px 12px rgba(44, 34, 30, 0.06), 0 1px 2px rgba(44, 34, 30, 0.04);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   text-decoration: none;
   color: var(--latte-ink);
-  transition: border-color 0.16s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .cc-home-product-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(44, 34, 30, 0.09);
   border-color: var(--latte-primary);
 }
 
@@ -572,10 +581,13 @@ h1, h2, h3, h4, .font-display {
   background: #FFFFFF;
   border-radius: 14px;
   border: 1px solid #EFE6DD;
+  box-shadow: 0 4px 12px rgba(44, 34, 30, 0.06), 0 1px 2px rgba(44, 34, 30, 0.04);
   padding: 12px 14px;
-  transition: border-color 0.16s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .cc-reorder-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(44, 34, 30, 0.09);
   border-color: var(--latte-primary);
 }

@@ -4,8 +4,19 @@
 {% block content %}
 <div class="bg-white pb-8">
 
-  <!-- Top 2-Tab Navigation: Keranjang & Reorder -->
-  <div class="sticky top-14 z-30 bg-white border-b border-[#EAE0D7]">
+  <!-- Sticky Top Search Bar + 2-Tab Navigation: Keranjang & Reorder -->
+  <div class="sticky top-0 z-30 bg-white border-b border-[#EAE0D7]">
+    <div class="px-4 pt-3 pb-1.5">
+      <div class="relative">
+        <label for="cart-search-input" class="sr-only">Cari makanan atau minuman di keranjang</label>
+        <svg class="w-4 h-4 text-[#7D6E66] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input id="cart-search-input" type="search" oninput="filterCartEntries(this.value)"
+          placeholder="Cari makanan, minuman, atau stan di keranjang..."
+          class="cc-input pl-10 pr-4" />
+      </div>
+    </div>
     <nav class="grid grid-cols-2 px-4" aria-label="Tab Keranjang">
       <a href="{{ url_for('customer.cart_page', tab='cart') }}"
          class="min-h-[48px] flex items-center justify-center gap-1.5 text-xs font-bold border-b-2 transition {{ 'border-[#A67B5B] text-[#8C6244]' if active_tab == 'cart' else 'border-transparent text-[#7D6E66] hover:text-[#2C221E]' }}"
@@ -51,7 +62,7 @@
       {% else %}
         <div class="space-y-3">
           {% for ord in past_orders %}
-          <article class="cc-card p-3.5 space-y-3">
+          <article class="cc-card p-3.5 space-y-3" data-cart-searchable="{{ (ord.stall.name ~ ' ' ~ (ord.items|map(attribute='menu_name')|join(' ')))|lower }}">
             <div class="flex items-start gap-3">
               <img src="{{ ord.stall.banner_url }}" alt="{{ ord.stall.name }}" width="52" height="52"
                    class="w-13 h-13 rounded-xl object-cover bg-[#FAF7F4] border border-[#EAE0D7] shrink-0" />
@@ -122,6 +133,7 @@
         <div class="space-y-3" aria-label="Daftar Merchant di Keranjang">
           {% for grp in merchant_groups %}
           <a href="{{ url_for('customer.cart_page', tab='cart', merchant_id=grp.merchant_id) }}"
+             data-cart-searchable="{{ (grp.stall.name ~ ' ' ~ grp.item_summary)|lower }}"
              class="cc-card p-4 flex items-center gap-3.5 hover:border-[#A67B5B] hover:bg-[#FAF7F4] transition group">
             <img src="{{ grp.stall.banner_url }}" alt="{{ grp.stall.name }}" width="56" height="56"
                  class="w-14 h-14 rounded-xl object-cover bg-[#FAF7F4] border border-[#EAE0D7] shrink-0" />
@@ -223,7 +235,7 @@
         <!-- Rincian Item Merchant Terpilih (- / +) -->
         <section class="divide-y divide-[#EAE0D7] border-t border-b border-[#EAE0D7]" aria-label="Rincian Item Merchant">
           {% for item in selected_group['items'] %}
-          <div class="py-3.5 flex items-center gap-3">
+          <div class="py-3.5 flex items-center gap-3" data-cart-searchable="{{ (item.name ~ ' ' ~ (item.variant or '') ~ ' ' ~ (item.note or ''))|lower }}">
             <img src="{{ item.image_url }}" alt="{{ item.name }}" width="64" height="64"
                  class="w-16 h-16 rounded-xl object-cover bg-[#FAF7F4] border border-[#EAE0D7] shrink-0" />
             <div class="flex-1 min-w-0">
@@ -337,6 +349,18 @@
       body: JSON.stringify({ order_time_type: timeType, scheduled_time: schedTime }),
     });
     if (res.ok) window.location.reload();
+  }
+
+  function filterCartEntries(query) {
+    const q = (query || '').trim().toLowerCase();
+    document.querySelectorAll('[data-cart-searchable]').forEach((el) => {
+      const hay = el.getAttribute('data-cart-searchable') || '';
+      if (!q || hay.includes(q)) {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    });
   }
 
   async function applyPromoCode(code) {
