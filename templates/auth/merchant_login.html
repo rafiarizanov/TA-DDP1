@@ -7,21 +7,21 @@
     <!-- Pure Warm Latte Typography Logo -->
     <div class="text-center space-y-1.5">
       <div class="font-display text-3xl font-extrabold tracking-tight">
-        <span style="color:#2C221E">Can</span><span style="color:#A67B5B">Chill</span>
+        <span style="color:#191919">Can</span><span style="color:#FF3008">Chill</span>
       </div>
-      <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#F5EDE6] border border-[#DFCBB9] text-[#8C6244] text-[10px] font-bold">{{ t('merchant_portal_badge') }}</span>
-      <h1 class="font-display text-lg font-extrabold text-[#2C221E]">{{ t('merchant_login_title') }}</h1>
-      <p class="text-xs text-[#7D6E66]">{{ t('merchant_login_sub') }}</p>
+      <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700] text-[10px] font-bold">{{ t('merchant_portal_badge') }}</span>
+      <h1 class="font-display text-lg font-extrabold text-[#191919]">{{ t('merchant_login_title') }}</h1>
+      <p class="text-xs text-[#606060]">{{ t('merchant_login_sub') }}</p>
     </div>
 
     <form method="post" action="{{ url_for('auth.merchant_login') }}" class="space-y-3.5">
       <div>
-        <label for="merchant-email" class="block text-xs font-bold text-[#2C221E] mb-1.5">{{ t('merchant_email') }}</label>
+        <label for="merchant-email" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('merchant_email') }}</label>
         <input id="merchant-email" name="email" type="email" required value="{{ email|default('') }}" placeholder="penjual1@kantin.com" class="cc-input" />
       </div>
 
       <div>
-        <label for="merchant-password" class="block text-xs font-bold text-[#2C221E] mb-1.5">{{ t('password') }}</label>
+        <label for="merchant-password" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('password') }}</label>
         <input id="merchant-password" name="password" type="password" required placeholder="{{ t('password_placeholder') }}" class="cc-input" />
       </div>
 
@@ -30,25 +30,25 @@
       </button>
     </form>
 
-    <div class="text-center text-xs text-[#7D6E66]">
-      {{ t('want_to_order') }} <a href="{{ url_for('auth.login') }}" class="text-[#8C6244] font-bold hover:underline">{{ t('login_as_customer') }}</a>
+    <div class="text-center text-xs text-[#606060]">
+      {{ t('want_to_order') }} <a href="{{ url_for('auth.login') }}" class="text-[#EB1700] font-bold hover:underline">{{ t('login_as_customer') }}</a>
     </div>
 
     <!-- Demo Merchant Accounts -->
     <section class="cc-surface p-4 space-y-2.5">
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-extrabold text-[#8C6244]">{{ t('demo_merchant_box_title') }}</span>
-        <span class="text-[11px] text-[#7D6E66]">Pass: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-[#EAE0D7] text-[#2C221E]">password123</code></span>
+        <span class="text-[11px] font-extrabold text-[#EB1700]">{{ t('demo_merchant_box_title') }}</span>
+        <span class="text-[11px] text-[#606060]">Pass: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-[#EBEBEB] text-[#191919]">password123</code></span>
       </div>
       <div class="space-y-1.5">
         {% for m in demo_merchants %}
         <button type="button" onclick="fillMerchant('{{ m.email }}', '{{ m.password }}')"
-          class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white hover:border-[#A67B5B] border border-[#EAE0D7] text-xs flex items-center justify-between transition">
+          class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white hover:border-[#FF3008] border border-[#EBEBEB] text-xs flex items-center justify-between transition">
           <div class="truncate">
-            <span class="font-bold text-[#2C221E] block truncate">{{ m.stall.name }}</span>
-            <span class="text-[11px] text-[#7D6E66]">{{ m.email }}</span>
+            <span class="font-bold text-[#191919] block truncate">{{ m.stall.name }}</span>
+            <span class="text-[11px] text-[#606060]">{{ m.email }}</span>
           </div>
-          <span class="text-[#8C6244] font-bold text-[11px] shrink-0 ml-2">{{ t('choose') }}</span>
+          <span class="text-[#EB1700] font-bold text-[11px] shrink-0 ml-2">{{ t('choose') }}</span>
         </button>
         {% endfor %}
       </div>
