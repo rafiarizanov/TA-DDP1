@@ -112,6 +112,10 @@ function updateCartBadges(totals, cart) {
   if (floatingBar) {
     if (qty > 0) {
       floatingBar.classList.remove('hidden');
+      const link = floatingBar.querySelector('a');
+      if (link && cart && cart.stall_id) {
+        link.href = `/cart?tab=cart&merchant_id=${encodeURIComponent(cart.stall_id)}`;
+      }
       const stallEl = floatingBar.querySelector('[data-floating-stall]');
       if (stallEl && stallName) stallEl.textContent = stallName;
     } else {

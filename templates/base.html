@@ -105,7 +105,7 @@
     {% elif request.endpoint in ['customer.catalog', 'customer.stall_detail'] %}
     <!-- Immersive Menu Mode: Bottom Nav Hidden, Compelling Red Floating Cart CTA Only When Cart Has Items -->
     <div id="floating-cart-bar" class="{{ '' if cart_count > 0 else 'hidden' }} fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[412px] z-40">
-      <a href="{{ url_for('customer.cart_page') }}"
+      <a href="{{ url_for('customer.cart_page', tab='cart', merchant_id=cart_stall_id) if cart_stall_id else url_for('customer.cart_page') }}"
          class="flex items-center justify-between px-5 py-3.5 rounded-full text-white transition active:scale-[0.98]"
          style="background: linear-gradient(135deg, #FF3008 0%, #DF1B00 100%); box-shadow: 0 12px 28px rgba(255, 48, 8, 0.36), 0 2px 6px rgba(25, 25, 25, 0.12);">
         <div class="flex items-center gap-2.5">

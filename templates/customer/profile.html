@@ -14,20 +14,7 @@
     </div>
   </section>
 
-  {% if user.npm or user.fakultas_org %}
-  <section class="cc-surface p-4 grid grid-cols-2 gap-3 text-xs">
-    <div>
-      <span class="text-[#606060] block text-[11px] font-bold">{{ t('npm_label') }}</span>
-      <span class="font-extrabold text-[#191919]">{{ user.npm or '-' }}</span>
-    </div>
-    <div>
-      <span class="text-[#606060] block text-[11px] font-bold">{{ t('faculty_label') }}</span>
-      <span class="font-extrabold text-[#191919]">{{ user.fakultas_org or '-' }}</span>
-    </div>
-  </section>
-  {% endif %}
-
-  <!-- Profile Details Form -->
+  <!-- Profile Details Form (Name & WhatsApp only) -->
   <form method="post" action="{{ url_for('customer.profile') }}" class="cc-card p-4 space-y-3.5">
     <h2 class="font-display text-sm font-extrabold text-[#191919]">{{ t('my_profile') }}</h2>
     <div>
@@ -38,11 +25,6 @@
     <div>
       <label for="profile-wa" class="block text-xs font-bold text-[#191919] mb-1">{{ t('whatsapp_number') }}</label>
       <input id="profile-wa" name="whatsapp" type="text" required value="{{ user.whatsapp or '' }}" placeholder="0812xxxxxxxx" class="cc-input" />
-    </div>
-
-    <div>
-      <label for="profile-loc" class="block text-xs font-bold text-[#191919] mb-1">Lokasi Default</label>
-      <input id="profile-loc" name="default_location" type="text" value="{{ user.default_location or 'Gedung Baru Fasilkom UI' }}" placeholder="Gedung Baru Fasilkom UI" class="cc-input" />
     </div>
 
     <button type="submit" class="w-full cc-btn-primary">
@@ -92,7 +74,7 @@
     </button>
   </form>
 
-  <!-- Settings Navigation List -->
+  <!-- Settings Navigation List (Language & Logout only) -->
   <div class="divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB] text-xs font-bold">
     <div class="min-h-[48px] py-3 flex items-center justify-between text-[#191919]">
       <span>{{ 'Language' if current_lang == 'en' else 'Bahasa' }}</span>
@@ -107,14 +89,6 @@
         </a>
       </div>
     </div>
-    <a href="{{ url_for('customer.order_history') }}" class="min-h-[48px] py-3 flex items-center justify-between text-[#191919] hover:text-[#EB1700]">
-      <span>{{ t('order_history_title') }}</span>
-      <span class="text-[#606060]">&rsaquo;</span>
-    </a>
-    <a href="{{ url_for('auth.merchant_login') }}" class="min-h-[48px] py-3 flex items-center justify-between text-[#191919] hover:text-[#EB1700]">
-      <span>{{ t('merchant_portal') }}</span>
-      <span class="text-[#606060]">&rsaquo;</span>
-    </a>
     <a href="{{ url_for('auth.logout') }}" class="min-h-[48px] py-3 flex items-center justify-between text-[#EB1700] hover:opacity-85">
       <span>{{ t('logout_account') }}</span>
       <span>&rsaquo;</span>

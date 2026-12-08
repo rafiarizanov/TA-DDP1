@@ -4,11 +4,11 @@
 {% block content %}
 <div class="bg-white pb-6">
 
-  <!-- Sticky Top Back + Search Bar + Horizontal Scrollable Underline Tabs -->
+  <!-- Sticky Top Back + Spacious Search Bar + Horizontal Scrollable Underline Tabs -->
   <div class="cc-underline-tabs-wrap">
-    <div class="px-4 pt-3 pb-1.5 flex items-center gap-2">
+    <div class="px-4 pt-4 pb-2.5 flex items-center gap-2.5">
       <a href="/" aria-label="Kembali ke Beranda"
-         class="w-10 h-10 rounded-xl bg-[#F7F7F7] hover:bg-[#FFF0ED] border border-[#EBEBEB] text-[#191919] hover:text-[#FF3008] flex items-center justify-center shrink-0 transition">
+         class="w-11 h-11 rounded-2xl bg-[#F7F7F7] hover:bg-[#FFF0ED] border border-[#EBEBEB] text-[#191919] hover:text-[#FF3008] flex items-center justify-center shrink-0 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
         </svg>
@@ -16,11 +16,11 @@
       <form id="kantin-search-form" action="/kantin" method="get" class="relative flex-1 min-w-0">
         <input type="hidden" id="kantin-category-input" name="category" value="{{ selected_category }}" />
         <label for="kantin-search-input" class="sr-only">Cari menu atau nama merchant</label>
-        <svg class="w-4 h-4 text-[#606060] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-[#606060] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
         </svg>
-        <input id="kantin-search-input" name="q" value="{{ search_query }}" type="text" placeholder="Cari menu atau gerai di Kantin Fasilkom..."
-          class="cc-input pl-10 pr-16" />
+        <input id="kantin-search-input" name="q" value="{{ search_query }}" type="text" placeholder="Mau makan apa hari ini?"
+          class="cc-input pl-11 pr-14 min-h-[48px] py-3 rounded-2xl text-[13px]" />
         {% if search_query %}
         <a href="/kantin?category={{ selected_category }}"
            class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#EB1700]">
@@ -224,6 +224,36 @@
   const searchInput = document.getElementById('kantin-search-input');
   if (searchInput) {
     searchInput.addEventListener('input', () => applyKantinFilters());
+
+    // 10 rotating fun placeholders
+    const funPlaceholders = [
+      'Mau makan apa hari ini?',
+      'Laper gini enaknya makan apa ya...',
+      'Lagi ngidam geprek atau mie ayam?',
+      'Nugas sambil ngopi? Cari di sini...',
+      'Cari menu hemat anak Fasilkom...',
+      'Pengen yang pedes-pedes hari ini?',
+      'Es teh atau jus segar? Ketik aja...',
+      'Abis kelas enaknya jajan apa nih?',
+      'Lagi pengen makan berat atau cemilan?',
+      'Yuk cari menu favoritmu di kantin...',
+    ];
+    let phIdx = Math.floor(Math.random() * funPlaceholders.length);
+    searchInput.placeholder = funPlaceholders[phIdx];
+    setInterval(() => {
+      if (document.activeElement !== searchInput && !searchInput.value) {
+        phIdx = (phIdx + 1) % funPlaceholders.length;
+        searchInput.placeholder = funPlaceholders[phIdx];
+      }
+    }, 3200);
   }
+
+  // Auto-scroll active category tab into view when arriving from Home / Categories
+  document.addEventListener('DOMContentLoaded', () => {
+    const activeTab = document.querySelector('.cc-underline-tab.is-active');
+    if (activeTab) {
+      activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  });
 </script>
 {% endblock %}

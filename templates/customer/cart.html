@@ -4,17 +4,17 @@
 {% block content %}
 <div class="bg-white pb-8">
 
-  <!-- Sticky Top Search Bar + 2-Tab Navigation: Keranjang & Reorder -->
+  <!-- Sticky Top Spacious Search Bar + 2-Tab Navigation: Keranjang & Reorder -->
   <div class="sticky top-0 z-30 bg-white border-b border-[#EBEBEB]">
-    <div class="px-4 pt-3 pb-1.5">
+    <div class="px-4 pt-4 pb-2.5">
       <div class="relative">
         <label for="cart-search-input" class="sr-only">Cari makanan atau minuman di keranjang</label>
-        <svg class="w-4 h-4 text-[#606060] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-[#606060] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
         </svg>
         <input id="cart-search-input" type="search" oninput="filterCartEntries(this.value)"
           placeholder="Cari makanan, minuman, atau stan di keranjang..."
-          class="cc-input pl-10 pr-4" />
+          class="cc-input pl-11 pr-4 min-h-[48px] py-3 rounded-2xl text-[13px]" />
       </div>
     </div>
     <nav class="grid grid-cols-2 px-4" aria-label="Tab Keranjang">

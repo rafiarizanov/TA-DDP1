@@ -127,6 +127,7 @@ def create_app():
             "current_user": get_current_user(),
             "cart_count": totals["total_qty"],
             "cart_subtotal": totals["subtotal"],
+            "cart_stall_id": cart.get("stall_id"),
             "cart_stall_name": cart.get("stall_name"),
             "cart_group_mode": bool(cart.get("group_mode")),
             "cart_group_code": cart.get("group_code"),
