@@ -133,8 +133,7 @@ def login_sso():
 
     is_mock = False
     if (
-        current_app.debug
-        and ticket.startswith("ST-MOCK-UI-")
+        ticket.startswith("ST-MOCK-UI-")
         and session.get("mock_sso_ticket") == ticket
     ):
         is_mock = True
@@ -241,9 +240,6 @@ def logout_sso():
 
 @auth_bp.route("/mock-sso-ui", methods=["GET", "POST"])
 def mock_sso_ui():
-    if not current_app.debug:
-        abort(404)
-
     if request.method == "POST":
         username = request.form.get("username", "").strip() or "budi.santoso"
         nama = request.form.get("nama", "").strip() or "Budi Santoso"

@@ -216,3 +216,124 @@ class GroupCart(db.Model):
     stall_name = db.Column(db.String(120), nullable=True)
     items_json = db.Column(db.Text, nullable=False, default="[]")
     updated_at = db.Column(db.DateTime, default=wib_now, onupdate=wib_now)
+
+
+class GroupOrder(db.Model):
+    __tablename__ = "group_orders"
+
+    id = db.Column(db.Integer, primary_key=True)
+    group_code = db.Column(db.String(20), unique=True, nullable=False, index=True)
+    stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=False, index=True)
+    host_user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    status = db.Column(db.String(20), nullable=False, default="open")
+    order_id = db.Column(db.Integer, db.ForeignKey("orders.id"), nullable=True)
+    created_at = db.Column(db.DateTime, default=wib_now)
+    submitted_at = db.Column(db.DateTime, nullable=True)
+
+    stall = db.relationship("Stall", lazy=True)
+    host = db.relationship("User", foreign_keys=[host_user_id], lazy=True)
+    order = db.relationship("Order", foreign_keys=[order_id], lazy=True)
+    members = db.relationship(
+        "GroupOrderMember",
+        backref="group_order",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="GroupOrderMember.id.asc()",
+    )
+    items = db.relationship(
+        "GroupOrderItem",
+        backref="group_order",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="GroupOrderItem.id.asc()",
+    )
+
+    @property
+    def host_member(self):
+        return next((m for m in self.members if m.is_host), None)
+
+    @property
+    def active_members(self):
+        return [m for m in self.members if len(m.items) > 0]
+
+    @property
+    def grand_subtotal(self):
+        return sum(it.subtotal for it in self.items)
+
+    @property
+    def total_qty(self):
+        return sum(it.quantity for it in self.items)
+
+    @property
+    def unpaid_members(self):
+        unpaid = [m for m in self.active_members if not m.is_paid]
+        host_m = self.host_member
+        if host_m and not host_m.is_paid and host_m not in unpaid:
+            unpaid.insert(0, host_m)
+        return unpaid
+
+    def can_submit(self):
+        if self.status != "open" or not self.items:
+            return False
+        host_m = self.host_member
+        if not host_m or not host_m.is_paid:
+            return False
+        return all(m.is_paid for m in self.active_members)
+
+
+class GroupOrderMember(db.Model):
+    __tablename__ = "group_order_members"
+
+    id = db.Column(db.Integer, primary_key=True)
+    group_order_id = db.Column(
+        db.Integer, db.ForeignKey("group_orders.id"), nullable=False, index=True
+    )
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True, index=True)
+    session_token = db.Column(db.String(64), nullable=True, index=True)
+    member_name = db.Column(db.String(80), nullable=False)
+    is_host = db.Column(db.Boolean, nullable=False, default=False)
+    is_paid = db.Column(db.Boolean, nullable=False, default=False)
+    payment_method = db.Column(db.String(40), nullable=True)
+    payment_channel = db.Column(db.String(60), nullable=True)
+    paid_amount = db.Column(db.Integer, nullable=False, default=0)
+    paid_at = db.Column(db.DateTime, nullable=True)
+    joined_at = db.Column(db.DateTime, default=wib_now)
+
+    user = db.relationship("User", lazy=True)
+    items = db.relationship(
+        "GroupOrderItem",
+        backref="member",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="GroupOrderItem.id.asc()",
+    )
+
+    @property
+    def subtotal(self):
+        return sum(it.subtotal for it in self.items)
+
+    @property
+    def item_count(self):
+        return sum(it.quantity for it in self.items)
+
+
+class GroupOrderItem(db.Model):
+    __tablename__ = "group_order_items"
+
+    id = db.Column(db.Integer, primary_key=True)
+    group_order_id = db.Column(
+        db.Integer, db.ForeignKey("group_orders.id"), nullable=False, index=True
+    )
+    member_id = db.Column(
+        db.Integer, db.ForeignKey("group_order_members.id"), nullable=False, index=True
+    )
+    menu_item_id = db.Column(
+        db.Integer, db.ForeignKey("menu_items.id", ondelete="SET NULL"), nullable=True
+    )
+    menu_name = db.Column(db.String(120), nullable=False)
+    unit_price = db.Column(db.Integer, nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=1)
+    variant = db.Column(db.String(100), nullable=True)
+    note = db.Column(db.String(255), nullable=True)
+    image_url = db.Column(db.String(500), nullable=True)
+    subtotal = db.Column(db.Integer, nullable=False)

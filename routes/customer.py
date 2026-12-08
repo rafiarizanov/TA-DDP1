@@ -15,6 +15,7 @@ from flask import (
     session,
     abort,
     send_file,
+    jsonify,
 )
 from models import (
     db,
@@ -24,6 +25,9 @@ from models import (
     OrderItem,
     Review,
     GroupCart,
+    GroupOrder,
+    GroupOrderMember,
+    GroupOrderItem,
     CATEGORY_TAGS,
     ORDER_STATUSES,
     PREORDER_SLOTS,
@@ -36,103 +40,205 @@ from utils import (
     save_cart,
     compute_cart_totals,
     generate_queue_code,
+    format_rupiah,
+    DELIVERY_FEE,
     PROMO_CODES,
 )
 
 customer_bp = Blueprint("customer", __name__)
 
 
+HOME_ROUND_CATEGORIES = [
+    {
+        "name": "Makanan",
+        "slug": "makanan",
+        "image_url": "https://images.unsplash.com/photo-1668839746796-c5bca3982957?auto=format&fit=crop&w=300&q=80",
+    },
+    {
+        "name": "Minuman",
+        "slug": "minuman",
+        "image_url": "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=300&q=80",
+    },
+    {
+        "name": "Western",
+        "slug": "western",
+        "image_url": "https://images.unsplash.com/photo-1752922151020-ae72047af7ee?auto=format&fit=crop&w=300&q=80",
+    },
+    {
+        "name": "Rice",
+        "slug": "rice",
+        "image_url": "https://images.unsplash.com/photo-1542095496-1ee6599fe563?auto=format&fit=crop&w=300&q=80",
+    },
+    {
+        "name": "Chicken",
+        "slug": "chicken",
+        "image_url": "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=300&q=80",
+    },
+    {
+        "name": "Mie & Bakso",
+        "slug": "mie-bakso",
+        "image_url": "https://images.unsplash.com/photo-1623341214825-9f4f963727da?auto=format&fit=crop&w=300&q=80",
+    },
+    {
+        "name": "Beef",
+        "slug": "beef",
+        "image_url": "https://images.unsplash.com/photo-1701480253822-1842236c9a97?auto=format&fit=crop&w=300&q=80",
+    },
+    {
+        "name": "Snack",
+        "slug": "snack",
+        "image_url": "https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=300&q=80",
+    },
+    {
+        "name": "Menu Sehat",
+        "slug": "menu-sehat",
+        "image_url": "https://images.unsplash.com/photo-1569419910356-f63064754fc9?auto=format&fit=crop&w=300&q=80",
+    },
+]
+
+KANTIN_TABS = [
+    {"name": "Semua", "slug": "semua"},
+    {"name": "Makanan", "slug": "makanan"},
+    {"name": "Minuman", "slug": "minuman"},
+    {"name": "Western", "slug": "western"},
+    {"name": "Rice", "slug": "rice"},
+    {"name": "Chicken", "slug": "chicken"},
+    {"name": "Mie & Bakso", "slug": "mie-bakso"},
+    {"name": "Snack", "slug": "snack"},
+    {"name": "Menu Sehat", "slug": "menu-sehat"},
+]
+
+
+def _menu_category_slugs(menu):
+    """Compute matching normalized category slugs for a MenuItem."""
+    slugs = {"semua"}
+    tag = (menu.filter_tag or "").lower()
+    cat = (menu.category or "").lower()
+    text = f"{menu.name or ''} {menu.description or ''} {cat} {tag}".lower()
+
+    is_drink = tag in ("minuman", "kopi & teh") or cat in ("minuman", "kopi", "non-kopi")
+    if is_drink:
+        slugs.add("minuman")
+    else:
+        slugs.add("makanan")
+
+    if any(k in text for k in ("toast", "mozzarella", "keju", "salad", "smoothie", "roti bakar", "egg", "lettuce", "western")):
+        slugs.add("western")
+    if tag == "nasi & lauk" or "nasi" in text or "rice" in text:
+        slugs.add("rice")
+    if tag == "ayam & bebek" or "ayam" in text or "chicken" in text:
+        slugs.add("chicken")
+    if tag == "mie & bakso" or any(k in text for k in ("mie", "bakso", "kwetiau")):
+        slugs.add("mie-bakso")
+    if any(k in text for k in ("sapi", "beef", "bakso")):
+        slugs.add("beef")
+    if tag == "cemilan" or any(k in text for k in ("roti", "snack", "pangsit", "tahu", "tempe", "salad", "smoothie")):
+        slugs.add("snack")
+    if menu.is_healthy or "sehat" in cat:
+        slugs.add("menu-sehat")
+
+    return slugs
+
+
+def _build_stall_cards(all_stalls, selected_category="semua", search_query=""):
+    cat_slug = (selected_category or "semua").strip().lower()
+    ql = (search_query or "").strip().lower()
+    cards = []
+
+    for stall in all_stalls:
+        menus = sorted(
+            stall.menus,
+            key=lambda m: (not m.is_orderable(), not m.is_popular, m.id),
+        )
+        stall_cats = set()
+        menu_entries = []
+        for m in menus:
+            m_slugs = _menu_category_slugs(m)
+            stall_cats.update(m_slugs)
+            if cat_slug != "semua" and cat_slug not in m_slugs:
+                continue
+            if ql and (
+                ql not in m.name.lower()
+                and ql not in (m.description or "").lower()
+                and ql not in stall.name.lower()
+                and ql not in (stall.category or "").lower()
+            ):
+                continue
+            menu_entries.append({"menu": m, "cats": sorted(m_slugs)})
+
+        if not menu_entries:
+            if not ql and cat_slug == "semua":
+                menu_entries = [{"menu": m, "cats": sorted(_menu_category_slugs(m))} for m in menus]
+            else:
+                continue
+
+        cards.append(
+            {
+                "stall": stall,
+                "menus": menu_entries,
+                "all_menus": [{"menu": m, "cats": sorted(_menu_category_slugs(m))} for m in menus],
+                "categories": sorted(stall_cats),
+            }
+        )
+    return cards
+
+
 @customer_bp.route("/")
 @customer_bp.route("/welcome")
 def welcome():
-    stalls_count = Stall.query.count()
-    healthy_count = MenuItem.query.filter_by(is_healthy=True, is_available=True).count()
-    budget_count = MenuItem.query.filter(
-        MenuItem.price <= 15000, MenuItem.is_available.is_(True)
-    ).count()
+    all_stalls = Stall.query.order_by(Stall.stall_code.asc(), Stall.id.asc()).all()
+    stall_cards = _build_stall_cards(all_stalls, selected_category="semua", search_query="")
+    fulfillment = session.get("fulfillment_method", "pickup")
+    user = get_current_user()
+    active_location = (
+        user.default_location
+        if (user and user.default_location)
+        else "Gedung Baru Fasilkom UI"
+    )
     return render_template(
-        "customer/welcome.html",
-        stalls_count=stalls_count,
-        healthy_count=healthy_count,
-        budget_count=budget_count,
+        "customer/index.html",
+        stall_cards=stall_cards,
+        round_categories=HOME_ROUND_CATEGORIES,
+        fulfillment=fulfillment,
+        active_location=active_location,
+        promo_codes=PROMO_CODES,
     )
 
 
+@customer_bp.route("/kantin")
 @customer_bp.route("/catalog")
 @customer_bp.route("/katalog")
 def catalog():
-    selected_category = request.args.get("category", "semua").strip()
-    rec_filter = request.args.get("rec", "all").strip().lower()
-    if rec_filter not in ("all", "under15", "healthy"):
-        rec_filter = "all"
+    selected_category = (request.args.get("category") or "semua").strip().lower()
+    # Map legacy category names cleanly
+    legacy_map = {
+        "nasi & lauk": "rice",
+        "ayam & bebek": "chicken",
+        "mie & bakso": "mie-bakso",
+        "kopi & teh": "minuman",
+        "cemilan": "snack",
+        "healthy": "menu-sehat",
+    }
+    selected_category = legacy_map.get(selected_category, selected_category)
+    valid_slugs = {t["slug"] for t in KANTIN_TABS} | {"beef"}
+    if selected_category not in valid_slugs:
+        selected_category = "semua"
+
     search_query = request.args.get("q", "").strip()
-
     all_stalls = Stall.query.order_by(Stall.stall_code.asc(), Stall.id.asc()).all()
-    all_menus = MenuItem.query.order_by(
-        MenuItem.is_popular.desc(), MenuItem.price.asc()
-    ).all()
-
-    filtered_menus = []
-    for m in all_menus:
-        if (
-            selected_category
-            and selected_category.lower() != "semua"
-            and m.filter_tag.lower() != selected_category.lower()
-        ):
-            continue
-        if rec_filter == "under15" and m.price > 15000:
-            continue
-        if rec_filter == "healthy" and not m.is_healthy:
-            continue
-        if search_query:
-            ql = search_query.lower()
-            if (
-                ql not in m.name.lower()
-                and ql not in m.description.lower()
-                and ql not in m.stall.name.lower()
-            ):
-                continue
-        filtered_menus.append(m)
-
-    matching_menu_stall_ids = {m.stall_id for m in filtered_menus}
-    stalls = []
-    for s in all_stalls:
-        if rec_filter in ("under15", "healthy"):
-            if s.id in matching_menu_stall_ids:
-                stalls.append(s)
-        elif selected_category and selected_category.lower() != "semua":
-            if (
-                s.id in matching_menu_stall_ids
-                or selected_category.lower() in s.category.lower()
-            ):
-                stalls.append(s)
-        elif search_query:
-            ql = search_query.lower()
-            if (
-                ql in s.name.lower()
-                or ql in s.category.lower()
-                or s.id in matching_menu_stall_ids
-            ):
-                stalls.append(s)
-        else:
-            stalls.append(s)
-
-    featured_menus = (
-        filtered_menus[:12]
-        if (rec_filter != "all" or search_query or selected_category != "semua")
-        else [m for m in all_menus if m.is_popular and m.is_orderable()][:8]
+    all_stall_cards = _build_stall_cards(all_stalls, selected_category="semua", search_query=search_query)
+    filtered_stall_cards = _build_stall_cards(
+        all_stalls, selected_category=selected_category, search_query=search_query
     )
 
-    cart = get_cart()
     return render_template(
-        "customer/index.html",
-        stalls=stalls,
-        featured_menus=featured_menus,
-        categories=CATEGORY_TAGS,
+        "customer/kantin.html",
+        tabs=KANTIN_TABS,
         selected_category=selected_category,
-        rec_filter=rec_filter,
         search_query=search_query,
-        cart=cart,
+        stall_cards=filtered_stall_cards,
+        all_stall_cards=all_stall_cards,
+        fulfillment=session.get("fulfillment_method", "pickup"),
     )
 
 
@@ -167,6 +273,16 @@ def stall_detail(slug):
         .limit(10)
         .all()
     )
+    user = get_current_user()
+    active_group = None
+    if user and user.role == "customer":
+        active_group = (
+            GroupOrder.query.filter_by(
+                stall_id=stall.id, host_user_id=user.id, status="open"
+            )
+            .order_by(GroupOrder.created_at.desc())
+            .first()
+        )
 
     return render_template(
         "customer/stall_detail.html",
@@ -176,6 +292,7 @@ def stall_detail(slug):
         cart=cart,
         totals=totals,
         reviews=reviews,
+        active_group=active_group,
     )
 
 
@@ -201,42 +318,576 @@ def cart_page():
     )
 
 
+def _resolve_group_member(group, auto_join_logged_in=True):
+    user = get_current_user()
+    if user and user.role == "customer":
+        member = GroupOrderMember.query.filter_by(
+            group_order_id=group.id, user_id=user.id
+        ).first()
+        if not member and auto_join_logged_in and group.status == "open":
+            member = GroupOrderMember(
+                group_order_id=group.id,
+                user_id=user.id,
+                member_name=user.name[:80],
+                is_host=(user.id == group.host_user_id),
+                is_paid=False,
+            )
+            db.session.add(member)
+            db.session.commit()
+        return member
+
+    tokens = session.get("group_member_tokens") or {}
+    tok = tokens.get(group.group_code)
+    if tok:
+        return GroupOrderMember.query.filter_by(
+            group_order_id=group.id, session_token=tok
+        ).first()
+    return None
+
+
+@customer_bp.route("/stall/<slug>/group-order/create", methods=["POST"])
+@customer_required
+def create_group_order(slug):
+    user = get_current_user()
+    stall = Stall.query.filter_by(slug=slug).first_or_404()
+    if not stall.is_open:
+        flash(f"Maaf, {stall.name} sedang tutup saat ini.", "danger")
+        return redirect(url_for("customer.stall_detail", slug=stall.slug))
+
+    group_code = f"GRP-{secrets.token_hex(3).upper()}"
+    while GroupOrder.query.filter_by(group_code=group_code).first():
+        group_code = f"GRP-{secrets.token_hex(3).upper()}"
+
+    group = GroupOrder(
+        group_code=group_code,
+        stall_id=stall.id,
+        host_user_id=user.id,
+        status="open",
+    )
+    db.session.add(group)
+    db.session.flush()
+
+    host_member = GroupOrderMember(
+        group_order_id=group.id,
+        user_id=user.id,
+        member_name=user.name[:80],
+        is_host=True,
+        is_paid=False,
+    )
+    db.session.add(host_member)
+    db.session.commit()
+
+    flash(
+        f"Group Order {group.group_code} untuk {stall.name} dibuat! Bagikan link ke teman Anda.",
+        "success",
+    )
+    return redirect(url_for("customer.group_order_page", group_code=group.group_code))
+
+
 @customer_bp.route("/group/<group_code>")
-def join_group(group_code):
+def group_order_page(group_code):
     code = group_code.strip().upper()
-    gc = GroupCart.query.filter_by(code=code).first()
-    if not gc:
-        flash(f"Grup pesanan '{code}' tidak ditemukan atau sudah selesai.", "danger")
+    group = GroupOrder.query.filter_by(group_code=code).first()
+    if not group:
+        flash(f"Sesi Group Order '{code}' tidak ditemukan.", "danger")
+        return redirect(url_for("customer.catalog"))
+
+    stall = group.stall
+    user = get_current_user()
+    if user and user.role == "merchant":
+        flash("Silakan gunakan akun pelanggan untuk ikut Group Order.", "warning")
+        return redirect(url_for("merchant.dashboard"))
+
+    current_member = _resolve_group_member(group, auto_join_logged_in=True)
+    menus = (
+        MenuItem.query.filter_by(stall_id=stall.id)
+        .order_by(MenuItem.is_popular.desc(), MenuItem.category.asc(), MenuItem.id.asc())
+        .all()
+    )
+    grouped_menus = OrderedDict()
+    for menu in menus:
+        grouped_menus.setdefault(menu.category, []).append(menu)
+
+    share_url = url_for("customer.group_order_page", group_code=group.group_code, _external=True)
+
+    return render_template(
+        "customer/group_order.html",
+        group=group,
+        stall=stall,
+        grouped_menus=grouped_menus,
+        current_member=current_member,
+        share_url=share_url,
+    )
+
+
+@customer_bp.route("/group/<group_code>/join", methods=["POST"])
+def join_group_guest(group_code):
+    code = group_code.strip().upper()
+    group = GroupOrder.query.filter_by(group_code=code).first_or_404()
+    if group.status != "open":
+        flash("Sesi Group Order ini sudah ditutup atau dikirim ke merchant.", "warning")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    user = get_current_user()
+    if user and user.role == "customer":
+        _resolve_group_member(group, auto_join_logged_in=True)
+        return redirect(url_for("customer.group_order_page", group_code=group.group_code))
+
+    member_name = (request.form.get("member_name") or "").strip()[:80]
+    if not member_name:
+        flash("Masukkan nama Anda terlebih dahulu untuk bergabung.", "danger")
+        return redirect(url_for("customer.group_order_page", group_code=group.group_code))
+
+    tokens = dict(session.get("group_member_tokens") or {})
+    tok = tokens.get(group.group_code)
+    existing = (
+        GroupOrderMember.query.filter_by(
+            group_order_id=group.id, session_token=tok
+        ).first()
+        if tok
+        else None
+    )
+    if existing:
+        existing.member_name = member_name
+    else:
+        tok = secrets.token_hex(16)
+        tokens[group.group_code] = tok
+        session["group_member_tokens"] = tokens
+        session.modified = True
+        member = GroupOrderMember(
+            group_order_id=group.id,
+            session_token=tok,
+            member_name=member_name,
+            is_host=False,
+            is_paid=False,
+        )
+        db.session.add(member)
+    db.session.commit()
+    flash(f"Berhasil bergabung ke Group Order sebagai {member_name}.", "success")
+    return redirect(url_for("customer.group_order_page", group_code=group.group_code))
+
+
+@customer_bp.route("/group/<group_code>/basket/add", methods=["POST"])
+def group_add_item(group_code):
+    code = group_code.strip().upper()
+    group = GroupOrder.query.filter_by(group_code=code).first_or_404()
+    wants_json = request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+    def _err(msg, status=400):
+        if wants_json:
+            return jsonify({"error": msg}), status
+        flash(msg, "danger")
+        return redirect(url_for("customer.group_order_page", group_code=group.group_code))
+
+    if group.status != "open":
+        return _err("Group Order ini sudah dikirim ke merchant dan tidak bisa diubah.")
+
+    if not group.stall.is_open:
+        return _err(f"{group.stall.name} sedang tutup.")
+
+    member = _resolve_group_member(group, auto_join_logged_in=True)
+    if not member:
+        return _err("Masukkan nama Anda dulu untuk bergabung ke Group Order ini.")
+
+    if member.is_paid:
+        return _err("Pesanan Anda sudah dibayar (Paid) dan terkunci. Menunggu anggota lain & submit Host.")
+
+    data = request.get_json(silent=True) if request.is_json else request.form
+    menu_id = data.get("menu_id")
+    try:
+        quantity = int(data.get("quantity", 1) or 1)
+    except (TypeError, ValueError):
+        return _err("Jumlah pesanan harus berupa angka valid.")
+    if quantity < 1:
+        quantity = 1
+
+    variant = (data.get("variant") or "").strip()[:100]
+    note = (data.get("note") or "").strip()[:255]
+
+    menu_item = MenuItem.query.filter_by(id=menu_id, stall_id=group.stall_id).first()
+    if not menu_item or not menu_item.is_orderable():
+        return _err("Menu tidak tersedia di gerai ini.")
+
+    current_group_qty = sum(
+        it.quantity for it in group.items if it.menu_item_id == menu_item.id
+    )
+    if current_group_qty + quantity > menu_item.stock:
+        return _err(
+            f"Stok {menu_item.name} hanya tersisa {menu_item.stock} porsi (sudah ada {current_group_qty} di basket grup)."
+        )
+
+    existing_item = GroupOrderItem.query.filter_by(
+        group_order_id=group.id,
+        member_id=member.id,
+        menu_item_id=menu_item.id,
+        variant=variant,
+        note=note,
+    ).first()
+
+    if existing_item:
+        existing_item.quantity += quantity
+        existing_item.subtotal = existing_item.unit_price * existing_item.quantity
+    else:
+        db.session.add(
+            GroupOrderItem(
+                group_order_id=group.id,
+                member_id=member.id,
+                menu_item_id=menu_item.id,
+                menu_name=menu_item.name,
+                unit_price=menu_item.price,
+                quantity=quantity,
+                variant=variant,
+                note=note,
+                image_url=menu_item.image_url,
+                subtotal=menu_item.price * quantity,
+            )
+        )
+    db.session.commit()
+    db.session.refresh(group)
+    db.session.refresh(member)
+
+    if wants_json:
+        return jsonify(
+            {
+                "ok": True,
+                "message": f"{menu_item.name} ditambahkan ke basket atas nama {member.member_name}.",
+                "total_qty": group.total_qty,
+                "grand_subtotal": group.grand_subtotal,
+                "grand_subtotal_formatted": format_rupiah(group.grand_subtotal),
+                "member_subtotal": member.subtotal,
+                "member_item_count": member.item_count,
+            }
+        )
+    flash(f"{menu_item.name} ditambahkan ke basket ({member.member_name}).", "success")
+    return redirect(url_for("customer.group_order_page", group_code=group.group_code))
+
+
+@customer_bp.route("/group/<group_code>/basket/item/<int:item_id>/update", methods=["POST"])
+def group_update_item(group_code, item_id):
+    code = group_code.strip().upper()
+    group = GroupOrder.query.filter_by(group_code=code).first_or_404()
+    member = _resolve_group_member(group, auto_join_logged_in=False)
+
+    if group.status != "open":
+        flash("Group Order sudah disubmit dan tidak dapat diubah.", "warning")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    if not member or member.is_paid:
+        flash("Item yang sudah dibayar tidak dapat diubah.", "warning")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    item = GroupOrderItem.query.filter_by(
+        id=item_id, group_order_id=group.id, member_id=member.id
+    ).first_or_404()
+
+    try:
+        new_qty = int(request.form.get("quantity", 0))
+    except (TypeError, ValueError):
+        new_qty = item.quantity
+
+    if new_qty <= 0:
+        db.session.delete(item)
+        db.session.commit()
+        flash(f"{item.menu_name} dihapus dari pesanan Anda.", "info")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    if item.menu_item_id:
+        menu_item = MenuItem.query.get(item.menu_item_id)
+        if menu_item:
+            other_qty = sum(
+                it.quantity
+                for it in group.items
+                if it.menu_item_id == menu_item.id and it.id != item.id
+            )
+            if other_qty + new_qty > menu_item.stock:
+                flash(f"Stok {menu_item.name} maksimal {menu_item.stock} porsi.", "danger")
+                return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    item.quantity = new_qty
+    item.subtotal = item.unit_price * new_qty
+    db.session.commit()
+    return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+
+@customer_bp.route("/group/<group_code>/basket")
+def group_basket(group_code):
+    code = group_code.strip().upper()
+    group = GroupOrder.query.filter_by(group_code=code).first()
+    if not group:
+        flash(f"Sesi Group Order '{code}' tidak ditemukan.", "danger")
         return redirect(url_for("customer.catalog"))
 
     user = get_current_user()
-    member_name = (
-        request.args.get("name", "").strip()
-        or (user.name.split()[0] if user else "")
-        or "Teman"
-    )
-    try:
-        items = json.loads(gc.items_json or "[]")
-    except json.JSONDecodeError:
-        items = []
+    if user and user.role == "merchant":
+        flash("Silakan gunakan akun pelanggan untuk melihat Group Order.", "warning")
+        return redirect(url_for("merchant.dashboard"))
 
-    save_cart(
+    current_member = _resolve_group_member(group, auto_join_logged_in=True)
+    is_host = bool(
+        user
+        and user.role == "customer"
+        and user.id == group.host_user_id
+        and current_member
+        and current_member.is_host
+    )
+    share_url = url_for("customer.group_order_page", group_code=group.group_code, _external=True)
+
+    # Display Host first, then members who have items (and current member if joined)
+    basket_members = []
+    seen_ids = set()
+    for m in group.members:
+        if m.is_host or len(m.items) > 0 or (current_member and m.id == current_member.id):
+            basket_members.append(m)
+            seen_ids.add(m.id)
+
+    unpaid_names = [m.member_name for m in group.unpaid_members]
+    host_m = group.host_member
+
+    return render_template(
+        "customer/group_basket.html",
+        group=group,
+        stall=group.stall,
+        current_member=current_member,
+        is_host=is_host,
+        host_member=host_m,
+        basket_members=basket_members,
+        unpaid_names=unpaid_names,
+        can_submit=group.can_submit(),
+        share_url=share_url,
+        user=user,
+    )
+
+
+@customer_bp.route("/group/<group_code>/pay", methods=["POST"])
+def group_pay_my_order(group_code):
+    code = group_code.strip().upper()
+    group = GroupOrder.query.filter_by(group_code=code).first_or_404()
+
+    if group.status != "open":
+        flash("Group Order ini sudah dikirim ke merchant.", "warning")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    member = _resolve_group_member(group, auto_join_logged_in=False)
+    if not member:
+        flash("Anda belum terdaftar di Group Order ini.", "danger")
+        return redirect(url_for("customer.group_order_page", group_code=group.group_code))
+
+    if member.is_paid:
+        flash("Pesanan Anda sudah berstatus Sudah Bayar (Paid).", "info")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    my_subtotal = member.subtotal
+    if my_subtotal <= 0:
+        flash("Tambahkan minimal 1 menu sebelum membayar pesanan Anda.", "warning")
+        return redirect(url_for("customer.group_order_page", group_code=group.group_code))
+
+    payment_method = (request.form.get("payment_method") or "QRIS").strip()
+    payment_channel = (request.form.get("payment_channel") or "KANTIN FASILKOM UI").strip()
+    if payment_method == "E-Wallet":
+        if payment_channel not in ("GoPay", "OVO", "DANA", "ShopeePay"):
+            payment_channel = "GoPay"
+    else:
+        payment_method = "QRIS"
+        payment_channel = "KANTIN FASILKOM UI"
+
+    member.is_paid = True
+    member.payment_method = payment_method
+    member.payment_channel = payment_channel
+    member.paid_amount = my_subtotal
+    member.paid_at = wib_now()
+    db.session.commit()
+
+    flash(
+        f"Pembayaran {format_rupiah(my_subtotal)} ({payment_method}) berhasil! Status Anda kini Sudah Bayar (Paid).",
+        "success",
+    )
+    return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+
+@customer_bp.route("/group/<group_code>/submit", methods=["POST"])
+@customer_required
+def group_submit_order(group_code):
+    user = get_current_user()
+    code = group_code.strip().upper()
+    group = GroupOrder.query.filter_by(group_code=code).first_or_404()
+
+    if user.id != group.host_user_id:
+        flash("Hanya Host yang dapat mengirim Group Order ke merchant.", "danger")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    if group.status == "submitted" and group.order:
+        return redirect(url_for("customer.order_tracking", order_code=group.order.order_code))
+
+    if group.status != "open":
+        flash("Sesi Group Order ini tidak aktif.", "danger")
+        return redirect(url_for("customer.catalog"))
+
+    stall = group.stall
+    if not stall or not stall.is_open:
+        flash(f"Maaf, {stall.name if stall else 'Gerai'} sedang tutup saat ini.", "danger")
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    if not group.can_submit():
+        unpaid_names = [m.member_name for m in group.unpaid_members]
+        flash(
+            f"Pesanan belum bisa dikirim. Pastikan Host dan semua anggota di basket sudah Paid (belum bayar: {', '.join(unpaid_names) or 'Host'}).",
+            "danger",
+        )
+        return redirect(url_for("customer.group_basket", group_code=group.group_code))
+
+    fulfillment = (request.form.get("fulfillment_method") or "pickup").strip()
+    if fulfillment not in ("pickup", "delivery"):
+        fulfillment = "pickup"
+
+    delivery_floor = (request.form.get("delivery_floor") or "").strip()
+    delivery_room = (request.form.get("delivery_room") or "").strip()
+    delivery_note = (request.form.get("delivery_note") or "").strip()[:255]
+    customer_whatsapp = (
+        (request.form.get("customer_whatsapp") or "").strip()
+        or (user.whatsapp or "").strip()
+        or "081200000000"
+    )
+
+    if fulfillment == "delivery":
+        if not delivery_floor or not delivery_room:
+            flash("Isi Lantai dan Ruang untuk pengantaran ke Gedung Baru Fasilkom UI.", "danger")
+            return redirect(url_for("customer.group_basket", group_code=group.group_code))
+        delivery_location = f"Gedung Baru Fasilkom UI - {delivery_floor}, {delivery_room}"
+        delivery_fee = DELIVERY_FEE
+    else:
+        delivery_floor = None
+        delivery_room = None
+        delivery_location = f"Self Pick-Up di {stall.name}"
+        delivery_fee = 0
+
+    # Validate aggregated stock per menu item
+    menu_qty_map = {}
+    for it in group.items:
+        if not it.menu_item_id:
+            flash(f"Menu '{it.menu_name}' sudah tidak tersedia.", "danger")
+            return redirect(url_for("customer.group_basket", group_code=group.group_code))
+        menu_qty_map[it.menu_item_id] = menu_qty_map.get(it.menu_item_id, 0) + it.quantity
+
+    verified_menus = {}
+    for mid, total_needed in menu_qty_map.items():
+        menu_item = MenuItem.query.get(mid)
+        if not menu_item or not menu_item.is_available:
+            flash("Salah satu menu di basket sedang tidak tersedia.", "danger")
+            return redirect(url_for("customer.group_basket", group_code=group.group_code))
+        if menu_item.stock < total_needed:
+            flash(
+                f"Stok '{menu_item.name}' tersisa {menu_item.stock}, dibutuhkan {total_needed}.",
+                "danger",
+            )
+            return redirect(url_for("customer.group_basket", group_code=group.group_code))
+        verified_menus[mid] = menu_item
+
+    active_members = group.active_members
+    summary_list = [
         {
-            "stall_id": gc.stall_id,
-            "stall_name": gc.stall_name,
-            "group_mode": True,
-            "group_code": gc.code,
-            "active_member": member_name[:40],
-            "promo_code": None,
-            "items": items,
+            "member_name": m.member_name,
+            "is_host": m.is_host,
+            "items_subtotal": m.subtotal,
+            "delivery_share": 0,
+            "member_total": m.subtotal,
+            "payment_method": m.payment_method or "QRIS",
+            "payment_channel": m.payment_channel or "KANTIN FASILKOM UI",
+            "status": "Sudah Bayar (Paid)",
+        }
+        for m in active_members
+    ]
+
+    date_part = wib_now().strftime("%Y%m%d")
+    rand_part = uuid.uuid4().hex[:5].upper()
+    order_code = f"CNC-{date_part}-{rand_part}"
+    queue_code = generate_queue_code(stall)
+    pickup_token = f"PKP-{secrets.token_hex(6).upper()}"
+    grand_subtotal = group.grand_subtotal
+
+    order = Order(
+        order_code=order_code,
+        queue_code=queue_code,
+        pickup_token=pickup_token,
+        customer_id=user.id,
+        stall_id=stall.id,
+        fulfillment_method=fulfillment,
+        delivery_location=delivery_location,
+        delivery_floor=delivery_floor,
+        delivery_room=delivery_room,
+        delivery_note=delivery_note,
+        customer_whatsapp=customer_whatsapp,
+        order_time_type="ASAP",
+        scheduled_time=None,
+        is_group_order=True,
+        group_summary=json.dumps(summary_list),
+        payment_method="Group Split Payment",
+        payment_channel=f"{len(active_members)} Anggota Paid ({group.group_code})",
+        payment_account=group.group_code,
+        payment_status="Lunas (Paid)",
+        subtotal=grand_subtotal,
+        delivery_fee=delivery_fee,
+        service_fee=0,
+        promo_code=None,
+        discount_amount=0,
+        total_amount=grand_subtotal + delivery_fee,
+        order_status=ORDER_STATUSES[0],
+    )
+    db.session.add(order)
+    db.session.flush()
+
+    for mid, total_needed in menu_qty_map.items():
+        menu_item = verified_menus[mid]
+        menu_item.stock -= total_needed
+        if menu_item.stock <= 0:
+            menu_item.stock = 0
+            menu_item.is_available = False
+
+    for it in group.items:
+        db.session.add(
+            OrderItem(
+                order_id=order.id,
+                menu_item_id=it.menu_item_id,
+                menu_name=it.menu_name,
+                member_name=it.member.member_name if it.member else None,
+                unit_price=it.unit_price,
+                quantity=it.quantity,
+                variant=it.variant or "",
+                note=it.note or "",
+                subtotal=it.subtotal,
+            )
+        )
+
+    group.status = "submitted"
+    group.order_id = order.id
+    group.submitted_at = wib_now()
+    db.session.commit()
+
+    flash(
+        f"Group Order {group.group_code} berhasil dikirim ke {stall.name}! Kode antrean: {queue_code}",
+        "success",
+    )
+    return redirect(url_for("customer.order_tracking", order_code=order.order_code))
+
+
+@customer_bp.route("/group/<group_code>/poll")
+def group_poll_state(group_code):
+    code = group_code.strip().upper()
+    group = GroupOrder.query.filter_by(group_code=code).first()
+    if not group:
+        return jsonify({"error": "Not found"}), 404
+    active_members = group.active_members
+    return jsonify(
+        {
+            "status": group.status,
+            "total_qty": group.total_qty,
+            "grand_subtotal": group.grand_subtotal,
+            "member_count": len(group.members),
+            "active_member_count": len(active_members),
+            "paid_count": sum(1 for m in active_members if m.is_paid),
+            "can_submit": group.can_submit(),
+            "order_code": group.order.order_code if group.order else None,
         }
     )
-    flash(f"Berhasil bergabung ke Group Order {gc.code} sebagai '{member_name}'!", "success")
-    if gc.stall_id:
-        stall = Stall.query.get(gc.stall_id)
-        if stall:
-            return redirect(url_for("customer.stall_detail", slug=stall.slug))
-    return redirect(url_for("customer.catalog"))
 
 
 @customer_bp.route("/checkout", methods=["GET", "POST"])

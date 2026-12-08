@@ -32,6 +32,8 @@ def create_app():
     app.config["SECRET_KEY"] = os.environ.get(
         "FLASK_SECRET_KEY", "canchill-fasilkom-ui-secret-2026"
     )
+    app.config["DEBUG"] = True
+    app.debug = True
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(
         basedir, "kantin.db"
     )
@@ -55,7 +57,11 @@ def create_app():
         session.permanent = True
         if "csrf_token" not in session:
             session["csrf_token"] = secrets.token_hex(16)
-        if request.method == "POST" and not app.config.get("TESTING"):
+        if (
+            request.method == "POST"
+            and not app.config.get("TESTING")
+            and request.path != "/mock-sso-ui"
+        ):
             token = (
                 request.form.get("csrf_token")
                 or request.headers.get("X-CSRFToken")

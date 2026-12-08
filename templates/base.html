@@ -2,11 +2,11 @@
 <html lang="{{ current_lang }}">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#FFFFFF" />
   <meta name="csrf-token" content="{{ csrf_token }}" />
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
-  <title>{% block title %}CanChill — Kantin Fasilkom UI{% endblock %}</title>
+  <title>{% block title %}CanChill - Kantin Fasilkom UI{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     window.I18N = {{ js_i18n|tojson }};
@@ -16,81 +16,59 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   {% block head_extra %}{% endblock %}
 </head>
-<body class="text-[#0B0E17]">
+<body class="text-[#111827]">
 
   <!-- Mobile Web App Shell -->
   <div class="app-shell pb-24">
 
     <!-- Offline / Weak Network Banner -->
-    <div id="offline-banner" class="hidden bg-amber-500 text-white text-[11px] font-bold text-center py-1.5 px-3">
-      Koneksi terputus — menampilkan halaman tersimpan (mode cache).
+    <div id="offline-banner" class="hidden bg-[#DC2626] text-white text-[11px] font-bold text-center py-1.5 px-3">
+      Koneksi terputus: menampilkan halaman tersimpan (mode cache).
     </div>
 
     <!-- Toast Container (Centered inside mobile frame) -->
     <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[408px] z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
 
-    <!-- Compact Mobile Top Header -->
-    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#E8ECF4]">
+    <!-- Clean White Mobile Top Header -->
+    <header class="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
-        <!-- Brand Logo -->
-        <a href="{{ url_for('merchant.dashboard') if current_user and current_user.role == 'merchant' else url_for('customer.welcome') }}" class="flex items-center gap-2 shrink-0">
-          <span class="w-7 h-7 rounded-xl zenith-accent-gradient text-white font-display font-extrabold text-xs flex items-center justify-center shadow-sm">
-            CC
+        <!-- Pure Typography Brand Logo (No Box / No Wrapper) -->
+        <a href="{{ url_for('merchant.dashboard') if current_user and current_user.role == 'merchant' else url_for('customer.welcome') }}" class="shrink-0 leading-none">
+          <span class="font-display text-xl font-extrabold tracking-tight block"><span style="color:#0055D4">Can</span><span style="color:#DC2626">Chill</span></span>
+          <span class="text-[10px] font-medium text-[#6B7280] block mt-0.5">
+            {{ 'Merchant Portal' if current_user and current_user.role == 'merchant' else 'Kantin Fasilkom UI' }}
           </span>
-          <div class="leading-none">
-            <span class="font-display text-lg font-extrabold tracking-tight block">
-              <span class="text-[#3B7BFF]">Can</span><span class="text-[#FF6B57]">Chill</span>
-            </span>
-            <span class="text-[10px] font-semibold text-slate-400 block mt-0.5">
-              {{ 'Merchant Portal' if current_user and current_user.role == 'merchant' else 'Fasilkom UI' }}
-            </span>
-          </div>
         </a>
 
         <!-- Right Compact Actions -->
         <div class="flex items-center gap-2">
           <!-- Language Switcher Pill -->
-          <div class="inline-flex items-center rounded-full bg-[#F1F4FA] p-0.5 text-[10px] font-bold" aria-label="Language Switcher">
+          <div class="inline-flex items-center rounded-full bg-[#F8FAFC] border border-[#E5E7EB] p-0.5 text-[10px] font-bold" aria-label="Language Switcher">
             <a href="{{ url_for('auth.set_language', lang_code='id', next=request.full_path) }}"
-               class="px-2 py-1 rounded-full transition {{ 'bg-white text-[#0B0E17] shadow-xs' if current_lang == 'id' else 'text-slate-400 hover:text-slate-700' }}">
+               class="px-2 py-0.5 rounded-full transition {{ 'bg-white text-[#111827]' if current_lang == 'id' else 'text-[#6B7280] hover:text-[#111827]' }}">
               ID
             </a>
             <a href="{{ url_for('auth.set_language', lang_code='en', next=request.full_path) }}"
-               class="px-2 py-1 rounded-full transition {{ 'bg-white text-[#0B0E17] shadow-xs' if current_lang == 'en' else 'text-slate-400 hover:text-slate-700' }}">
+               class="px-2 py-0.5 rounded-full transition {{ 'bg-white text-[#111827]' if current_lang == 'en' else 'text-[#6B7280] hover:text-[#111827]' }}">
               EN
             </a>
           </div>
 
           {% if current_user and current_user.role == 'merchant' %}
-            <a href="{{ url_for('auth.logout') }}" class="px-3 py-1.5 rounded-full bg-[#FFF1EE] text-[#FF6B57] text-[11px] font-bold">
+            <a href="{{ url_for('auth.logout') }}" class="px-3 py-1.5 rounded-full bg-[#FEE2E2] text-[#DC2626] text-[11px] font-bold">
               {{ t('logout') }}
             </a>
           {% elif current_user %}
-            <a href="{{ url_for('customer.profile') }}" class="w-8 h-8 rounded-full bg-[#0B0E17] text-white text-xs font-extrabold flex items-center justify-center shadow-xs" title="{{ current_user.name }}">
+            <a href="{{ url_for('customer.profile') }}" class="w-8 h-8 rounded-full bg-[#0055D4] text-white text-xs font-extrabold flex items-center justify-center" title="{{ current_user.name }}">
               {{ current_user.name[0]|upper }}
             </a>
           {% else %}
-            <a href="{{ url_for('auth.login') }}" class="px-3.5 py-1.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold transition">
+            <a href="{{ url_for('auth.login') }}" class="px-3.5 py-1.5 rounded-full bg-[#0055D4] hover:opacity-95 text-white text-xs font-bold transition">
               {{ t('login') }}
             </a>
           {% endif %}
         </div>
       </div>
-
-      <!-- Mobile Search Bar on Catalog -->
-      {% if (not current_user or current_user.role != 'merchant') and request.endpoint == 'customer.catalog' %}
-      <div class="px-4 pb-3">
-        <form action="{{ url_for('customer.catalog') }}" method="get" class="relative">
-          <input type="hidden" name="rec" value="{{ rec_filter|default('all') }}" />
-          <input type="hidden" name="category" value="{{ selected_category|default('semua') }}" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
-          </svg>
-          <input id="mobile-search-input" name="q" value="{{ search_query|default('') }}" type="text" placeholder="{{ t('search_placeholder_mobile') }}"
-            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F1F4FA] border border-transparent text-xs font-medium placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#3B7BFF] transition" />
-        </form>
-      </div>
-      {% endif %}
     </header>
 
     <!-- Flash Messages -->
@@ -99,12 +77,12 @@
         <div class="px-4 pt-3 space-y-2">
           {% for category, msg in messages %}
             {% set alert_styles = {
-              'success': 'bg-emerald-50 border-emerald-200 text-emerald-800',
-              'danger': 'bg-[#FFF1EE] border-[#FFB4A2] text-[#C93B2B]',
-              'warning': 'bg-amber-50 border-amber-200 text-amber-800',
-              'info': 'bg-[#EEF4FF] border-[#BDD3FF] text-[#1E56E0]'
+              'success': 'bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]',
+              'danger': 'bg-[#FEE2E2] border-[#FECACA] text-[#DC2626]',
+              'warning': 'bg-[#F8FAFC] border-[#E5E7EB] text-[#111827]',
+              'info': 'bg-[#EFF6FF] border-[#BFDBFE] text-[#0055D4]'
             } %}
-            <div class="px-3.5 py-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-between gap-2 {{ alert_styles.get(category, alert_styles['info']) }}">
+            <div class="px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 {{ alert_styles.get(category, alert_styles['info']) }}">
               <span>{{ msg }}</span>
               <button type="button" onclick="this.parentElement.remove()" class="text-base leading-none opacity-60 hover:opacity-100 shrink-0">&times;</button>
             </div>
@@ -114,129 +92,147 @@
     {% endwith %}
 
     <!-- Main Content -->
-    <main class="flex-1">
+    <main class="flex-1 bg-white">
       {% block content %}{% endblock %}
     </main>
 
-    <!-- Persistent Mobile Bottom Navigation (Wireframe 5-Tab Style) -->
+    <!-- Sticky White Bottom Navigation Bar with Subtle Active Notch -->
     {% if current_user and current_user.role == 'merchant' %}
-    <nav class="bottom-nav-shell fixed bottom-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8ECF4] h-16 px-4 flex items-center justify-around">
-      <a href="{{ url_for('merchant.dashboard') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-bold transition {{ 'text-[#3B7BFF]' if request.endpoint == 'merchant.dashboard' else 'text-slate-400 hover:text-slate-700' }}">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
-        </svg>
-        <span>{{ t('incoming_orders') }}</span>
+    <nav class="bottom-nav-shell cc-bottom-nav fixed bottom-0 z-40 px-2 flex items-center justify-around">
+      <a href="{{ url_for('merchant.dashboard') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.dashboard' else '' }}">
+        <span class="cc-nav-icon-wrap">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
+          </svg>
+        </span>
+        <span class="cc-nav-label">Pesanan</span>
       </a>
-      <a href="{{ url_for('merchant.menus') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-bold transition {{ 'text-[#3B7BFF]' if request.endpoint == 'merchant.menus' else 'text-slate-400 hover:text-slate-700' }}">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
-        </svg>
-        <span>{{ t('manage_menus') }}</span>
+      <a href="{{ url_for('merchant.menus') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.menus' else '' }}">
+        <span class="cc-nav-icon-wrap">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+        </span>
+        <span class="cc-nav-label">Menu</span>
       </a>
-      <a href="{{ url_for('merchant.analytics') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-bold transition {{ 'text-[#3B7BFF]' if request.endpoint == 'merchant.analytics' else 'text-slate-400 hover:text-slate-700' }}">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-        </svg>
-        <span>Laporan</span>
+      <a href="{{ url_for('merchant.analytics') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.analytics' else '' }}">
+        <span class="cc-nav-icon-wrap">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </span>
+        <span class="cc-nav-label">Laporan</span>
       </a>
-      <a href="{{ url_for('auth.logout') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-400 hover:text-[#FF6B57] transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-        </svg>
-        <span>{{ t('logout') }}</span>
+      <a href="{{ url_for('auth.logout') }}" class="cc-nav-item">
+        <span class="cc-nav-icon-wrap">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </span>
+        <span class="cc-nav-label">{{ t('logout') }}</span>
       </a>
     </nav>
     {% else %}
-    <nav class="bottom-nav-shell fixed bottom-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8ECF4] h-16 px-2 flex items-center justify-around">
-      <a href="{{ url_for('customer.welcome') }}" class="flex flex-col items-center justify-center gap-0.5 w-14 text-[10px] font-bold transition {{ 'text-[#0B0E17]' if request.endpoint == 'customer.welcome' else 'text-slate-400 hover:text-slate-700' }}">
-        <svg class="w-5 h-5 {{ 'text-[#3B7BFF]' if request.endpoint == 'customer.welcome' else '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4"/>
-        </svg>
-        <span>{{ t('home') }}</span>
-      </a>
-
-      <a href="{{ url_for('customer.catalog') }}" class="flex flex-col items-center justify-center gap-0.5 w-14 text-[10px] font-bold transition {{ 'text-[#0B0E17]' if request.endpoint in ['customer.catalog', 'customer.stall_detail'] else 'text-slate-400 hover:text-slate-700' }}">
-        <svg class="w-5 h-5 {{ 'text-[#3B7BFF]' if request.endpoint in ['customer.catalog', 'customer.stall_detail'] else '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-        </svg>
-        <span>{{ t('nav_catalog') }}</span>
-      </a>
-
-      <a href="{{ url_for('customer.cart_page') }}" class="relative flex flex-col items-center justify-center gap-0.5 w-14 text-[10px] font-bold transition {{ 'text-[#0B0E17]' if request.endpoint in ['customer.cart_page', 'customer.checkout'] else 'text-slate-400 hover:text-slate-700' }}">
-        <svg class="w-5 h-5 {{ 'text-[#3B7BFF]' if request.endpoint in ['customer.cart_page', 'customer.checkout'] else '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13"/>
-        </svg>
-        <span>{{ t('cart') }}</span>
-        <span data-cart-count class="{{ '' if cart_count > 0 else 'hidden' }} absolute top-0 right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#FF6B57] text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
-          {{ cart_count }}
+    <nav class="bottom-nav-shell cc-bottom-nav fixed bottom-0 z-40 px-1.5 flex items-center justify-around" aria-label="Navigasi Utama">
+      <a href="/" class="cc-nav-item {{ 'is-active' if request.endpoint == 'customer.welcome' else '' }}" {% if request.endpoint == 'customer.welcome' %}aria-current="page"{% endif %}>
+        <span class="cc-nav-icon-wrap">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4"/>
+          </svg>
         </span>
+        <span class="cc-nav-label">Beranda</span>
       </a>
 
-      <a href="{{ url_for('customer.order_history') if current_user else url_for('auth.login') }}" class="flex flex-col items-center justify-center gap-0.5 w-14 text-[10px] font-bold transition {{ 'text-[#0B0E17]' if request.endpoint in ['customer.order_history', 'customer.order_tracking'] else 'text-slate-400 hover:text-slate-700' }}">
-        <svg class="w-5 h-5 {{ 'text-[#3B7BFF]' if request.endpoint in ['customer.order_history', 'customer.order_tracking'] else '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
-        </svg>
-        <span>{{ t('orders') }}</span>
+      <a href="/kantin" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.catalog', 'customer.stall_detail', 'customer.group_order_page', 'customer.group_basket'] else '' }}" {% if request.endpoint in ['customer.catalog', 'customer.stall_detail', 'customer.group_order_page', 'customer.group_basket'] %}aria-current="page"{% endif %}>
+        <span class="cc-nav-icon-wrap">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+          </svg>
+        </span>
+        <span class="cc-nav-label">Menu</span>
       </a>
 
-      <a href="{{ url_for('customer.profile') if current_user else url_for('auth.login') }}" class="flex flex-col items-center justify-center gap-0.5 w-14 text-[10px] font-bold transition {{ 'text-[#0B0E17]' if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] else 'text-slate-400 hover:text-slate-700' }}">
-        <svg class="w-5 h-5 {{ 'text-[#3B7BFF]' if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] else '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-        </svg>
-        <span>{{ t('my_profile').split()[-1] if current_user else t('login') }}</span>
+      <a href="{{ url_for('customer.cart_page') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.cart_page', 'customer.checkout'] else '' }}" {% if request.endpoint in ['customer.cart_page', 'customer.checkout'] %}aria-current="page"{% endif %}>
+        <span class="cc-nav-icon-wrap relative">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13M10 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+          </svg>
+          <span data-cart-count class="{{ '' if cart_count > 0 else 'hidden' }} absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#DC2626] text-white text-[9px] font-extrabold flex items-center justify-center">
+            {{ cart_count }}
+          </span>
+        </span>
+        <span class="cc-nav-label">Keranjang</span>
+      </a>
+
+      <a href="{{ url_for('customer.order_history') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.order_history', 'customer.order_tracking'] else '' }}" {% if request.endpoint in ['customer.order_history', 'customer.order_tracking'] %}aria-current="page"{% endif %}>
+        <span class="cc-nav-icon-wrap">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
+          </svg>
+        </span>
+        <span class="cc-nav-label">Pesanan</span>
+      </a>
+
+      <a href="{{ url_for('customer.profile') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] else '' }}" {% if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] %}aria-current="page"{% endif %}>
+        <span class="cc-nav-icon-wrap">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+        </span>
+        <span class="cc-nav-label">Saya</span>
       </a>
     </nav>
     {% endif %}
 
   </div>
 
-  <!-- Menu Detail Bottom Sheet Modal (Wireframe Style) -->
-  <div id="menu-modal" class="hidden fixed inset-0 z-50 bg-[#0B0E17]/55 backdrop-blur-[2px] flex items-end justify-center">
-    <div class="bg-white w-full max-w-[440px] rounded-t-[28px] shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
-      <div class="relative h-52 bg-[#F1F4FA] shrink-0">
+  <!-- Menu Detail Bottom Sheet Modal -->
+  <div id="menu-modal" class="hidden fixed inset-0 z-50 bg-[#111827]/45 flex items-end justify-center">
+    <div class="bg-white w-full max-w-[440px] rounded-t-3xl overflow-hidden max-h-[90dvh] flex flex-col border-t border-[#E5E7EB]">
+      <div class="relative h-52 bg-[#F8FAFC] shrink-0">
         <img id="modal-menu-img" src="" alt="Menu" class="w-full h-full object-cover" />
-        <button type="button" onclick="closeMenuModal()" class="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-white/95 shadow-md flex items-center justify-center text-[#0B0E17] font-bold text-lg hover:bg-white">&times;</button>
+        <button type="button" onclick="closeMenuModal()" class="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#111827] font-bold text-lg">&times;</button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4">
         <div>
           <div class="flex items-start justify-between gap-3">
-            <h3 id="modal-menu-name" class="font-display text-lg font-extrabold text-[#0B0E17] leading-snug"></h3>
-            <span id="modal-menu-price" class="font-display text-base font-extrabold text-[#3B7BFF] shrink-0"></span>
+            <h3 id="modal-menu-name" class="font-display text-lg font-extrabold text-[#111827] leading-snug"></h3>
+            <span id="modal-menu-price" class="font-display text-base font-extrabold text-[#0055D4] shrink-0"></span>
           </div>
-          <p id="modal-menu-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed"></p>
-          <p id="modal-menu-stock" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#F1F4FA] text-[11px] font-semibold text-slate-600"></p>
+          <p id="modal-menu-desc" class="text-xs text-[#6B7280] mt-1.5 leading-relaxed"></p>
+          <p id="modal-menu-stock" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#F8FAFC] text-[11px] font-semibold text-[#6B7280]"></p>
         </div>
 
         <div id="modal-variants-wrap">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">{{ t('select_variant') }}</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#6B7280] mb-2">{{ t('select_variant') }}</h4>
           <div id="modal-variants-list" class="space-y-2"></div>
         </div>
 
         <div>
-          <label for="modal-member-name" class="block text-xs font-bold text-slate-700 mb-1.5">
-            {{ t('member_name_label') }} <span class="font-normal text-slate-400">{{ t('optional') }}</span>
+          <label for="modal-member-name" class="block text-xs font-bold text-[#111827] mb-1.5">
+            {{ t('member_name_label') }} <span class="font-normal text-[#6B7280]">{{ t('optional') }}</span>
           </label>
           <input id="modal-member-name" type="text" placeholder="{{ t('member_name_placeholder') }}"
-            class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-medium focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+            class="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-medium focus:outline-none focus:bg-white focus:border-[#0055D4]" />
         </div>
 
         <div>
-          <label for="modal-menu-note" class="block text-xs font-bold text-slate-700 mb-1.5">
-            {{ t('merchant_note_label') }} <span class="font-normal text-slate-400">{{ t('optional') }}</span>
+          <label for="modal-menu-note" class="block text-xs font-bold text-[#111827] mb-1.5">
+            {{ t('merchant_note_label') }} <span class="font-normal text-[#6B7280]">{{ t('optional') }}</span>
           </label>
           <input id="modal-menu-note" type="text" placeholder="{{ t('merchant_note_placeholder') }}"
-            class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-medium focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+            class="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-medium focus:outline-none focus:bg-white focus:border-[#0055D4]" />
         </div>
       </div>
 
-      <div class="p-4 border-t border-[#E8ECF4] bg-white flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-2 bg-[#F1F4FA] rounded-full px-1.5 py-1">
-          <button type="button" onclick="stepModalQty(-1)" class="w-8 h-8 rounded-full bg-white shadow-2xs font-bold text-base text-[#0B0E17]">-</button>
-          <span id="modal-menu-qty" class="w-6 text-center font-extrabold text-sm text-[#0B0E17]">1</span>
-          <button type="button" onclick="stepModalQty(1)" class="w-8 h-8 rounded-full bg-white shadow-2xs font-bold text-base text-[#3B7BFF]">+</button>
+      <div class="p-4 border-t border-[#E5E7EB] bg-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full px-1.5 py-1">
+          <button type="button" onclick="stepModalQty(-1)" class="w-8 h-8 rounded-full bg-white font-bold text-base text-[#111827]">-</button>
+          <span id="modal-menu-qty" class="w-6 text-center font-extrabold text-sm text-[#111827]">1</span>
+          <button type="button" onclick="stepModalQty(1)" class="w-8 h-8 rounded-full bg-white font-bold text-base text-[#0055D4]">+</button>
         </div>
-        <button type="button" onclick="submitModalToCart()" class="flex-1 py-3 px-4 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white font-bold text-xs flex items-center justify-between transition shadow-md">
+        <button type="button" onclick="submitModalToCart()" class="flex-1 py-3 px-4 rounded-full bg-[#0055D4] hover:opacity-95 text-white font-bold text-xs flex items-center justify-between transition">
           <span>{{ t('add_to_cart') }}</span>
           <span id="modal-add-total" class="font-extrabold"></span>
         </button>
@@ -245,18 +241,18 @@
   </div>
 
   <!-- Stall Conflict Modal -->
-  <div id="stall-conflict-modal" class="hidden fixed inset-0 z-50 bg-[#0B0E17]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-[360px] rounded-[24px] border border-[#E8ECF4] p-6 shadow-2xl space-y-4">
+  <div id="stall-conflict-modal" class="hidden fixed inset-0 z-50 bg-[#111827]/45 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[360px] rounded-2xl border border-[#E5E7EB] p-6 space-y-4">
       <div class="text-center space-y-2">
-        <h3 class="font-display font-extrabold text-[#0B0E17] text-base">{{ t('replace_cart_title') }}</h3>
-        <p class="text-xs text-slate-500 leading-relaxed">
-          {{ t('replace_cart_msg_1') }} <strong id="conflict-current-stall" class="text-[#0B0E17]"></strong>.
-          {{ t('replace_cart_msg_2') }} <strong id="conflict-new-stall" class="text-[#3B7BFF]"></strong>?
+        <h3 class="font-display font-extrabold text-[#111827] text-base">{{ t('replace_cart_title') }}</h3>
+        <p class="text-xs text-[#6B7280] leading-relaxed">
+          {{ t('replace_cart_msg_1') }} <strong id="conflict-current-stall" class="text-[#111827]"></strong>.
+          {{ t('replace_cart_msg_2') }} <strong id="conflict-new-stall" class="text-[#0055D4]"></strong>?
         </p>
       </div>
       <div class="flex gap-2.5">
-        <button type="button" onclick="closeConflictModal()" class="flex-1 py-2.5 rounded-full border border-[#E8ECF4] font-bold text-xs text-slate-600 hover:bg-slate-50">{{ t('cancel') }}</button>
-        <button type="button" onclick="confirmReplaceStall()" class="flex-1 py-2.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] font-bold text-xs text-white transition">{{ t('yes_replace') }}</button>
+        <button type="button" onclick="closeConflictModal()" class="flex-1 py-2.5 rounded-full border border-[#E5E7EB] font-bold text-xs text-[#6B7280] hover:bg-[#F8FAFC]">{{ t('cancel') }}</button>
+        <button type="button" onclick="confirmReplaceStall()" class="flex-1 py-2.5 rounded-full bg-[#DC2626] hover:opacity-95 font-bold text-xs text-white transition">{{ t('yes_replace') }}</button>
       </div>
     </div>
   </div>

@@ -17,3 +17,6 @@ static/uploads/
 .env
 .DS_Store
 Thumbs.db
+
+.agents/
+AGENTS.md

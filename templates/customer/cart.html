@@ -102,7 +102,7 @@
             <span class="text-slate-400 text-[10px] block">Kode Grup Multi-Perangkat</span>
             <strong class="font-mono text-[#3B7BFF]">{{ cart_group_code }}</strong>
           </div>
-          <button type="button" onclick="copyGroupLink('{{ url_for('customer.join_group', group_code=cart_group_code, _external=True) }}')"
+          <button type="button" onclick="copyGroupLink('{{ url_for('customer.group_order_page', group_code=cart_group_code, _external=True) }}')"
             class="px-3 py-1 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-extrabold shrink-0">
             Salin Link
           </button>

@@ -1,29 +1,60 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
-  /* Zenith-inspired Mobile UI Palette */
-  --zenith-ink: #0B0E17;
-  --zenith-blue: #3B7BFF;
-  --zenith-blue-dark: #2563EB;
-  --zenith-blue-soft: #EEF4FF;
-  --zenith-coral: #FF6B57;
-  --zenith-coral-dark: #EA5240;
-  --zenith-coral-soft: #FFF1EE;
-  --zenith-peach: #FFB4A2;
-  --bg-outer: #EAEFF7;
-  --bg-page: #F7F8FC;
-  --bg-card: #FFFFFF;
-  --border-clean: #E8ECF4;
+  --cc-blue: #0055D4;
+  --cc-blue-soft: #EFF6FF;
+  --cc-red: #DC2626;
+  --cc-red-soft: #FEE2E2;
+  --cc-ink: #111827;
+  --cc-muted: #6B7280;
+  --bg-outer: #F1F5F9;
+  --bg-page: #FFFFFF;
+  --bg-surface: #F8FAFC;
+  --border-light: #E5E7EB;
 }
 
 * {
   -webkit-tap-highlight-color: transparent;
 }
 
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--cc-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-outer);
-  color: #0B0E17;
+  color: var(--cc-ink);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -51,43 +82,28 @@ h1, h2, h3, h4, .font-display {
 
 @media (min-width: 481px) {
   .app-shell {
-    box-shadow: 0 0 48px rgba(11, 14, 23, 0.09);
-    border-left: 1px solid rgba(226, 232, 240, 0.8);
-    border-right: 1px solid rgba(226, 232, 240, 0.8);
+    border-left: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-light);
   }
 }
 
-/* Zenith Brand Gradient */
-.zenith-text {
-  background: linear-gradient(100deg, #3B7BFF 0%, #6D9BFF 45%, #FF6B57 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.zenith-gradient {
-  background: linear-gradient(135deg, #0B0E17 0%, #172342 58%, #3B7BFF 100%);
-}
-
-.zenith-accent-gradient {
-  background: linear-gradient(115deg, #3B7BFF 0%, #6D9BFF 50%, #FF6B57 100%);
-}
-
-/* Soft Mobile Cards (Smorodina Wireframe Style) */
+/* Clean Minimal Surfaces (Anti-AI Slop: flat, light borders, zero heavy shadows) */
 .bento-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-clean);
-  box-shadow: 0 2px 10px rgba(11, 14, 23, 0.03);
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-light);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .bento-card-hover:hover {
-  border-color: #D4DEEE;
-  box-shadow: 0 8px 22px rgba(11, 14, 23, 0.06);
+  border-color: #CBD5E1;
 }
 
 .bento-card-hover:active {
-  transform: scale(0.985);
+  background-color: #F8FAFC;
+}
+
+.clean-surface {
+  background-color: var(--bg-surface);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -105,11 +121,225 @@ h1, h2, h3, h4, .font-display {
   display: block;
 }
 
+/* Sticky White Bottom Navigation Bar with Subtle Active Notch */
 .bottom-nav-shell {
   width: 100%;
   max-width: 440px;
   left: 50%;
   transform: translateX(-50%);
+}
+
+.cc-bottom-nav {
+  background-color: #FFFFFF;
+  border-top: 1px solid #E5E7EB;
+  height: 68px;
+  overflow: visible;
+}
+
+.cc-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  height: 100%;
+  color: #6B7280;
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.cc-nav-item:hover {
+  color: #111827;
+}
+
+.cc-nav-icon-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.cc-nav-label {
+  position: relative;
+  z-index: 2;
+  line-height: 1.1;
+}
+
+/* Smooth Curved Notch + Soft Pink Circle for Active Tab */
+.cc-nav-item.is-active {
+  color: #DC2626;
+  font-weight: 700;
+}
+
+.cc-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 24px;
+  background-color: #FFFFFF;
+  border-top: 1px solid #E5E7EB;
+  border-left: 1px solid #E5E7EB;
+  border-right: 1px solid #E5E7EB;
+  border-radius: 28px 28px 0 0;
+  z-index: 1;
+}
+
+.cc-nav-item.is-active::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 16px;
+  background-color: #FFFFFF;
+  z-index: 1;
+}
+
+.cc-nav-item.is-active .cc-nav-icon-wrap {
+  background-color: #FEE2E2;
+  color: #DC2626;
+  transform: translateY(-4px);
+}
+
+.cc-nav-item.is-active .cc-nav-label {
+  transform: translateY(-2px);
+}
+
+/* Home Horizontal Round Category Carousel */
+.cc-cat-carousel {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 2px 0 4px;
+}
+
+.cc-cat-circle-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 68px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: var(--cc-ink);
+}
+
+.cc-cat-circle-frame {
+  width: 60px;
+  height: 60px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.cc-cat-circle-item:hover .cc-cat-circle-frame {
+  border-color: var(--cc-red);
+  transform: translateY(-2px);
+}
+
+/* Merchant Card + Inline Horizontal Menu Slider */
+.cc-merchant-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.cc-menu-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 2px;
+}
+
+.cc-menu-mini {
+  width: 124px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-promo-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid #FECACA;
+  background-color: #FEF2F2;
+  color: #B91C1C;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cc-promo-chip.is-top {
+  border-color: #BFDBFE;
+  background-color: #EFF6FF;
+  color: #0055D4;
+}
+
+/* Sticky Horizontal Scrollable Underline Tabs (/kantin) */
+.cc-underline-tabs-wrap {
+  position: sticky;
+  top: 56px;
+  z-index: 30;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.cc-underline-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 0 16px;
+}
+
+.cc-underline-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cc-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.cc-underline-tab:hover {
+  color: var(--cc-ink);
+}
+
+.cc-underline-tab.is-active {
+  color: var(--cc-red);
+  font-weight: 700;
+  border-bottom-color: var(--cc-red);
 }
 
 .pulse-dot {

@@ -51,26 +51,31 @@
       </a>
     </div>
 
-    <!-- Compact Group Order Strip -->
-    <section class="bento-card rounded-2xl p-3 space-y-2.5 {{ 'border-[#3B7BFF]/40 bg-[#EEF4FF]/40' if cart_group_mode else '' }}">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <span class="font-bold text-xs text-[#0B0E17] block">{{ t('group_order_banner_title') }}</span>
-          <span class="text-[10px] text-slate-500 block">{{ t('group_order_banner_sub') }}</span>
+    <!-- Group Order per Merchant -->
+    <section class="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="font-display font-extrabold text-xs text-[#111827]">Group Order {{ stall.name }}</h2>
+          <p class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">Bagikan link ke teman, tambah menu ke basket, bayar masing-masing.</p>
         </div>
-        <button type="button" onclick="toggleGroupMode({{ 'false' if cart_group_mode else 'true' }})"
-          class="px-3 py-1.5 rounded-full text-[10px] font-bold shrink-0 transition {{ 'bg-[#FF6B57] text-white' if cart_group_mode else 'bg-[#F1F4FA] text-slate-700' }}">
-          {{ t('group_mode_on') if cart_group_mode else t('group_mode_off') }}
-        </button>
+        <form method="post" action="{{ url_for('customer.create_group_order', slug=stall.slug) }}" class="shrink-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" {% if not stall.is_open %}disabled{% endif %}
+            class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition {{ 'bg-[#0055D4] hover:opacity-95 text-white' if stall.is_open else 'bg-[#E5E7EB] text-[#6B7280]' }}">
+            Group Order
+          </button>
+        </form>
       </div>
-      {% if cart_group_mode %}
-      <div class="flex items-center gap-2 pt-2 border-t border-[#E8ECF4]">
-        <input id="stall-member-input" type="text" value="{{ cart_active_member }}" placeholder="{{ t('member_name_placeholder') }}"
-          class="flex-1 px-3 py-1.5 rounded-full border border-[#D4DEEE] bg-white text-xs font-semibold focus:outline-none focus:border-[#3B7BFF]" />
-        <button type="button" onclick="setActiveGroupMember(document.getElementById('stall-member-input').value)"
-          class="px-3 py-1.5 rounded-full bg-[#0B0E17] text-white text-[10px] font-bold">
-          {{ t('set_member_btn') }}
-        </button>
+      {% if active_group %}
+      <div class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0055D4] block">Sesi Aktif Anda</span>
+          <span class="font-mono text-xs font-extrabold text-[#111827]">{{ active_group.group_code }} &bull; {{ active_group.total_qty }} item</span>
+        </div>
+        <a href="{{ url_for('customer.group_order_page', group_code=active_group.group_code) }}"
+          class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#0055D4] text-[#0055D4] text-[11px] font-bold flex items-center shrink-0 hover:bg-[#EFF6FF] transition">
+          Buka Sesi
+        </a>
       </div>
       {% endif %}
     </section>

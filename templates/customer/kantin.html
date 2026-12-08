@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Menu Kantin - CanChill{% endblock %}
+
+{% block content %}
+<div class="bg-white pb-6">
+
+  <!-- Sticky Horizontal Scrollable Underline Tabs (Top of /kantin) -->
+  <div class="cc-underline-tabs-wrap">
+    <nav class="cc-underline-tabs no-scrollbar" aria-label="Kategori Menu Kantin">
+      {% for tab in tabs %}
+      {% set is_active = (selected_category == tab.slug) %}
+      <a href="/kantin?category={{ tab.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+         data-cat-tab="{{ tab.slug }}"
+         onclick="return filterKantinCategory(event, '{{ tab.slug }}')"
+         class="cc-underline-tab {{ 'is-active' if is_active else '' }}"
+         {% if is_active %}aria-current="page"{% endif %}>
+        {{ tab.name }}
+      </a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <div class="px-4 pt-3.5 space-y-4">
+
+    <!-- Compact Search Box -->
+    <form id="kantin-search-form" action="/kantin" method="get" class="relative">
+      <input type="hidden" id="kantin-category-input" name="category" value="{{ selected_category }}" />
+      <label for="kantin-search-input" class="sr-only">Cari menu atau nama merchant</label>
+      <svg class="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input id="kantin-search-input" name="q" value="{{ search_query }}" type="text" placeholder="Cari menu atau gerai di Kantin Fasilkom..."
+        class="w-full min-h-[44px] pl-10 pr-16 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-medium text-[#111827] placeholder:text-[#6B7280] focus:bg-white focus:border-[#0055D4] transition" />
+      {% if search_query %}
+      <a href="/kantin?category={{ selected_category }}"
+         class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#DC2626]">
+        Reset
+      </a>
+      {% endif %}
+    </form>
+
+    <!-- Active Extra Category Notice (e.g. Beef from Home carousel) -->
+    <div id="extra-cat-banner" class="{{ '' if selected_category == 'beef' else 'hidden' }} flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs">
+      <span class="font-bold text-[#111827]">Menampilkan kategori: <span class="text-[#DC2626] uppercase">{{ selected_category }}</span></span>
+      <a href="/kantin" onclick="return filterKantinCategory(event, 'semua')" class="font-bold text-[#0055D4] hover:underline">Tampilkan Semua</a>
+    </div>
+
+    <!-- Section Header -->
+    <div class="flex items-center justify-between">
+      <h1 class="font-display text-base font-extrabold text-[#111827]">Daftar Merchant &amp; Menu</h1>
+      <span id="kantin-merchant-count" class="text-[11px] font-bold text-[#6B7280]">{{ stall_cards|length }} gerai</span>
+    </div>
+
+    <!-- Merchant Cards with Inline Horizontal Menu Slider -->
+    <div id="kantin-merchant-list" class="space-y-3.5">
+      {% for card in all_stall_cards %}
+      {% set stall = card.stall %}
+      {% set stall_visible = (selected_category == 'semua') or (selected_category in card.categories) %}
+      <article class="cc-merchant-card space-y-3 {{ '' if stall_visible else 'hidden' }}"
+               data-merchant-card
+               data-cats="{{ card.categories|join(',') }}"
+               data-search="{{ (stall.name ~ ' ' ~ stall.category)|lower }}">
+        <!-- Top Row: Merchant Thumbnail + Name, Rating/Info, Thin Promo Badge -->
+        <a href="{{ url_for('customer.stall_detail', slug=stall.slug) }}" class="flex items-start gap-3 group">
+          <div class="relative w-14 h-14 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] overflow-hidden shrink-0">
+            <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" width="56" height="56" class="w-full h-full object-cover" />
+            {% if not stall.is_open %}
+              <div class="absolute inset-0 bg-[#111827]/70 flex items-center justify-center">
+                <span class="text-[9px] font-bold text-white uppercase">Tutup</span>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display text-sm font-extrabold text-[#111827] group-hover:text-[#0055D4] truncate transition">
+                {{ stall.name }}
+              </h2>
+              <span class="text-[11px] font-bold text-[#111827] shrink-0">&#9733; {{ "%.1f"|format(stall.rating) }}</span>
+            </div>
+            <p class="text-[11px] text-[#6B7280] truncate">
+              {{ stall.delivery_time }} &bull; {{ stall.distance }} &bull; {{ stall.open_hours }}
+            </p>
+            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+              {% if stall.badge %}
+                <span class="cc-promo-chip {{ 'is-top' if stall.badge != 'Promo' else '' }}">
+                  {{ 'Promo Hemat' if stall.badge == 'Promo' else t_badge(stall.badge) }}
+                </span>
+              {% endif %}
+              <span class="text-[10px] font-semibold text-[#6B7280]">Gerai {{ stall.stall_code }}</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Bottom Row: Inline Horizontal Menu Slider -->
+        <div class="cc-menu-strip no-scrollbar" aria-label="Menu {{ stall.name }}">
+          {% for entry in card.all_menus %}
+          {% set menu = entry.menu %}
+          {% set orderable = menu.is_orderable() and stall.is_open %}
+          {% set menu_visible = (selected_category == 'semua') or (selected_category in entry.cats) %}
+          <div class="cc-menu-mini {{ '' if menu_visible else 'hidden' }}"
+               data-menu-item
+               data-cats="{{ entry.cats|join(',') }}"
+               data-search="{{ (menu.name ~ ' ' ~ menu.description ~ ' ' ~ stall.name)|lower }}">
+            <button type="button"
+              {% if orderable %}
+              onclick='openMenuModal({{ {
+                "id": menu.id,
+                "name": menu.name,
+                "price": menu.price,
+                "description": menu.description,
+                "stock": menu.stock,
+                "image_url": menu.image_url,
+                "variants": menu.variant_list()
+              }|tojson }})'
+              {% else %}disabled{% endif %}
+              class="text-left flex flex-col flex-1 group">
+              <div class="relative w-[124px] h-[104px] rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] overflow-hidden">
+                <img src="{{ menu.image_url }}" alt="{{ menu.name }}" width="124" height="104" loading="lazy" class="w-full h-full object-cover" />
+                {% if not orderable %}
+                  <div class="absolute inset-0 bg-[#111827]/65 flex items-center justify-center">
+                    <span class="px-2 py-0.5 rounded bg-white text-[#111827] text-[9px] font-extrabold">Habis</span>
+                  </div>
+                {% endif %}
+              </div>
+              <span class="mt-1.5 text-[11px] font-bold text-[#111827] line-clamp-2 leading-snug group-hover:text-[#0055D4]">
+                {{ menu.name }}
+              </span>
+            </button>
+
+            <div class="mt-1.5 flex items-center justify-between gap-1">
+              <span class="font-display text-xs font-extrabold text-[#111827]">{{ menu.price|rupiah }}</span>
+              {% if orderable %}
+              <button type="button"
+                onclick="quickAddToCart({{ menu.id }}, '{{ menu.variant_list()[0] if menu.variant_list() else '' }}')"
+                aria-label="Tambah {{ menu.name }} ke keranjang"
+                class="w-7 h-7 rounded-lg bg-[#0055D4] hover:opacity-90 text-white text-sm font-bold flex items-center justify-center shrink-0 transition">
+                +
+              </button>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <!-- Empty Filter State -->
+    <div id="kantin-empty-state" class="{{ '' if stall_cards|length == 0 else 'hidden' }} rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-8 text-center space-y-2.5">
+      <h2 class="font-display text-sm font-extrabold text-[#111827]">Menu tidak ditemukan</h2>
+      <p class="text-xs text-[#6B7280]">Coba pilih kategori lain atau hapus kata kunci pencarian.</p>
+      <a href="/kantin" onclick="return filterKantinCategory(event, 'semua')"
+         class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#0055D4] text-white text-xs font-bold">
+        Tampilkan Semua Menu
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- Floating Cart Bar -->
+<div id="floating-cart-bar" class="{{ '' if cart_count > 0 else 'hidden' }} bottom-nav-shell fixed bottom-[76px] z-30 px-4 pointer-events-none">
+  <a href="{{ url_for('customer.cart_page') }}" class="pointer-events-auto min-h-[48px] flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#111827] text-white transition">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span data-cart-count class="w-6 h-6 rounded-full bg-[#DC2626] flex items-center justify-center font-extrabold text-xs shrink-0">{{ cart_count }}</span>
+      <span data-floating-stall class="text-xs font-bold truncate">{{ cart_stall_name or 'Lihat Keranjang' }}</span>
+    </div>
+    <span data-cart-subtotal class="font-display font-extrabold text-xs shrink-0">{{ cart_subtotal|rupiah }}</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let activeKantinCategory = "{{ selected_category }}";
+
+  function applyKantinFilters() {
+    const q = (document.getElementById('kantin-search-input')?.value || '').trim().toLowerCase();
+    const cards = document.querySelectorAll('[data-merchant-card]');
+    let visibleMerchants = 0;
+
+    cards.forEach((card) => {
+      const items = card.querySelectorAll('[data-menu-item]');
+      let visibleItems = 0;
+      const merchantText = card.getAttribute('data-search') || '';
+
+      items.forEach((item) => {
+        const cats = (item.getAttribute('data-cats') || '').split(',');
+        const itemText = item.getAttribute('data-search') || '';
+        const catMatch = activeKantinCategory === 'semua' || cats.includes(activeKantinCategory);
+        const queryMatch = !q || itemText.includes(q) || merchantText.includes(q);
+        const show = catMatch && queryMatch;
+        item.classList.toggle('hidden', !show);
+        if (show) visibleItems += 1;
+      });
+
+      const showCard = visibleItems > 0;
+      card.classList.toggle('hidden', !showCard);
+      if (showCard) visibleMerchants += 1;
+    });
+
+    const countEl = document.getElementById('kantin-merchant-count');
+    if (countEl) countEl.textContent = `${visibleMerchants} gerai`;
+
+    const emptyEl = document.getElementById('kantin-empty-state');
+    if (emptyEl) emptyEl.classList.toggle('hidden', visibleMerchants > 0);
+
+    const extraBanner = document.getElementById('extra-cat-banner');
+    if (extraBanner) extraBanner.classList.toggle('hidden', activeKantinCategory !== 'beef');
+  }
+
+  function filterKantinCategory(event, slug) {
+    if (event) event.preventDefault();
+    activeKantinCategory = slug;
+
+    const catInput = document.getElementById('kantin-category-input');
+    if (catInput) catInput.value = slug;
+
+    document.querySelectorAll('[data-cat-tab]').forEach((tab) => {
+      const isMatch = tab.getAttribute('data-cat-tab') === slug;
+      tab.classList.toggle('is-active', isMatch);
+      if (isMatch) {
+        tab.setAttribute('aria-current', 'page');
+        tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      } else {
+        tab.removeAttribute('aria-current');
+      }
+    });
+
+    const q = (document.getElementById('kantin-search-input')?.value || '').trim();
+    const params = new URLSearchParams();
+    if (slug && slug !== 'semua') params.set('category', slug);
+    if (q) params.set('q', q);
+    const nextUrl = '/kantin' + (params.toString() ? '?' + params.toString() : '');
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, '', nextUrl);
+    }
+
+    applyKantinFilters();
+    return false;
+  }
+
+  const searchInput = document.getElementById('kantin-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => applyKantinFilters());
+  }
+</script>
+{% endblock %}
