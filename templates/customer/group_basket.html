@@ -24,7 +24,7 @@
         <span class="font-mono text-[11px] font-bold text-[#0055D4]">GROUP BASKET &bull; {{ group.group_code }}</span>
         <h1 class="font-display text-lg font-extrabold text-[#111827] mt-0.5">{{ stall.name }}</h1>
       </div>
-      <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold {{ 'bg-[#ECFDF5] text-[#047857]' if group.status == 'submitted' else 'bg-[#F8FAFC] text-[#111827] border border-[#E5E7EB]' }}">
+      <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold {{ 'bg-[#111827] text-white' if group.status == 'submitted' else 'bg-[#F8FAFC] text-[#111827] border border-[#E5E7EB]' }}">
         {{ 'Terkirim' if group.status == 'submitted' else 'Split Payment' }}
       </span>
     </div>
@@ -35,8 +35,8 @@
   </section>
 
   {% if group.status == 'submitted' and group.order %}
-  <section class="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 space-y-2.5">
-    <h2 class="font-display text-sm font-extrabold text-[#047857]">Group Order Telah Masuk ke Merchant</h2>
+  <section class="rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-4 space-y-2.5">
+    <h2 class="font-display text-sm font-extrabold text-[#0055D4]">Group Order Telah Masuk ke Merchant</h2>
     <p class="text-xs text-[#111827]">
       Kode Antrean: <strong class="font-mono">{{ group.order.queue_code }}</strong> &bull;
       Kode Pesanan: <strong class="font-mono">{{ group.order.order_code }}</strong>
@@ -44,7 +44,7 @@
     <p class="text-xs text-[#111827]">Status Saat Ini: <strong class="text-[#0055D4]">{{ group.order.order_status }}</strong></p>
     {% if is_host %}
     <a href="{{ url_for('customer.order_tracking', order_code=group.order.order_code) }}"
-       class="min-h-[44px] w-full rounded-xl bg-[#047857] text-white text-xs font-bold flex items-center justify-center">
+       class="min-h-[44px] w-full rounded-xl bg-[#0055D4] text-white text-xs font-bold flex items-center justify-center">
       Buka Pelacakan Pesanan & QR Ambil
     </a>
     {% endif %}
@@ -88,7 +88,7 @@
         </div>
 
         {% if m.is_paid %}
-          <span class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-extrabold shrink-0">
+          <span class="px-2.5 py-1 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#0055D4] text-[10px] font-extrabold shrink-0">
             &#10003; Sudah Bayar (Paid)
           </span>
         {% else %}
@@ -156,7 +156,7 @@
         </div>
 
         {% if m.is_paid %}
-        <p class="text-[11px] font-semibold text-[#047857]">
+        <p class="text-[11px] font-semibold text-[#0055D4]">
           Lunas dibayar ({{ m.payment_method }}{% if m.payment_channel %} - {{ m.payment_channel }}{% endif %}) sebesar {{ m.paid_amount|rupiah }}.
         </p>
         {% elif is_me and group.status == 'open' and m.subtotal > 0 %}
@@ -201,11 +201,11 @@
 
       <!-- Submission Readiness Checklist -->
       <ul class="space-y-1.5 text-xs">
-        <li class="flex items-center gap-2 {{ 'text-[#047857]' if host_member and host_member.is_paid else 'text-[#B91C1C]' }}">
+        <li class="flex items-center gap-2 {{ 'text-[#0055D4]' if host_member and host_member.is_paid else 'text-[#B91C1C]' }}">
           <span class="font-extrabold">{{ '&#10003;'|safe if host_member and host_member.is_paid else '&#9675;'|safe }}</span>
           <span class="font-semibold">Host sudah membayar pesanannya</span>
         </li>
-        <li class="flex items-center gap-2 {{ 'text-[#047857]' if group.total_qty > 0 and not unpaid_names else 'text-[#B91C1C]' }}">
+        <li class="flex items-center gap-2 {{ 'text-[#0055D4]' if group.total_qty > 0 and not unpaid_names else 'text-[#B91C1C]' }}">
           <span class="font-extrabold">{{ '&#10003;'|safe if group.total_qty > 0 and not unpaid_names else '&#9675;'|safe }}</span>
           <span class="font-semibold">
             {% if group.total_qty == 0 %}

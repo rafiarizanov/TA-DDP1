@@ -1,133 +1,19 @@
 {% extends "base.html" %}
-{% block title %}CanChill — {{ t('welcome_kicker') }}{% endblock %}
+{% block title %}CanChill - Kantin Fasilkom UI{% endblock %}
 
 {% block content %}
-<div class="px-4 py-6 space-y-6 bg-white">
-
-  <!-- Clean Greeting Header with Pure Dual-Tone Logo -->
-  <section class="flex items-start justify-between gap-3">
-    <div>
-      <div class="font-display text-2xl font-extrabold tracking-tight leading-none">
-        <span style="color:#0055D4">Can</span><span style="color:#DC2626">Chill</span>
-      </div>
-      <h1 class="font-display text-lg font-bold text-[#111827] mt-2">
-        {% if current_user %}
-          Halo, {{ current_user.name.split()[0] }}!
-        {% else %}
-          Halo, Fasilkom!
-        {% endif %}
-      </h1>
-      <p class="text-xs text-[#6B7280] mt-0.5">{{ t('welcome_sub') }}</p>
+<div class="px-4 py-6 space-y-5 bg-white">
+  <div class="space-y-1.5">
+    <div class="font-display text-2xl font-extrabold tracking-tight leading-none">
+      <span style="color:#0055D4">Can</span><span style="color:#DC2626">Chill</span>
     </div>
-    <a href="{{ url_for('customer.catalog') }}" class="w-10 h-10 rounded-full bg-[#F8FAFC] flex items-center justify-center text-[#111827] hover:bg-[#EFF6FF] hover:text-[#0055D4] transition shrink-0" aria-label="Search">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
-      </svg>
-    </a>
-  </section>
+    <h1 class="font-display text-lg font-extrabold text-[#111827] pt-1">Kantin Fasilkom UI</h1>
+    <p class="text-xs text-[#6B7280]">Pesan makanan dan minuman kantin langsung tanpa antre.</p>
+  </div>
 
-  <!-- Clean Flat Hero Action Block -->
-  <section class="rounded-2xl bg-[#F8FAFC] p-5 space-y-4">
-    <div class="flex items-center gap-2">
-      <span class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#0055D4] text-[10px] font-bold">
-        Self Pick-Up Rp 0
-      </span>
-      <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] text-[10px] font-bold">
-        {{ stalls_count }} Gerai Aktif
-      </span>
-    </div>
-
-    <h2 class="font-display text-xl font-extrabold text-[#111827] leading-snug">
-      {{ t('welcome_headline') }}
-    </h2>
-
-    <div class="space-y-2">
-      <a href="{{ url_for('customer.catalog') }}"
-         class="w-full py-3 rounded-full bg-[#0055D4] hover:opacity-95 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
-        <span>{{ t('start_ordering') }}</span>
-        <span>&rarr;</span>
-      </a>
-
-      {% if not current_user %}
-      <a href="{{ url_for('auth.mock_sso_ui') }}"
-         class="w-full py-2.5 rounded-full bg-white border border-[#E5E7EB] hover:border-[#0055D4] text-[#111827] font-bold text-xs flex items-center justify-center gap-2 transition">
-        <span>Login SSO UI (Localhost)</span>
-        <span>&rarr;</span>
-      </a>
-      {% endif %}
-    </div>
-  </section>
-
-  <!-- Minimalist Quick Filters (No Heavy Borders/Shadows) -->
-  <section class="grid grid-cols-3 gap-2.5">
-    <a href="{{ url_for('customer.catalog') }}" class="rounded-2xl bg-[#F8FAFC] p-3.5 hover:bg-[#EFF6FF] transition">
-      <span class="block font-display text-xl font-extrabold text-[#0055D4] leading-none">{{ stalls_count }}</span>
-      <span class="block text-[11px] font-semibold text-[#6B7280] mt-1.5">Gerai Kantin</span>
-    </a>
-    <a href="{{ url_for('customer.catalog', rec='under15') }}" class="rounded-2xl bg-[#F8FAFC] p-3.5 hover:bg-[#EFF6FF] transition">
-      <span class="block font-display text-xl font-extrabold text-[#111827] leading-none">{{ budget_count }}</span>
-      <span class="block text-[11px] font-semibold text-[#6B7280] mt-1.5">{{ t('filter_under15') }}</span>
-    </a>
-    <a href="{{ url_for('customer.catalog', rec='healthy') }}" class="rounded-2xl bg-[#F8FAFC] p-3.5 hover:bg-[#ECFDF5] transition">
-      <span class="block font-display text-xl font-extrabold text-[#059669] leading-none">{{ healthy_count }}</span>
-      <span class="block text-[11px] font-semibold text-[#6B7280] mt-1.5">{{ t('filter_healthy') }}</span>
-    </a>
-  </section>
-
-  <!-- Clean Quick Links -->
-  <section class="grid grid-cols-2 gap-3">
-    <a href="{{ url_for('customer.order_history') if current_user else url_for('auth.login') }}" class="rounded-2xl bg-[#F8FAFC] p-4 space-y-2 hover:bg-[#EFF6FF]/60 transition">
-      <span class="inline-flex w-8 h-8 rounded-full bg-[#EFF6FF] text-[#0055D4] items-center justify-center">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
-        </svg>
-      </span>
-      <div>
-        <h3 class="font-display font-bold text-xs text-[#111827]">{{ t('view_my_orders') }}</h3>
-        <p class="text-[11px] text-[#6B7280] mt-0.5">Live tracking antrean</p>
-      </div>
-    </a>
-
-    <a href="{{ url_for('auth.merchant_login') }}" class="rounded-2xl bg-[#F8FAFC] p-4 space-y-2 hover:bg-[#FEE2E2]/50 transition">
-      <span class="inline-flex w-8 h-8 rounded-full bg-[#FEE2E2] text-[#DC2626] items-center justify-center">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14l1 4H4l1-4zm1 4v9a1 1 0 001 1h10a1 1 0 001-1v-9"/>
-        </svg>
-      </span>
-      <div>
-        <h3 class="font-display font-bold text-xs text-[#111827]">{{ t('merchant_portal') }}</h3>
-        <p class="text-[11px] text-[#6B7280] mt-0.5">Kelola gerai &amp; pesanan</p>
-      </div>
-    </a>
-  </section>
-
-  <!-- Minimal 3-Step Flow -->
-  <section class="space-y-3">
-    <h2 class="font-display text-sm font-extrabold text-[#111827]">{{ t('welcome_flow_title') }}</h2>
-    <div class="divide-y divide-[#E5E7EB]">
-      <div class="py-3 flex items-start gap-3">
-        <span class="w-6 h-6 rounded-full bg-[#EFF6FF] text-[#0055D4] font-extrabold text-[11px] flex items-center justify-center shrink-0">1</span>
-        <div>
-          <h3 class="font-bold text-xs text-[#111827]">{{ t('step1_title') }}</h3>
-          <p class="text-[11px] text-[#6B7280] mt-0.5 leading-relaxed">{{ t('step1_desc') }}</p>
-        </div>
-      </div>
-      <div class="py-3 flex items-start gap-3">
-        <span class="w-6 h-6 rounded-full bg-[#ECFDF5] text-[#059669] font-extrabold text-[11px] flex items-center justify-center shrink-0">2</span>
-        <div>
-          <h3 class="font-bold text-xs text-[#111827]">{{ t('step2_title') }}</h3>
-          <p class="text-[11px] text-[#6B7280] mt-0.5 leading-relaxed">{{ t('step2_desc') }}</p>
-        </div>
-      </div>
-      <div class="py-3 flex items-start gap-3">
-        <span class="w-6 h-6 rounded-full bg-[#FEE2E2] text-[#DC2626] font-extrabold text-[11px] flex items-center justify-center shrink-0">3</span>
-        <div>
-          <h3 class="font-bold text-xs text-[#111827]">{{ t('step3_title') }}</h3>
-          <p class="text-[11px] text-[#6B7280] mt-0.5 leading-relaxed">{{ t('step3_desc') }}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  <div class="space-y-2.5">
+    <a href="/" class="w-full cc-btn-primary">Buka Beranda</a>
+    <a href="/kantin" class="w-full cc-btn-outline">Lihat Semua Menu</a>
+  </div>
 </div>
 {% endblock %}

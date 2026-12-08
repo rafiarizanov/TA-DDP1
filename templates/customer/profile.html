@@ -2,113 +2,107 @@
 {% block title %}{{ t('my_profile') }} - CanChill{% endblock %}
 
 {% block content %}
-<div class="px-4 py-5 space-y-4">
-  <!-- Wireframe Profile Header -->
-  <div class="bento-card rounded-[24px] p-5 flex items-center gap-3.5">
-    <div class="w-14 h-14 rounded-full zenith-accent-gradient text-white font-display font-extrabold text-xl flex items-center justify-center shadow-sm shrink-0">
+<div class="px-4 py-5 space-y-5 bg-white">
+  <!-- Clean Profile Header -->
+  <section class="flex items-center gap-3.5 pb-4 border-b border-[#E5E7EB]">
+    <div class="w-14 h-14 rounded-full bg-[#0055D4] text-white font-display font-extrabold text-xl flex items-center justify-center shrink-0">
       {{ user.name[0]|upper }}
     </div>
     <div class="min-w-0">
-      <h1 class="font-display text-lg font-extrabold text-[#0B0E17] truncate">{{ user.name }}</h1>
-      <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
+      <h1 class="font-display text-lg font-extrabold text-[#111827] truncate">{{ user.name }}</h1>
+      <p class="text-xs text-[#6B7280] truncate">{{ user.email }}</p>
     </div>
-  </div>
+  </section>
 
   {% if user.npm or user.fakultas_org %}
-  <div class="rounded-[20px] p-4 bg-yellow-50 border border-yellow-200 grid grid-cols-2 gap-3 text-xs">
+  <section class="cc-surface p-4 grid grid-cols-2 gap-3 text-xs">
     <div>
-      <span class="text-slate-500 block text-[10px] font-bold uppercase">{{ t('npm_label') }}</span>
-      <span class="font-extrabold text-[#0B0E17]">{{ user.npm or '-' }}</span>
+      <span class="text-[#6B7280] block text-[11px] font-bold">{{ t('npm_label') }}</span>
+      <span class="font-extrabold text-[#111827]">{{ user.npm or '-' }}</span>
     </div>
     <div>
-      <span class="text-slate-500 block text-[10px] font-bold uppercase">{{ t('faculty_label') }}</span>
-      <span class="font-extrabold text-[#0B0E17]">{{ user.fakultas_org or '-' }}</span>
+      <span class="text-[#6B7280] block text-[11px] font-bold">{{ t('faculty_label') }}</span>
+      <span class="font-extrabold text-[#111827]">{{ user.fakultas_org or '-' }}</span>
     </div>
-  </div>
+  </section>
   {% endif %}
 
   <!-- Profile Details Form -->
-  <form method="post" action="{{ url_for('customer.profile') }}" class="bento-card rounded-[24px] p-5 space-y-4">
-    <h2 class="font-display text-sm font-extrabold text-[#0B0E17]">{{ t('my_profile') }}</h2>
+  <form method="post" action="{{ url_for('customer.profile') }}" class="cc-card p-4 space-y-3.5">
+    <h2 class="font-display text-sm font-extrabold text-[#111827]">{{ t('my_profile') }}</h2>
     <div>
-      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{{ t('full_name') }}</label>
-      <input name="name" type="text" required value="{{ user.name }}"
-        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      <label for="profile-name" class="block text-xs font-bold text-[#111827] mb-1">{{ t('full_name') }}</label>
+      <input id="profile-name" name="name" type="text" required value="{{ user.name }}" class="cc-input" />
     </div>
 
     <div>
-      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{{ t('whatsapp_number') }}</label>
-      <input name="whatsapp" type="text" required value="{{ user.whatsapp or '' }}" placeholder="0812xxxxxxxx"
-        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      <label for="profile-wa" class="block text-xs font-bold text-[#111827] mb-1">{{ t('whatsapp_number') }}</label>
+      <input id="profile-wa" name="whatsapp" type="text" required value="{{ user.whatsapp or '' }}" placeholder="0812xxxxxxxx" class="cc-input" />
     </div>
 
     <div>
-      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Lokasi Default</label>
-      <input name="default_location" type="text" value="{{ user.default_location or 'Gedung Baru Fasilkom UI' }}" placeholder="Gedung Baru Fasilkom UI"
-        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      <label for="profile-loc" class="block text-xs font-bold text-[#111827] mb-1">Lokasi Default</label>
+      <input id="profile-loc" name="default_location" type="text" value="{{ user.default_location or 'Gedung Baru Fasilkom UI' }}" placeholder="Gedung Baru Fasilkom UI" class="cc-input" />
     </div>
 
-    <button type="submit" class="w-full py-3 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold transition shadow-sm">
+    <button type="submit" class="w-full cc-btn-primary">
       {{ t('save_changes') }}
     </button>
   </form>
 
-  <!-- Set / Change Local Password (SSO-friendly: no email input required) -->
-  <form method="post" action="{{ url_for('customer.update_password') }}" class="bento-card rounded-[24px] p-5 space-y-3.5">
+  <!-- Set / Change Local Password -->
+  <form method="post" action="{{ url_for('customer.update_password') }}" class="cc-card p-4 space-y-3.5">
     <div class="flex items-start justify-between gap-2">
       <div>
-        <h2 class="font-display text-sm font-extrabold text-[#0B0E17]">
+        <h2 class="font-display text-sm font-extrabold text-[#111827]">
           {{ 'Ubah Password' if user.has_local_password else 'Tambah Password Login Langsung' }}
         </h2>
-        <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+        <p class="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
           {% if user.has_local_password %}
-            Perbarui password untuk login dengan <strong class="text-[#0B0E17]">{{ user.email }}</strong>.
+            Perbarui password untuk login dengan <strong class="text-[#111827]">{{ user.email }}</strong>.
           {% else %}
-            Atur password baru agar lain kali bisa langsung login memakai <strong class="text-[#3B7BFF]">{{ user.email }}</strong> tanpa SSO UI.
+            Atur password baru agar lain kali bisa langsung login memakai <strong class="text-[#0055D4]">{{ user.email }}</strong> tanpa SSO UI.
           {% endif %}
         </p>
       </div>
       {% if not user.has_local_password %}
-        <span class="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-extrabold shrink-0">SSO UI</span>
+        <span class="px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#0055D4] text-[10px] font-extrabold shrink-0">SSO UI</span>
       {% endif %}
     </div>
 
     {% if user.has_local_password %}
     <div>
-      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Password Saat Ini</label>
-      <input name="current_password" type="password" required placeholder="••••••••"
-        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      <label for="curr-pass" class="block text-xs font-bold text-[#111827] mb-1">Password Saat Ini</label>
+      <input id="curr-pass" name="current_password" type="password" required placeholder="Password saat ini" class="cc-input" />
     </div>
     {% endif %}
 
     <div>
-      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Password Baru</label>
-      <input name="new_password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
-        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      <label for="new-pass" class="block text-xs font-bold text-[#111827] mb-1">Password Baru</label>
+      <input id="new-pass" name="new_password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="cc-input" />
     </div>
 
     <div>
-      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Konfirmasi Password Baru</label>
-      <input name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password baru"
-        class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      <label for="confirm-pass" class="block text-xs font-bold text-[#111827] mb-1">Konfirmasi Password Baru</label>
+      <input id="confirm-pass" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password baru" class="cc-input" />
     </div>
 
-    <button type="submit" class="w-full py-3 rounded-full bg-[#3B7BFF] hover:bg-[#2563EB] text-white text-xs font-bold transition shadow-sm">
+    <button type="submit" class="w-full cc-btn-primary">
       {{ 'Simpan Password Baru' if user.has_local_password else 'Aktifkan Login Password' }}
     </button>
   </form>
 
-  <!-- Wireframe Settings Row Links -->
-  <div class="bento-card rounded-[22px] divide-y divide-[#F1F4FA] overflow-hidden text-xs font-bold">
-    <a href="{{ url_for('customer.order_history') }}" class="px-4 py-3.5 flex items-center justify-between text-[#0B0E17] hover:bg-[#F7F8FC]">
+  <!-- Settings Navigation List -->
+  <div class="divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB] text-xs font-bold">
+    <a href="{{ url_for('customer.order_history') }}" class="min-h-[48px] py-3 flex items-center justify-between text-[#111827] hover:text-[#0055D4]">
       <span>{{ t('order_history_title') }}</span>
-      <span class="text-slate-400">&rsaquo;</span>
+      <span class="text-[#6B7280]">&rsaquo;</span>
     </a>
-    <a href="{{ url_for('auth.merchant_login') }}" class="px-4 py-3.5 flex items-center justify-between text-[#0B0E17] hover:bg-[#F7F8FC]">
+    <a href="{{ url_for('auth.merchant_login') }}" class="min-h-[48px] py-3 flex items-center justify-between text-[#111827] hover:text-[#0055D4]">
       <span>{{ t('merchant_portal') }}</span>
-      <span class="text-slate-400">&rsaquo;</span>
+      <span class="text-[#6B7280]">&rsaquo;</span>
     </a>
-    <a href="{{ url_for('auth.logout') }}" class="px-4 py-3.5 flex items-center justify-between text-[#FF6B57] hover:bg-[#FFF1EE]/50">
+    <a href="{{ url_for('auth.logout') }}" class="min-h-[48px] py-3 flex items-center justify-between text-[#DC2626] hover:opacity-85">
       <span>{{ t('logout_account') }}</span>
       <span>&rsaquo;</span>
     </a>

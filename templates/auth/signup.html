@@ -2,53 +2,51 @@
 {% block title %}{{ t('signup_title') }} - CanChill{% endblock %}
 
 {% block content %}
-<div class="px-4 py-6">
-  <div class="bento-card rounded-[26px] p-5 space-y-5">
+<div class="px-4 py-8 bg-white">
+  <div class="space-y-6">
+    <!-- Pure Dual-Tone Typography Logo -->
     <div class="text-center space-y-1.5">
-      <div class="w-11 h-11 mx-auto rounded-2xl zenith-accent-gradient text-white font-display font-extrabold text-sm flex items-center justify-center shadow-md">CC</div>
-      <h1 class="font-display text-xl font-extrabold text-[#0B0E17] pt-1">{{ t('signup_title') }}</h1>
-      <p class="text-xs text-slate-500">{{ t('signup_sub') }}</p>
+      <div class="font-display text-3xl font-extrabold tracking-tight">
+        <span style="color:#0055D4">Can</span><span style="color:#DC2626">Chill</span>
+      </div>
+      <h1 class="font-display text-lg font-extrabold text-[#111827] pt-1">{{ t('signup_title') }}</h1>
+      <p class="text-xs text-[#6B7280]">{{ t('signup_sub') }}</p>
     </div>
 
     <form method="post" action="{{ url_for('auth.signup') }}" class="space-y-3.5">
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{{ t('full_name') }}</label>
-        <input name="name" type="text" required value="{{ form_data.get('name', '') }}" placeholder="Nadia Putri"
-          class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+        <label for="signup-name" class="block text-xs font-bold text-[#111827] mb-1.5">{{ t('full_name') }}</label>
+        <input id="signup-name" name="name" type="text" required value="{{ form_data.get('name', '') }}" placeholder="Nadia Putri" class="cc-input" />
       </div>
 
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{{ t('email') }}</label>
-        <input name="email" type="email" required value="{{ form_data.get('email', '') }}" placeholder="nadia@ui.ac.id"
-          class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+        <label for="signup-email" class="block text-xs font-bold text-[#111827] mb-1.5">{{ t('email') }}</label>
+        <input id="signup-email" name="email" type="email" required value="{{ form_data.get('email', '') }}" placeholder="nadia@ui.ac.id" class="cc-input" />
       </div>
 
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{{ t('whatsapp_number') }}</label>
-        <input name="whatsapp" type="text" required value="{{ form_data.get('whatsapp', '') }}" placeholder="0812xxxxxxxx"
-          class="w-full px-4 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+        <label for="signup-wa" class="block text-xs font-bold text-[#111827] mb-1.5">{{ t('whatsapp_number') }}</label>
+        <input id="signup-wa" name="whatsapp" type="text" required value="{{ form_data.get('whatsapp', '') }}" placeholder="0812xxxxxxxx" class="cc-input" />
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{{ t('password') }}</label>
-          <input name="password" type="password" required minlength="6" placeholder="Min. 6"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+          <label for="signup-pass" class="block text-xs font-bold text-[#111827] mb-1.5">{{ t('password') }}</label>
+          <input id="signup-pass" name="password" type="password" required minlength="6" placeholder="Min. 6 karakter" class="cc-input" />
         </div>
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{{ t('repeat_password') }}</label>
-          <input name="confirm_password" type="password" required minlength="6" placeholder="••••••"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+          <label for="signup-confirm" class="block text-xs font-bold text-[#111827] mb-1.5">{{ t('repeat_password') }}</label>
+          <input id="signup-confirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" class="cc-input" />
         </div>
       </div>
 
-      <button type="submit" class="w-full py-3 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white font-bold text-xs transition shadow-sm">
+      <button type="submit" class="w-full cc-btn-primary">
         {{ t('create_account_btn') }}
       </button>
     </form>
 
-    <p class="text-center text-xs text-slate-500">
-      {{ t('already_have_account') }} <a href="{{ url_for('auth.login') }}" class="text-[#3B7BFF] font-bold hover:underline">{{ t('login_here') }}</a>
+    <p class="text-center text-xs text-[#6B7280]">
+      {{ t('already_have_account') }} <a href="{{ url_for('auth.login') }}" class="text-[#0055D4] font-bold hover:underline">{{ t('login_here') }}</a>
     </p>
   </div>
 </div>

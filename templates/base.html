@@ -26,14 +26,14 @@
       Koneksi terputus: menampilkan halaman tersimpan (mode cache).
     </div>
 
-    <!-- Toast Container (Centered inside mobile frame) -->
+    <!-- Toast Container -->
     <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[408px] z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
 
     <!-- Clean White Mobile Top Header -->
     <header class="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
         <!-- Pure Typography Brand Logo (No Box / No Wrapper) -->
-        <a href="{{ url_for('merchant.dashboard') if current_user and current_user.role == 'merchant' else url_for('customer.welcome') }}" class="shrink-0 leading-none">
+        <a href="{{ url_for('merchant.dashboard') if current_user and current_user.role == 'merchant' else '/' }}" class="shrink-0 leading-none">
           <span class="font-display text-xl font-extrabold tracking-tight block"><span style="color:#0055D4">Can</span><span style="color:#DC2626">Chill</span></span>
           <span class="text-[10px] font-medium text-[#6B7280] block mt-0.5">
             {{ 'Merchant Portal' if current_user and current_user.role == 'merchant' else 'Kantin Fasilkom UI' }}
@@ -42,20 +42,20 @@
 
         <!-- Right Compact Actions -->
         <div class="flex items-center gap-2">
-          <!-- Language Switcher Pill -->
-          <div class="inline-flex items-center rounded-full bg-[#F8FAFC] border border-[#E5E7EB] p-0.5 text-[10px] font-bold" aria-label="Language Switcher">
+          <!-- Language Switcher -->
+          <div class="inline-flex items-center rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-0.5 text-[10px] font-bold" aria-label="Language Switcher">
             <a href="{{ url_for('auth.set_language', lang_code='id', next=request.full_path) }}"
-               class="px-2 py-0.5 rounded-full transition {{ 'bg-white text-[#111827]' if current_lang == 'id' else 'text-[#6B7280] hover:text-[#111827]' }}">
+               class="px-2 py-1 rounded-md transition {{ 'bg-white text-[#111827] border border-[#E5E7EB]' if current_lang == 'id' else 'text-[#6B7280] hover:text-[#111827]' }}">
               ID
             </a>
             <a href="{{ url_for('auth.set_language', lang_code='en', next=request.full_path) }}"
-               class="px-2 py-0.5 rounded-full transition {{ 'bg-white text-[#111827]' if current_lang == 'en' else 'text-[#6B7280] hover:text-[#111827]' }}">
+               class="px-2 py-1 rounded-md transition {{ 'bg-white text-[#111827] border border-[#E5E7EB]' if current_lang == 'en' else 'text-[#6B7280] hover:text-[#111827]' }}">
               EN
             </a>
           </div>
 
           {% if current_user and current_user.role == 'merchant' %}
-            <a href="{{ url_for('auth.logout') }}" class="px-3 py-1.5 rounded-full bg-[#FEE2E2] text-[#DC2626] text-[11px] font-bold">
+            <a href="{{ url_for('auth.logout') }}" class="px-3 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-bold">
               {{ t('logout') }}
             </a>
           {% elif current_user %}
@@ -63,7 +63,7 @@
               {{ current_user.name[0]|upper }}
             </a>
           {% else %}
-            <a href="{{ url_for('auth.login') }}" class="px-3.5 py-1.5 rounded-full bg-[#0055D4] hover:opacity-95 text-white text-xs font-bold transition">
+            <a href="{{ url_for('auth.login') }}" class="px-3.5 py-1.5 rounded-lg bg-[#0055D4] hover:opacity-95 text-white text-xs font-bold transition">
               {{ t('login') }}
             </a>
           {% endif %}
@@ -71,20 +71,20 @@
       </div>
     </header>
 
-    <!-- Flash Messages -->
+    <!-- Flash Messages (Strict Palette Lock) -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="px-4 pt-3 space-y-2">
           {% for category, msg in messages %}
             {% set alert_styles = {
-              'success': 'bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]',
-              'danger': 'bg-[#FEE2E2] border-[#FECACA] text-[#DC2626]',
+              'success': 'bg-[#EFF6FF] border-[#BFDBFE] text-[#0055D4]',
+              'danger': 'bg-[#FEE2E2] border-[#FECACA] text-[#B91C1C]',
               'warning': 'bg-[#F8FAFC] border-[#E5E7EB] text-[#111827]',
               'info': 'bg-[#EFF6FF] border-[#BFDBFE] text-[#0055D4]'
             } %}
             <div class="px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 {{ alert_styles.get(category, alert_styles['info']) }}">
               <span>{{ msg }}</span>
-              <button type="button" onclick="this.parentElement.remove()" class="text-base leading-none opacity-60 hover:opacity-100 shrink-0">&times;</button>
+              <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi" class="text-base leading-none opacity-70 hover:opacity-100 shrink-0">&times;</button>
             </div>
           {% endfor %}
         </div>
@@ -96,28 +96,28 @@
       {% block content %}{% endblock %}
     </main>
 
-    <!-- Sticky White Bottom Navigation Bar with Subtle Active Notch -->
+    <!-- Sticky White Bottom Navigation Bar -->
     {% if current_user and current_user.role == 'merchant' %}
-    <nav class="bottom-nav-shell cc-bottom-nav fixed bottom-0 z-40 px-2 flex items-center justify-around">
-      <a href="{{ url_for('merchant.dashboard') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.dashboard' else '' }}">
+    <nav class="bottom-nav-shell cc-bottom-nav fixed bottom-0 z-40 px-2 flex items-center justify-around" aria-label="Navigasi Merchant">
+      <a href="{{ url_for('merchant.dashboard') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.dashboard' else '' }}" {% if request.endpoint == 'merchant.dashboard' %}aria-current="page"{% endif %}>
         <span class="cc-nav-icon-wrap">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
           </svg>
         </span>
         <span class="cc-nav-label">Pesanan</span>
       </a>
-      <a href="{{ url_for('merchant.menus') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.menus' else '' }}">
+      <a href="{{ url_for('merchant.menus') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.menus' else '' }}" {% if request.endpoint == 'merchant.menus' %}aria-current="page"{% endif %}>
         <span class="cc-nav-icon-wrap">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
           </svg>
         </span>
         <span class="cc-nav-label">Menu</span>
       </a>
-      <a href="{{ url_for('merchant.analytics') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.analytics' else '' }}">
+      <a href="{{ url_for('merchant.analytics') }}" class="cc-nav-item {{ 'is-active' if request.endpoint == 'merchant.analytics' else '' }}" {% if request.endpoint == 'merchant.analytics' %}aria-current="page"{% endif %}>
         <span class="cc-nav-icon-wrap">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
           </svg>
         </span>
@@ -125,7 +125,7 @@
       </a>
       <a href="{{ url_for('auth.logout') }}" class="cc-nav-item">
         <span class="cc-nav-icon-wrap">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
           </svg>
         </span>
@@ -187,11 +187,11 @@
   </div>
 
   <!-- Menu Detail Bottom Sheet Modal -->
-  <div id="menu-modal" class="hidden fixed inset-0 z-50 bg-[#111827]/45 flex items-end justify-center">
-    <div class="bg-white w-full max-w-[440px] rounded-t-3xl overflow-hidden max-h-[90dvh] flex flex-col border-t border-[#E5E7EB]">
+  <div id="menu-modal" role="dialog" aria-modal="true" aria-labelledby="modal-menu-name" class="hidden fixed inset-0 z-50 bg-[#111827]/45 flex items-end justify-center">
+    <div class="bg-white w-full max-w-[440px] rounded-t-2xl overflow-hidden max-h-[90dvh] flex flex-col border-t border-[#E5E7EB]">
       <div class="relative h-52 bg-[#F8FAFC] shrink-0">
-        <img id="modal-menu-img" src="" alt="Menu" class="w-full h-full object-cover" />
-        <button type="button" onclick="closeMenuModal()" class="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#111827] font-bold text-lg">&times;</button>
+        <img id="modal-menu-img" src="" alt="Menu" width="440" height="208" class="w-full h-full object-cover" />
+        <button type="button" onclick="closeMenuModal()" aria-label="Tutup detail menu" class="absolute top-3.5 left-3.5 w-11 h-11 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#111827] font-bold text-lg">&times;</button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4">
@@ -201,7 +201,7 @@
             <span id="modal-menu-price" class="font-display text-base font-extrabold text-[#0055D4] shrink-0"></span>
           </div>
           <p id="modal-menu-desc" class="text-xs text-[#6B7280] mt-1.5 leading-relaxed"></p>
-          <p id="modal-menu-stock" class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#F8FAFC] text-[11px] font-semibold text-[#6B7280]"></p>
+          <p id="modal-menu-stock" class="inline-block mt-2 px-2.5 py-0.5 rounded-md bg-[#F8FAFC] border border-[#E5E7EB] text-[11px] font-semibold text-[#6B7280]"></p>
         </div>
 
         <div id="modal-variants-wrap">
@@ -213,26 +213,24 @@
           <label for="modal-member-name" class="block text-xs font-bold text-[#111827] mb-1.5">
             {{ t('member_name_label') }} <span class="font-normal text-[#6B7280]">{{ t('optional') }}</span>
           </label>
-          <input id="modal-member-name" type="text" placeholder="{{ t('member_name_placeholder') }}"
-            class="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-medium focus:outline-none focus:bg-white focus:border-[#0055D4]" />
+          <input id="modal-member-name" type="text" placeholder="{{ t('member_name_placeholder') }}" class="cc-input" />
         </div>
 
         <div>
           <label for="modal-menu-note" class="block text-xs font-bold text-[#111827] mb-1.5">
             {{ t('merchant_note_label') }} <span class="font-normal text-[#6B7280]">{{ t('optional') }}</span>
           </label>
-          <input id="modal-menu-note" type="text" placeholder="{{ t('merchant_note_placeholder') }}"
-            class="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-medium focus:outline-none focus:bg-white focus:border-[#0055D4]" />
+          <input id="modal-menu-note" type="text" placeholder="{{ t('merchant_note_placeholder') }}" class="cc-input" />
         </div>
       </div>
 
       <div class="p-4 border-t border-[#E5E7EB] bg-white flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-2 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full px-1.5 py-1">
-          <button type="button" onclick="stepModalQty(-1)" class="w-8 h-8 rounded-full bg-white font-bold text-base text-[#111827]">-</button>
+        <div class="flex items-center gap-2 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl px-1.5 py-1">
+          <button type="button" onclick="stepModalQty(-1)" aria-label="Kurangi jumlah" class="w-9 h-9 rounded-lg bg-white border border-[#E5E7EB] font-bold text-base text-[#111827]">-</button>
           <span id="modal-menu-qty" class="w-6 text-center font-extrabold text-sm text-[#111827]">1</span>
-          <button type="button" onclick="stepModalQty(1)" class="w-8 h-8 rounded-full bg-white font-bold text-base text-[#0055D4]">+</button>
+          <button type="button" onclick="stepModalQty(1)" aria-label="Tambah jumlah" class="w-9 h-9 rounded-lg bg-white border border-[#E5E7EB] font-bold text-base text-[#0055D4]">+</button>
         </div>
-        <button type="button" onclick="submitModalToCart()" class="flex-1 py-3 px-4 rounded-full bg-[#0055D4] hover:opacity-95 text-white font-bold text-xs flex items-center justify-between transition">
+        <button type="button" onclick="submitModalToCart()" class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-[#0055D4] hover:opacity-95 text-white font-bold text-xs flex items-center justify-between transition">
           <span>{{ t('add_to_cart') }}</span>
           <span id="modal-add-total" class="font-extrabold"></span>
         </button>
@@ -241,7 +239,7 @@
   </div>
 
   <!-- Stall Conflict Modal -->
-  <div id="stall-conflict-modal" class="hidden fixed inset-0 z-50 bg-[#111827]/45 flex items-center justify-center p-4">
+  <div id="stall-conflict-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-[#111827]/45 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-[360px] rounded-2xl border border-[#E5E7EB] p-6 space-y-4">
       <div class="text-center space-y-2">
         <h3 class="font-display font-extrabold text-[#111827] text-base">{{ t('replace_cart_title') }}</h3>
@@ -251,13 +249,21 @@
         </p>
       </div>
       <div class="flex gap-2.5">
-        <button type="button" onclick="closeConflictModal()" class="flex-1 py-2.5 rounded-full border border-[#E5E7EB] font-bold text-xs text-[#6B7280] hover:bg-[#F8FAFC]">{{ t('cancel') }}</button>
-        <button type="button" onclick="confirmReplaceStall()" class="flex-1 py-2.5 rounded-full bg-[#DC2626] hover:opacity-95 font-bold text-xs text-white transition">{{ t('yes_replace') }}</button>
+        <button type="button" onclick="closeConflictModal()" class="flex-1 cc-btn-outline text-xs">{{ t('cancel') }}</button>
+        <button type="button" onclick="confirmReplaceStall()" class="flex-1 cc-btn-danger text-xs">{{ t('yes_replace') }}</button>
       </div>
     </div>
   </div>
 
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script>
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (typeof closeMenuModal === 'function') closeMenuModal();
+        if (typeof closeConflictModal === 'function') closeConflictModal();
+      }
+    });
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
