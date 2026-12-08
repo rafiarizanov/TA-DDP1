@@ -1,5 +1,10 @@
+from datetime import timedelta
+import gzip
 import os
-from flask import Flask, session
+import secrets
+import socket
+from flask import Flask, session, request, abort, jsonify, send_from_directory
+from sqlalchemy import text
 from models import db
 from seed import seed_database
 from routes import auth_bp, customer_bp, merchant_bp, api_bp
@@ -31,6 +36,71 @@ def create_app():
         basedir, "kantin.db"
     )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB max upload
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800  # 7 days static cache
+
+    @app.route("/sw.js")
+    def service_worker():
+        resp = send_from_directory(
+            os.path.join(basedir, "static"), "sw.js", mimetype="application/javascript"
+        )
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
+    @app.before_request
+    def make_session_permanent_and_check_csrf():
+        session.permanent = True
+        if "csrf_token" not in session:
+            session["csrf_token"] = secrets.token_hex(16)
+        if request.method == "POST" and not app.config.get("TESTING"):
+            token = (
+                request.form.get("csrf_token")
+                or request.headers.get("X-CSRFToken")
+                or (request.get_json(silent=True) or {}).get("csrf_token")
+            )
+            if not token or token != session.get("csrf_token"):
+                if request.path.startswith("/api/"):
+                    return jsonify({"error": "Sesi keamanan (CSRF) tidak valid. Muat ulang halaman."}), 403
+                abort(403)
+
+    @app.after_request
+    def optimize_cache_and_gzip(response):
+        # Long-lived caching for static assets & compressed WebP images
+        if request.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "public, max-age=604800, stale-while-revalidate=86400"
+        elif request.method == "GET" and response.status_code == 200 and not request.path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "private, max-age=0, must-revalidate")
+
+        # Lightweight Gzip compression for weak/mobile networks
+        accept_encoding = request.headers.get("Accept-Encoding", "")
+        if (
+            "gzip" in accept_encoding.lower()
+            and response.status_code == 200
+            and not response.direct_passthrough
+            and "Content-Encoding" not in response.headers
+            and response.content_type
+            and any(
+                ct in response.content_type
+                for ct in ("text/html", "application/json", "text/css", "javascript", "image/svg+xml")
+            )
+        ):
+            data = response.get_data()
+            if len(data) >= 500:
+                compressed = gzip.compress(data, compresslevel=6)
+                response.set_data(compressed)
+                response.headers["Content-Encoding"] = "gzip"
+                response.headers["Content-Length"] = str(len(compressed))
+                response.headers["Vary"] = "Accept-Encoding"
+        return response
+
+    @app.errorhandler(413)
+    def file_too_large(_e):
+        from flask import flash, redirect, request, url_for
+        flash("Ukuran file terlalu besar. Maksimal 10 MB per foto.", "danger")
+        return redirect(request.referrer or url_for("merchant.dashboard"))
 
     db.init_app(app)
 
@@ -53,7 +123,9 @@ def create_app():
             "cart_subtotal": totals["subtotal"],
             "cart_stall_name": cart.get("stall_name"),
             "cart_group_mode": bool(cart.get("group_mode")),
+            "cart_group_code": cart.get("group_code"),
             "cart_active_member": cart.get("active_member", "Saya"),
+            "csrf_token": session.get("csrf_token", ""),
             "current_lang": lang,
             "t": translate,
             "t_status": translate_status,
@@ -66,12 +138,65 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        _ensure_schema()
         seed_database()
 
     return app
 
 
+def _ensure_schema():
+    """Safely add newly introduced columns to existing local SQLite tables."""
+    try:
+        user_cols = {
+            row[1]
+            for row in db.session.execute(text("PRAGMA table_info(users)")).fetchall()
+        }
+        if "has_local_password" not in user_cols:
+            db.session.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN has_local_password BOOLEAN NOT NULL DEFAULT 1"
+                )
+            )
+            db.session.commit()
+
+        order_cols = {
+            row[1]
+            for row in db.session.execute(text("PRAGMA table_info(orders)")).fetchall()
+        }
+        if "pickup_token" not in order_cols:
+            db.session.execute(
+                text("ALTER TABLE orders ADD COLUMN pickup_token VARCHAR(40)")
+            )
+            db.session.commit()
+        if "promo_code" not in order_cols:
+            db.session.execute(
+                text("ALTER TABLE orders ADD COLUMN promo_code VARCHAR(30)")
+            )
+            db.session.commit()
+        if "discount_amount" not in order_cols:
+            db.session.execute(
+                text("ALTER TABLE orders ADD COLUMN discount_amount INTEGER NOT NULL DEFAULT 0")
+            )
+            db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+
+def _get_lan_ip():
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+
+
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    host = os.environ.get("FLASK_HOST", "0.0.0.0")
+    port = int(os.environ.get("FLASK_PORT", "5000"))
+    lan_ip = _get_lan_ip()
+    print(f" * Local:   http://127.0.0.1:{port}")
+    print(f" * Network: http://{lan_ip}:{port}")
+    app.run(debug=True, host=host, port=port)

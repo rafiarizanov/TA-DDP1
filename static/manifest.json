@@ -1,0 +1,8 @@
+{
+  "name": "CanChill — Kantin Fasilkom UI",
+  "short_name": "CanChill",
+  "start_url": "/catalog",
+  "display": "standalone",
+  "background_color": "#F7F8FC",
+  "theme_color": "#0B0E17"
+}

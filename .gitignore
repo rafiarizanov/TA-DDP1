@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.venv/
+venv/
+ENV/
+
+# Local SQLite database & user uploads
+kantin.db
+*.sqlite3
+static/uploads/
+
+# Environment & IDE
+.env
+.DS_Store
+Thumbs.db

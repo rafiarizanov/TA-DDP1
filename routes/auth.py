@@ -193,6 +193,7 @@ def login_sso():
             fakultas_org=kd_org or None,
             role="customer",
             default_location="Gedung Baru Fasilkom UI",
+            has_local_password=False,
         )
         user.set_password(secrets.token_hex(24))
         db.session.add(user)

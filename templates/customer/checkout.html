@@ -2,301 +2,263 @@
 {% block title %}{{ t('checkout_title') }} - CanChill{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<div class="px-4 py-5 space-y-4">
   <div class="flex items-center gap-3">
-    <a href="{{ url_for('customer.cart_page') }}" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:border-[#0055D4]">&larr;</a>
-    <div>
-      <h1 class="font-display text-2xl font-extrabold text-slate-900">{{ t('checkout_title') }}</h1>
-      <p class="text-xs sm:text-sm text-slate-500">{{ t('checkout_sub') }} <strong>{{ stall.name }}</strong> (Gerai {{ stall.stall_code }})</p>
+    <a href="{{ url_for('customer.cart_page') }}" class="w-9 h-9 rounded-full bg-white border border-[#E8ECF4] flex items-center justify-center text-[#0B0E17] font-bold text-sm hover:border-[#3B7BFF] shrink-0">&larr;</a>
+    <div class="min-w-0">
+      <h1 class="font-display text-lg font-extrabold text-[#0B0E17] leading-tight">{{ t('checkout_title') }}</h1>
+      <p class="text-[11px] text-slate-500 truncate">{{ stall.name }} (Gerai {{ stall.stall_code }})</p>
     </div>
   </div>
 
-  <form id="checkout-form" method="post" action="{{ url_for('customer.checkout') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <form id="checkout-form" method="post" action="{{ url_for('customer.checkout') }}" class="space-y-4">
     <input type="hidden" name="fulfillment_method" value="{{ fulfillment }}" />
     <input type="hidden" name="order_time_type" id="chk-order-time-type" value="{{ order_time_type }}" />
     <input type="hidden" name="scheduled_time" id="chk-scheduled-time" value="{{ scheduled_time }}" />
     <input type="hidden" id="payment_channel_input" name="payment_channel" value="KANTIN FASILKOM UI" />
     <input type="hidden" id="group_payments_json" name="group_payments_json" value="" />
 
-    <div class="lg:col-span-2 space-y-5">
-
-      <!-- 1. Delivery Method (Self Pick-Up Rp 0 vs Gedung Baru Fasilkom UI Rp 2.000) -->
-      <div class="bento-card rounded-2xl p-5 space-y-4">
-        <h2 class="font-display font-extrabold text-base text-slate-900">{{ t('fulfillment_method') }}</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button type="button" onclick="switchFulfillment('pickup')"
-            class="p-4 rounded-xl border-2 text-left transition flex items-start justify-between gap-2
-            {{ 'border-[#0055D4] bg-blue-50/40' if fulfillment == 'pickup' else 'border-slate-200 hover:border-slate-300' }}">
-            <div>
-              <span class="font-bold text-sm text-slate-900 block">{{ t('pickup_label') }}</span>
-              <span class="text-xs text-slate-500 block mt-0.5">{{ t('pickup_desc') }}</span>
-            </div>
-            <span class="text-xs font-extrabold text-emerald-700 shrink-0">Rp 0</span>
-          </button>
-
-          <button type="button" onclick="switchFulfillment('delivery')"
-            class="p-4 rounded-xl border-2 text-left transition flex items-start justify-between gap-2
-            {{ 'border-[#0055D4] bg-blue-50/40' if fulfillment == 'delivery' else 'border-slate-200 hover:border-slate-300' }}">
-            <div>
-              <span class="font-bold text-sm text-slate-900 block">{{ t('delivery_label') }}</span>
-              <span class="text-xs text-slate-500 block mt-0.5">Flat Rp 2.000</span>
-            </div>
-            <span class="text-xs font-extrabold text-[#0055D4] shrink-0">Rp 2.000</span>
-          </button>
-        </div>
-
-        {% if fulfillment == 'delivery' %}
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-          <div class="text-xs font-bold text-[#0055D4] uppercase tracking-wider">{{ t('confirm_delivery_point') }}</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="delivery_floor" class="block text-xs font-bold text-slate-700 mb-1">{{ t('floor_label') }} *</label>
-              <input id="delivery_floor" name="delivery_floor" type="text" required placeholder="{{ t('floor_placeholder') }}"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-[#0055D4]" />
-            </div>
-            <div>
-              <label for="delivery_room" class="block text-xs font-bold text-slate-700 mb-1">{{ t('room_label') }} *</label>
-              <input id="delivery_room" name="delivery_room" type="text" required placeholder="{{ t('room_placeholder') }}"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-[#0055D4]" />
-            </div>
-          </div>
-          <div>
-            <label for="delivery_note" class="block text-xs font-bold text-slate-700 mb-1">{{ t('room_detail') }} <span class="font-normal text-slate-400">{{ t('optional') }}</span></label>
-            <input id="delivery_note" name="delivery_note" type="text" placeholder="{{ t('room_detail_placeholder') }}"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0055D4]" />
-          </div>
-        </div>
-        {% else %}
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
-          {{ t('pickup_notice') }} (<strong>{{ stall.name }}</strong>)
-        </div>
-        <div>
-          <label for="delivery_note" class="block text-xs font-bold text-slate-700 mb-1">{{ t('extra_note') }} <span class="font-normal text-slate-400">{{ t('optional') }}</span></label>
-          <input id="delivery_note" name="delivery_note" type="text" placeholder="{{ t('extra_note_placeholder') }}"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
-        </div>
-        {% endif %}
-
-        <div>
-          <label for="customer_whatsapp" class="block text-xs font-bold text-slate-700 mb-1">{{ t('active_whatsapp') }} *</label>
-          <input id="customer_whatsapp" name="customer_whatsapp" type="text" required value="{{ user.whatsapp or '' }}"
-            placeholder="0812xxxxxxxx"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
-          <p class="text-[11px] text-slate-400 mt-1">{{ t('whatsapp_help') }}</p>
-        </div>
+    <!-- 1. Delivery Method -->
+    <div class="bento-card rounded-[22px] p-4 space-y-3.5">
+      <h2 class="font-display font-extrabold text-sm text-[#0B0E17]">{{ t('fulfillment_method') }}</h2>
+      <div class="bg-[#EEF1F7] p-1 rounded-full grid grid-cols-2 gap-1">
+        <button type="button" onclick="switchFulfillment('pickup')"
+          class="py-2 px-3 rounded-full text-[11px] font-bold transition {{ 'bg-[#0B0E17] text-white shadow-xs' if fulfillment == 'pickup' else 'text-slate-600' }}">
+          {{ t('pickup_label') }} &bull; Rp 0
+        </button>
+        <button type="button" onclick="switchFulfillment('delivery')"
+          class="py-2 px-3 rounded-full text-[11px] font-bold transition {{ 'bg-[#0B0E17] text-white shadow-xs' if fulfillment == 'delivery' else 'text-slate-600' }}">
+          {{ t('delivery_label') }} &bull; Rp 2K
+        </button>
       </div>
 
-      <!-- 2. Order Timing (ASAP vs Pre-Order) -->
-      <div class="bento-card rounded-2xl p-5 space-y-3">
-        <h2 class="font-display font-extrabold text-base text-slate-900">{{ t('order_time_type') }}</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button type="button" onclick="setCheckoutSchedule('ASAP', '')"
-            id="btn-asap"
-            class="p-3.5 rounded-xl border-2 text-left transition {{ 'border-[#0055D4] bg-blue-50/40' if order_time_type == 'ASAP' else 'border-slate-200' }}">
-            <span class="font-bold text-sm text-slate-900 block">{{ t('asap_label') }}</span>
-            <span class="text-xs text-slate-500 block mt-0.5">{{ t('asap_desc') }}</span>
-          </button>
-          <button type="button" onclick="setCheckoutSchedule('PREORDER', document.getElementById('chk-time-input').value || '11:50')"
-            id="btn-preorder"
-            class="p-3.5 rounded-xl border-2 text-left transition {{ 'border-[#0055D4] bg-blue-50/40' if order_time_type == 'PREORDER' else 'border-slate-200' }}">
-            <span class="font-bold text-sm text-slate-900 block">{{ t('preorder_label') }}</span>
-            <span class="text-xs text-slate-500 block mt-0.5">{{ t('preorder_desc') }}</span>
-          </button>
-        </div>
-
-        <div id="preorder-slots-box" class="{{ '' if order_time_type == 'PREORDER' else 'hidden' }} p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <span class="block text-xs font-bold text-slate-700">{{ t('preorder_slot_label') }}</span>
-          <div class="flex flex-wrap items-center gap-2">
-            {% for slot in preorder_slots %}
-            <button type="button" onclick="pickTimeSlot('{{ slot }}', this)"
-              class="slot-pill px-3 py-1.5 rounded-lg text-xs font-bold border transition {{ 'bg-[#0055D4] text-white border-[#0055D4]' if scheduled_time == slot else 'bg-white text-slate-700 border-slate-200' }}">
-              {{ slot }} WIB
-            </button>
-            {% endfor %}
-            <input id="chk-time-input" type="time" value="{{ scheduled_time }}" onchange="pickTimeSlot(this.value, null)"
-              class="px-3 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold focus:outline-none focus:border-[#0055D4]" />
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Payment Section: Group Order Split OR Solo Payment -->
-      {% if is_group %}
-      <div class="bento-card rounded-2xl p-5 space-y-4">
-        <div class="flex items-start justify-between gap-2">
+      {% if fulfillment == 'delivery' %}
+      <div class="p-3.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] space-y-3">
+        <div class="text-[10px] font-bold text-[#3B7BFF] uppercase tracking-wider">{{ t('confirm_delivery_point') }}</div>
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0055D4]">Group Order</span>
-            <h2 class="font-display font-extrabold text-base text-slate-900">{{ t('group_checkout_title') }}</h2>
-            <p class="text-xs text-slate-500 mt-0.5">{{ t('group_checkout_sub') }}</p>
+            <label for="delivery_floor" class="block text-[11px] font-bold text-slate-700 mb-1">{{ t('floor_label') }} *</label>
+            <input id="delivery_floor" name="delivery_floor" type="text" required placeholder="{{ t('floor_placeholder') }}"
+              class="w-full px-3 py-2 rounded-xl border border-[#E8ECF4] bg-white text-xs font-medium focus:outline-none focus:border-[#3B7BFF]" />
           </div>
-          <span id="group-paid-counter" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-extrabold shrink-0">
-            0 / {{ totals.group_breakdown|length }}
-          </span>
+          <div>
+            <label for="delivery_room" class="block text-[11px] font-bold text-slate-700 mb-1">{{ t('room_label') }} *</label>
+            <input id="delivery_room" name="delivery_room" type="text" required placeholder="{{ t('room_placeholder') }}"
+              class="w-full px-3 py-2 rounded-xl border border-[#E8ECF4] bg-white text-xs font-medium focus:outline-none focus:border-[#3B7BFF]" />
+          </div>
         </div>
-
-        <div class="space-y-3">
-          {% for grp in totals.group_breakdown %}
-          <div class="member-pay-card p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3" data-member="{{ grp.member_name }}">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-[#0055D4] text-white text-xs font-extrabold flex items-center justify-center">{{ grp.member_name[0]|upper }}</span>
-                <div>
-                  <span class="font-bold text-sm text-slate-900 block">{{ grp.member_name }}</span>
-                  <span class="text-[11px] text-slate-500">
-                    Menu {{ grp.items_subtotal|rupiah }}
-                    {% if grp.delivery_share > 0 %} + {{ t('delivery_share_label') }} {{ grp.delivery_share|rupiah }}{% endif %}
-                  </span>
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-base text-slate-900">{{ grp.member_total|rupiah }}</span>
-                <span class="member-status-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
-                  {{ t('status_unpaid') }}
-                </span>
-              </div>
-            </div>
-
-            <div class="text-xs text-slate-600 space-y-1">
-              {% for it in grp['items'] %}
-              <div class="flex justify-between">
-                <span>{{ it.quantity }}x {{ it.name }} {% if it.variant %}({{ it.variant }}){% endif %}</span>
-                <span class="font-semibold">{{ (it.price * it.quantity)|rupiah }}</span>
-              </div>
-              {% endfor %}
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-              <div class="flex items-center gap-2">
-                <select class="member-pay-select px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-                  <option value="QRIS|KANTIN FASILKOM UI">QRIS (Kantin Fasilkom UI)</option>
-                  <option value="E-Wallet|GoPay">E-Wallet: GoPay</option>
-                  <option value="E-Wallet|OVO">E-Wallet: OVO</option>
-                  <option value="E-Wallet|DANA">E-Wallet: DANA</option>
-                  <option value="E-Wallet|ShopeePay">E-Wallet: ShopeePay</option>
-                </select>
-              </div>
-              <button type="button" onclick="confirmMemberPayment(this)"
-                class="member-pay-btn px-4 py-2 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white text-xs font-bold transition">
-                {{ t('confirm_member_pay') }} ({{ grp.member_name }})
-              </button>
-            </div>
-          </div>
-          {% endfor %}
+        <div>
+          <label for="delivery_note" class="block text-[11px] font-bold text-slate-700 mb-1">{{ t('room_detail') }} <span class="font-normal text-slate-400">{{ t('optional') }}</span></label>
+          <input id="delivery_note" name="delivery_note" type="text" placeholder="{{ t('room_detail_placeholder') }}"
+            class="w-full px-3 py-2 rounded-xl border border-[#E8ECF4] bg-white text-xs font-medium focus:outline-none focus:border-[#3B7BFF]" />
         </div>
       </div>
       {% else %}
-      <div class="bento-card rounded-2xl p-5 space-y-4">
-        <h2 class="font-display font-extrabold text-base text-slate-900">{{ t('select_payment_method') }}</h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="cursor-pointer">
-            <input type="radio" name="payment_method" value="QRIS" checked onchange="switchPaymentTab('QRIS')" class="peer hidden" />
-            <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-[#0055D4] peer-checked:bg-blue-50/40 transition">
-              <div class="font-extrabold text-sm text-slate-900">QRIS</div>
-              <div class="text-xs text-slate-500 mt-0.5">{{ t('instant_scan') }} &bull; KANTIN FASILKOM UI</div>
-            </div>
-          </label>
-
-          <label class="cursor-pointer">
-            <input type="radio" name="payment_method" value="E-Wallet" onchange="switchPaymentTab('E-Wallet')" class="peer hidden" />
-            <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-[#0055D4] peer-checked:bg-blue-50/40 transition">
-              <div class="font-extrabold text-sm text-slate-900">E-Wallet</div>
-              <div class="text-xs text-slate-500 mt-0.5">GoPay / OVO / DANA / ShopeePay</div>
-            </div>
-          </label>
-        </div>
-
-        <!-- QRIS Panel -->
-        <div id="panel-QRIS" class="p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center gap-5">
-          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shrink-0 text-center">
-            <span class="block text-[10px] font-extrabold tracking-wider text-slate-800 mb-1.5">KANTIN FASILKOM UI</span>
-            <svg width="144" height="144" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="mx-auto">
-              <rect width="120" height="120" fill="#FFFFFF"/>
-              <rect x="8" y="8" width="30" height="30" fill="#0F172A"/><rect x="13" y="13" width="20" height="20" fill="#FFF"/><rect x="18" y="18" width="10" height="10" fill="#0055D4"/>
-              <rect x="82" y="8" width="30" height="30" fill="#0F172A"/><rect x="87" y="13" width="20" height="20" fill="#FFF"/><rect x="92" y="18" width="10" height="10" fill="#0055D4"/>
-              <rect x="8" y="82" width="30" height="30" fill="#0F172A"/><rect x="13" y="87" width="20" height="20" fill="#FFF"/><rect x="18" y="92" width="10" height="10" fill="#DC2626"/>
-              <rect x="46" y="10" width="6" height="6" fill="#0F172A"/><rect x="58" y="10" width="6" height="6" fill="#0F172A"/><rect x="70" y="10" width="6" height="6" fill="#0F172A"/><rect x="46" y="22" width="12" height="6" fill="#0F172A"/><rect x="64" y="22" width="6" height="12" fill="#0F172A"/><rect x="46" y="34" width="6" height="6" fill="#0F172A"/><rect x="10" y="46" width="6" height="6" fill="#0F172A"/><rect x="22" y="46" width="12" height="6" fill="#0F172A"/><rect x="46" y="46" width="28" height="28" rx="4" fill="#0055D4" opacity="0.15"/><rect x="52" y="52" width="16" height="16" rx="2" fill="#0055D4"/><rect x="82" y="46" width="6" height="12" fill="#0F172A"/><rect x="94" y="46" width="14" height="6" fill="#0F172A"/><rect x="10" y="58" width="12" height="6" fill="#0F172A"/><rect x="28" y="58" width="10" height="12" fill="#0F172A"/><rect x="82" y="64" width="18" height="6" fill="#0F172A"/><rect x="104" y="58" width="6" height="18" fill="#0F172A"/><rect x="10" y="70" width="6" height="6" fill="#0F172A"/><rect x="46" y="82" width="12" height="6" fill="#0F172A"/><rect x="64" y="82" width="6" height="12" fill="#0F172A"/><rect x="76" y="82" width="12" height="6" fill="#0F172A"/><rect x="94" y="82" width="14" height="6" fill="#0F172A"/><rect x="46" y="94" width="6" height="14" fill="#0F172A"/><rect x="58" y="100" width="18" height="8" fill="#0F172A"/><rect x="82" y="94" width="12" height="12" fill="#0F172A"/><rect x="100" y="94" width="10" height="14" fill="#0F172A"/>
-            </svg>
-            <span class="block text-[10px] font-bold text-[#0055D4] mt-1.5">NMID: ID102026CANCHILL</span>
-          </div>
-          <div class="space-y-2 text-sm">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#0055D4] text-xs font-bold">{{ t('instant_payment') }}</span>
-            <h3 class="font-extrabold text-slate-900">{{ t('scan_qris_for') }}</h3>
-            <p class="text-sm text-slate-700">{{ t('bill_total') }} <strong class="text-lg text-[#0055D4]">{{ totals.total|rupiah }}</strong></p>
-            <p class="text-xs text-slate-500">{{ t('qris_valid') }} <span id="qris-timer" class="font-mono font-bold text-[#DC2626]">14:59</span>. {{ t('qris_after') }}</p>
-          </div>
-        </div>
-
-        <!-- E-Wallet Panel -->
-        <div id="panel-E-Wallet" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-          <p class="text-xs font-bold text-slate-700">{{ t('select_ewallet') }}</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <button type="button" onclick="selectChannel('GoPay', this)" class="ewallet-btn py-2.5 px-3 rounded-xl border-2 border-[#0055D4] bg-white font-bold text-xs text-slate-900">GoPay</button>
-            <button type="button" onclick="selectChannel('OVO', this)" class="ewallet-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs text-slate-700">OVO</button>
-            <button type="button" onclick="selectChannel('DANA', this)" class="ewallet-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs text-slate-700">DANA</button>
-            <button type="button" onclick="selectChannel('ShopeePay', this)" class="ewallet-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs text-slate-700">ShopeePay</button>
-          </div>
-          <div>
-            <label for="ewallet_phone" class="block text-xs font-bold text-slate-700 mb-1">{{ t('ewallet_phone_label') }}</label>
-            <input id="ewallet_phone" name="ewallet_phone" type="text" value="{{ user.whatsapp or '' }}" placeholder="{{ t('ewallet_phone_placeholder') }}"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0055D4]" />
-          </div>
-          <p class="text-xs text-slate-500">{{ t('ewallet_help') }} <strong id="ewallet-chosen">GoPay</strong> ({{ totals.total|rupiah }}).</p>
-        </div>
+      <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 font-semibold">
+        {{ t('pickup_notice') }} (<strong>{{ stall.name }}</strong>)
+      </div>
+      <div>
+        <label for="delivery_note" class="block text-[11px] font-bold text-slate-700 mb-1">{{ t('extra_note') }} <span class="font-normal text-slate-400">{{ t('optional') }}</span></label>
+        <input id="delivery_note" name="delivery_note" type="text" placeholder="{{ t('extra_note_placeholder') }}"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-medium focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
       </div>
       {% endif %}
+
+      <div>
+        <label for="customer_whatsapp" class="block text-[11px] font-bold text-slate-700 mb-1">{{ t('active_whatsapp') }} *</label>
+        <input id="customer_whatsapp" name="customer_whatsapp" type="text" required value="{{ user.whatsapp or '' }}"
+          placeholder="0812xxxxxxxx"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+        <p class="text-[10px] text-slate-400 mt-1">{{ t('whatsapp_help') }}</p>
+      </div>
     </div>
 
-    <!-- Right Summary Column -->
-    <div class="lg:col-span-1">
-      <div class="bento-card rounded-2xl p-5 space-y-4 sticky top-24">
-        <h2 class="font-display font-extrabold text-base text-slate-900">{{ t('order_summary') }}</h2>
-        <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1 divide-y divide-slate-100">
-          {% for item in cart['items'] %}
-          <div class="pt-2 first:pt-0 flex justify-between gap-2 text-xs">
-            <div>
-              <span class="font-bold text-slate-900">{{ item.quantity }}x {{ item.name }}</span>
-              {% if item.member_name %}
-                <span class="inline-block ml-1 px-1.5 py-0.2 rounded bg-blue-50 text-[#0055D4] font-bold text-[10px]">{{ item.member_name }}</span>
-              {% endif %}
-              {% if item.variant %}
-                <span class="block text-slate-500">{{ item.variant }}</span>
-              {% endif %}
-              {% if item.note %}
-                <span class="block text-slate-400 italic">"{{ item.note }}"</span>
-              {% endif %}
-            </div>
-            <span class="font-semibold text-slate-800 shrink-0">{{ (item.price * item.quantity)|rupiah }}</span>
-          </div>
-          {% endfor %}
-        </div>
-
-        <div class="pt-3 border-t border-slate-200 space-y-2 text-sm">
-          <div class="flex justify-between text-slate-600">
-            <span>Subtotal</span>
-            <span>{{ totals.subtotal|rupiah }}</span>
-          </div>
-          <div class="flex justify-between text-slate-600">
-            <span>{{ t('delivery_fee') }}</span>
-            <span>{{ 'Rp 0' if totals.delivery_fee == 0 else totals.delivery_fee|rupiah }}</span>
-          </div>
-          <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
-            <span class="font-extrabold text-slate-900">{{ t('total_pay') }}</span>
-            <span class="font-extrabold text-lg text-[#0055D4]">{{ totals.total|rupiah }}</span>
-          </div>
-        </div>
-
-        {% if is_group %}
-        <p id="group-submit-hint" class="text-xs text-amber-700 font-semibold">{{ t('wait_members_pay_hint') }}</p>
-        <button id="group-submit-btn" type="submit" disabled
-          class="w-full py-3.5 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm transition cursor-not-allowed">
-          {{ t('submit_group_order') }}
+    <!-- 2. Order Timing -->
+    <div class="bento-card rounded-[22px] p-4 space-y-3">
+      <h2 class="font-display font-extrabold text-sm text-[#0B0E17]">{{ t('order_time_type') }}</h2>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="setCheckoutSchedule('ASAP', '')" id="btn-asap"
+          class="p-3 rounded-2xl border-2 text-left transition {{ 'border-[#3B7BFF] bg-[#EEF4FF]/60' if order_time_type == 'ASAP' else 'border-[#E8ECF4]' }}">
+          <span class="font-bold text-xs text-[#0B0E17] block">{{ t('asap_label') }}</span>
+          <span class="text-[10px] text-slate-500 block mt-0.5">{{ t('asap_desc') }}</span>
         </button>
-        {% else %}
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white font-bold text-sm transition">
-          {{ t('confirm_and_pay') }}
+        <button type="button" onclick="setCheckoutSchedule('PREORDER', document.getElementById('chk-time-input').value || '11:50')" id="btn-preorder"
+          class="p-3 rounded-2xl border-2 text-left transition {{ 'border-[#3B7BFF] bg-[#EEF4FF]/60' if order_time_type == 'PREORDER' else 'border-[#E8ECF4]' }}">
+          <span class="font-bold text-xs text-[#0B0E17] block">{{ t('preorder_label') }}</span>
+          <span class="text-[10px] text-slate-500 block mt-0.5">{{ t('preorder_desc') }}</span>
         </button>
-        {% endif %}
       </div>
+
+      <div id="preorder-slots-box" class="{{ '' if order_time_type == 'PREORDER' else 'hidden' }} p-3 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] space-y-2">
+        <span class="block text-[11px] font-bold text-slate-700">{{ t('preorder_slot_label') }}</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          {% for slot in preorder_slots %}
+          <button type="button" onclick="pickTimeSlot('{{ slot }}', this)"
+            class="slot-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition {{ 'bg-[#0B0E17] text-white border-[#0B0E17]' if scheduled_time == slot else 'bg-white text-slate-700 border-[#E8ECF4]' }}">
+            {{ slot }}
+          </button>
+          {% endfor %}
+          <input id="chk-time-input" type="time" value="{{ scheduled_time }}" onchange="pickTimeSlot(this.value, null)"
+            class="px-2.5 py-1 rounded-full border border-[#E8ECF4] bg-white text-[11px] font-bold focus:outline-none focus:border-[#3B7BFF]" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Payment Section -->
+    {% if is_group %}
+    <div class="bento-card rounded-[22px] p-4 space-y-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#3B7BFF]">Group Order</span>
+          <h2 class="font-display font-extrabold text-sm text-[#0B0E17]">{{ t('group_checkout_title') }}</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">{{ t('group_checkout_sub') }}</p>
+        </div>
+        <span id="group-paid-counter" class="px-2.5 py-1 rounded-full bg-[#F1F4FA] text-[#0B0E17] text-[11px] font-extrabold shrink-0">
+          0 / {{ totals.group_breakdown|length }}
+        </span>
+      </div>
+
+      <div class="space-y-3">
+        {% for grp in totals.group_breakdown %}
+        <div class="member-pay-card p-3.5 rounded-2xl border border-[#E8ECF4] bg-[#F7F8FC] space-y-2.5" data-member="{{ grp.member_name }}">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E8ECF4]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-[#3B7BFF] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">{{ grp.member_name[0]|upper }}</span>
+              <span class="font-bold text-xs text-[#0B0E17] truncate">{{ grp.member_name }}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="font-display font-extrabold text-xs text-[#0B0E17]">{{ grp.member_total|rupiah }}</span>
+              <span class="member-status-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">{{ t('status_unpaid') }}</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-600 space-y-1">
+            {% for it in grp['items'] %}
+            <div class="flex justify-between">
+              <span>{{ it.quantity }}x {{ it.name }}</span>
+              <span class="font-semibold">{{ (it.price * it.quantity)|rupiah }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <select class="member-pay-select flex-1 px-2.5 py-1.5 rounded-full border border-[#E8ECF4] bg-white text-[11px] font-semibold">
+              <option value="QRIS|KANTIN FASILKOM UI">QRIS</option>
+              <option value="E-Wallet|GoPay">GoPay</option>
+              <option value="E-Wallet|OVO">OVO</option>
+              <option value="E-Wallet|DANA">DANA</option>
+              <option value="E-Wallet|ShopeePay">ShopeePay</option>
+            </select>
+            <button type="button" onclick="confirmMemberPayment(this)"
+              class="member-pay-btn px-3.5 py-1.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-[11px] font-bold transition shrink-0">
+              {{ t('confirm_member_pay') }}
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="bento-card rounded-[22px] p-4 space-y-3.5">
+      <h2 class="font-display font-extrabold text-sm text-[#0B0E17]">{{ t('select_payment_method') }}</h2>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="cursor-pointer">
+          <input type="radio" name="payment_method" value="QRIS" checked onchange="switchPaymentTab('QRIS')" class="peer hidden" />
+          <div class="p-3 rounded-2xl border-2 border-[#E8ECF4] peer-checked:border-[#3B7BFF] peer-checked:bg-[#EEF4FF]/60 transition">
+            <div class="font-extrabold text-xs text-[#0B0E17]">QRIS</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">{{ t('instant_scan') }}</div>
+          </div>
+        </label>
+        <label class="cursor-pointer">
+          <input type="radio" name="payment_method" value="E-Wallet" onchange="switchPaymentTab('E-Wallet')" class="peer hidden" />
+          <div class="p-3 rounded-2xl border-2 border-[#E8ECF4] peer-checked:border-[#3B7BFF] peer-checked:bg-[#EEF4FF]/60 transition">
+            <div class="font-extrabold text-xs text-[#0B0E17]">E-Wallet</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">GoPay / OVO / DANA</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Wireframe Centered Clean QRIS Card -->
+      <div id="panel-QRIS" class="p-5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-center space-y-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-extrabold">{{ t('instant_payment') }}</span>
+        <div class="bg-white p-4 rounded-[22px] border border-[#E8ECF4] inline-block shadow-xs">
+          <span class="block text-[10px] font-extrabold tracking-wider text-[#0B0E17] mb-2">KANTIN FASILKOM UI</span>
+          <svg width="160" height="160" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="mx-auto">
+            <rect width="120" height="120" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="30" height="30" fill="#0B0E17"/><rect x="13" y="13" width="20" height="20" fill="#FFF"/><rect x="18" y="18" width="10" height="10" fill="#3B7BFF"/>
+            <rect x="82" y="8" width="30" height="30" fill="#0B0E17"/><rect x="87" y="13" width="20" height="20" fill="#FFF"/><rect x="92" y="18" width="10" height="10" fill="#3B7BFF"/>
+            <rect x="8" y="82" width="30" height="30" fill="#0B0E17"/><rect x="13" y="87" width="20" height="20" fill="#FFF"/><rect x="18" y="92" width="10" height="10" fill="#FF6B57"/>
+            <rect x="46" y="10" width="6" height="6" fill="#0B0E17"/><rect x="58" y="10" width="6" height="6" fill="#0B0E17"/><rect x="70" y="10" width="6" height="6" fill="#0B0E17"/><rect x="46" y="22" width="12" height="6" fill="#0B0E17"/><rect x="64" y="22" width="6" height="12" fill="#0B0E17"/><rect x="46" y="34" width="6" height="6" fill="#0B0E17"/><rect x="10" y="46" width="6" height="6" fill="#0B0E17"/><rect x="22" y="46" width="12" height="6" fill="#0B0E17"/><rect x="46" y="46" width="28" height="28" rx="4" fill="#3B7BFF" opacity="0.15"/><rect x="52" y="52" width="16" height="16" rx="2" fill="#3B7BFF"/><rect x="82" y="46" width="6" height="12" fill="#0B0E17"/><rect x="94" y="46" width="14" height="6" fill="#0B0E17"/><rect x="10" y="58" width="12" height="6" fill="#0B0E17"/><rect x="28" y="58" width="10" height="12" fill="#0B0E17"/><rect x="82" y="64" width="18" height="6" fill="#0B0E17"/><rect x="104" y="58" width="6" height="18" fill="#0B0E17"/><rect x="10" y="70" width="6" height="6" fill="#0B0E17"/><rect x="46" y="82" width="12" height="6" fill="#0B0E17"/><rect x="64" y="82" width="6" height="12" fill="#0B0E17"/><rect x="76" y="82" width="12" height="6" fill="#0B0E17"/><rect x="94" y="82" width="14" height="6" fill="#0B0E17"/><rect x="46" y="94" width="6" height="14" fill="#0B0E17"/><rect x="58" y="100" width="18" height="8" fill="#0B0E17"/><rect x="82" y="94" width="12" height="12" fill="#0B0E17"/><rect x="100" y="94" width="10" height="14" fill="#0B0E17"/>
+          </svg>
+          <span class="block text-[10px] font-bold text-[#3B7BFF] mt-2">NMID: ID102026CANCHILL</span>
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs text-slate-600">{{ t('bill_total') }} <strong class="font-display text-base text-[#0B0E17]">{{ totals.total|rupiah }}</strong></p>
+          <p class="text-[11px] text-slate-400">{{ t('qris_valid') }} <span id="qris-timer" class="font-mono font-bold text-[#FF6B57]">14:59</span></p>
+        </div>
+      </div>
+
+      <!-- E-Wallet Panel -->
+      <div id="panel-E-Wallet" class="hidden p-3.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] space-y-3">
+        <p class="text-[11px] font-bold text-slate-700">{{ t('select_ewallet') }}</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="selectChannel('GoPay', this)" class="ewallet-btn py-2 px-3 rounded-full border-2 border-[#3B7BFF] bg-white font-bold text-xs text-[#0B0E17]">GoPay</button>
+          <button type="button" onclick="selectChannel('OVO', this)" class="ewallet-btn py-2 px-3 rounded-full border-2 border-[#E8ECF4] bg-white font-bold text-xs text-slate-600">OVO</button>
+          <button type="button" onclick="selectChannel('DANA', this)" class="ewallet-btn py-2 px-3 rounded-full border-2 border-[#E8ECF4] bg-white font-bold text-xs text-slate-600">DANA</button>
+          <button type="button" onclick="selectChannel('ShopeePay', this)" class="ewallet-btn py-2 px-3 rounded-full border-2 border-[#E8ECF4] bg-white font-bold text-xs text-slate-600">ShopeePay</button>
+        </div>
+        <div>
+          <label for="ewallet_phone" class="block text-[11px] font-bold text-slate-700 mb-1">{{ t('ewallet_phone_label') }}</label>
+          <input id="ewallet_phone" name="ewallet_phone" type="text" value="{{ user.whatsapp or '' }}" placeholder="{{ t('ewallet_phone_placeholder') }}"
+            class="w-full px-3.5 py-2 rounded-2xl border border-[#E8ECF4] bg-white text-xs font-semibold focus:outline-none focus:border-[#3B7BFF]" />
+        </div>
+        <p class="text-[11px] text-slate-500">{{ t('ewallet_help') }} <strong id="ewallet-chosen">GoPay</strong> ({{ totals.total|rupiah }}).</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 4. Order Summary & Pay CTA -->
+    <div class="bento-card rounded-[22px] p-4 space-y-3.5">
+      <h2 class="font-display font-extrabold text-sm text-[#0B0E17]">{{ t('order_summary') }}</h2>
+      <div class="space-y-2 divide-y divide-[#F1F4FA]">
+        {% for item in cart['items'] %}
+        <div class="pt-2 first:pt-0 flex justify-between gap-2 text-xs">
+          <div>
+            <span class="font-bold text-[#0B0E17]">{{ item.quantity }}x {{ item.name }}</span>
+            {% if item.member_name %}
+              <span class="inline-block ml-1 px-1.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#3B7BFF] font-bold text-[9px]">{{ item.member_name }}</span>
+            {% endif %}
+            {% if item.variant %}<span class="block text-[10px] text-slate-500">{{ item.variant }}</span>{% endif %}
+          </div>
+          <span class="font-bold text-[#0B0E17] shrink-0">{{ (item.price * item.quantity)|rupiah }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="pt-2.5 border-t border-[#E8ECF4] space-y-1.5 text-xs">
+        <div class="flex justify-between text-slate-500"><span>Subtotal</span><span>{{ totals.subtotal|rupiah }}</span></div>
+        <div class="flex justify-between text-slate-500"><span>{{ t('delivery_fee') }}</span><span>{{ 'Rp 0' if totals.delivery_fee == 0 else totals.delivery_fee|rupiah }}</span></div>
+        {% if totals.discount > 0 %}
+        <div class="flex justify-between text-emerald-600 font-bold"><span>Diskon ({{ totals.promo_code }})</span><span>-{{ totals.discount|rupiah }}</span></div>
+        {% endif %}
+        <div class="pt-2 border-t border-[#E8ECF4] flex justify-between items-center">
+          <span class="font-extrabold text-[#0B0E17]">{{ t('total_pay') }}</span>
+          <span class="font-display font-extrabold text-base text-[#3B7BFF]">{{ totals.total|rupiah }}</span>
+        </div>
+      </div>
+
+      {% if is_group %}
+      <p id="group-submit-hint" class="text-[11px] text-amber-700 font-semibold text-center">{{ t('wait_members_pay_hint') }}</p>
+      <button id="group-submit-btn" type="submit" disabled
+        class="w-full py-3.5 rounded-full bg-slate-200 text-slate-400 font-bold text-xs transition cursor-not-allowed">
+        {{ t('submit_group_order') }}
+      </button>
+      {% else %}
+      <button type="submit" class="w-full py-3.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white font-bold text-xs transition shadow-md">
+        {{ t('confirm_and_pay') }} &bull; {{ totals.total|rupiah }}
+      </button>
+      {% endif %}
     </div>
   </form>
 </div>
@@ -311,17 +273,17 @@
     const box = document.getElementById('preorder-slots-box');
 
     if (type === 'PREORDER') {
-      btnAsap.classList.remove('border-[#0055D4]', 'bg-blue-50/40');
-      btnAsap.classList.add('border-slate-200');
-      btnPre.classList.add('border-[#0055D4]', 'bg-blue-50/40');
-      btnPre.classList.remove('border-slate-200');
+      btnAsap.classList.remove('border-[#3B7BFF]', 'bg-[#EEF4FF]/60');
+      btnAsap.classList.add('border-[#E8ECF4]');
+      btnPre.classList.add('border-[#3B7BFF]', 'bg-[#EEF4FF]/60');
+      btnPre.classList.remove('border-[#E8ECF4]');
       box.classList.remove('hidden');
       document.getElementById('chk-scheduled-time').value = timeVal || '11:50';
     } else {
-      btnPre.classList.remove('border-[#0055D4]', 'bg-blue-50/40');
-      btnPre.classList.add('border-slate-200');
-      btnAsap.classList.add('border-[#0055D4]', 'bg-blue-50/40');
-      btnAsap.classList.remove('border-slate-200');
+      btnPre.classList.remove('border-[#3B7BFF]', 'bg-[#EEF4FF]/60');
+      btnPre.classList.add('border-[#E8ECF4]');
+      btnAsap.classList.add('border-[#3B7BFF]', 'bg-[#EEF4FF]/60');
+      btnAsap.classList.remove('border-[#E8ECF4]');
       box.classList.add('hidden');
       document.getElementById('chk-scheduled-time').value = '';
     }
@@ -332,12 +294,12 @@
     const manualInput = document.getElementById('chk-time-input');
     if (manualInput && timeVal) manualInput.value = timeVal;
     document.querySelectorAll('.slot-pill').forEach(p => {
-      p.classList.remove('bg-[#0055D4]', 'text-white', 'border-[#0055D4]');
-      p.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+      p.classList.remove('bg-[#0B0E17]', 'text-white', 'border-[#0B0E17]');
+      p.classList.add('bg-white', 'text-slate-700', 'border-[#E8ECF4]');
     });
     if (pillBtn) {
-      pillBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
-      pillBtn.classList.add('bg-[#0055D4]', 'text-white', 'border-[#0055D4]');
+      pillBtn.classList.remove('bg-white', 'text-slate-700', 'border-[#E8ECF4]');
+      pillBtn.classList.add('bg-[#0B0E17]', 'text-white', 'border-[#0B0E17]');
     }
   }
 
@@ -356,16 +318,15 @@
 
   function selectChannel(name, btn) {
     document.querySelectorAll('.ewallet-btn').forEach(b => {
-      b.classList.remove('border-[#0055D4]', 'text-slate-900');
-      b.classList.add('border-slate-200', 'text-slate-700');
+      b.classList.remove('border-[#3B7BFF]', 'text-[#0B0E17]');
+      b.classList.add('border-[#E8ECF4]', 'text-slate-600');
     });
-    btn.classList.remove('border-slate-200', 'text-slate-700');
-    btn.classList.add('border-[#0055D4]', 'text-slate-900');
+    btn.classList.remove('border-[#E8ECF4]', 'text-slate-600');
+    btn.classList.add('border-[#3B7BFF]', 'text-[#0B0E17]');
     document.getElementById('ewallet-chosen').textContent = name;
     document.getElementById('payment_channel_input').value = name;
   }
 
-  // Group Order Member Payment Tracking
   const memberPaymentState = {};
   document.querySelectorAll('.member-pay-card').forEach(card => {
     const member = card.getAttribute('data-member');
@@ -389,7 +350,7 @@
     badge.classList.add('bg-emerald-100', 'text-emerald-800');
     badge.textContent = '{{ t("status_paid") }}';
     btn.disabled = true;
-    btn.classList.remove('bg-[#0055D4]', 'hover:bg-[#0044AD]');
+    btn.classList.remove('bg-[#0B0E17]', 'hover:bg-[#3B7BFF]');
     btn.classList.add('bg-emerald-600', 'cursor-default');
     btn.textContent = '{{ t("paid_check") }}';
 
@@ -408,8 +369,8 @@
     const hint = document.getElementById('group-submit-hint');
     if (paidCount === entries.length && submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.classList.remove('bg-slate-300', 'text-slate-500', 'cursor-not-allowed');
-      submitBtn.classList.add('bg-[#0055D4]', 'hover:bg-[#0044AD]', 'text-white', 'cursor-pointer');
+      submitBtn.classList.remove('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+      submitBtn.classList.add('bg-[#0B0E17]', 'hover:bg-[#3B7BFF]', 'text-white', 'cursor-pointer');
       if (hint) {
         hint.textContent = '{{ t("all_members_paid_hint") }}';
         hint.classList.remove('text-amber-700');

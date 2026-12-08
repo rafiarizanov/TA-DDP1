@@ -2,193 +2,244 @@
 {% block title %}{{ t('incoming_orders') }} - {{ stall.name }} - CanChill{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<div class="px-4 py-5 space-y-4">
 
   <!-- Merchant Stall Header -->
-  <section class="bento-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <div class="flex items-center gap-4">
-      <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-200" />
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-xs font-extrabold">Gerai {{ stall.stall_code }}</span>
-          <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">{{ stall.name }}</h1>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ 'bg-emerald-50 border border-emerald-200 text-emerald-700' if stall.is_open else 'bg-red-50 border border-red-200 text-[#DC2626]' }}">
+  <section class="bento-card rounded-[24px] p-4 space-y-3.5">
+    <div class="flex items-center gap-3">
+      <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" class="w-14 h-14 rounded-2xl object-cover shrink-0 border border-[#E8ECF4]" />
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-[#0B0E17] text-white text-[10px] font-extrabold">Gerai {{ stall.stall_code }}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ 'bg-emerald-50 text-emerald-700' if stall.is_open else 'bg-[#FFF1EE] text-[#FF6B57]' }}">
             {{ t('open_status') if stall.is_open else t('closed_status') }}
           </span>
         </div>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-          <span class="font-extrabold"><span class="text-[#0055D4]">Can</span><span class="text-[#DC2626]">Chill</span></span> Merchant &bull; {{ t('manager') }} {{ current_user.name }} &bull; {{ stall.category }}
-        </p>
+        <h1 class="font-display text-base font-extrabold text-[#0B0E17] truncate mt-0.5">{{ stall.name }}</h1>
+        <p class="text-[11px] text-slate-400 truncate">{{ current_user.name }} &bull; {{ stall.category }}</p>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
+    <div class="grid grid-cols-3 gap-2">
       <form method="post" action="{{ url_for('merchant.toggle_stall') }}">
-        <button type="submit" class="px-4 py-2.5 rounded-xl border text-xs font-bold transition {{ 'border-red-200 text-[#DC2626] hover:bg-red-50' if stall.is_open else 'border-[#0055D4] bg-blue-50 text-[#0055D4] hover:bg-[#0055D4] hover:text-white' }}">
-          {{ t('close_stall_temp') if stall.is_open else t('open_stall_now') }}
+        <button type="submit" class="w-full py-2 rounded-full border text-[10px] font-bold transition {{ 'border-[#FFB4A2] bg-[#FFF1EE] text-[#FF6B57]' if stall.is_open else 'border-[#3B7BFF] bg-[#EEF4FF] text-[#3B7BFF]' }}">
+          {{ 'Tutup' if stall.is_open else 'Buka' }}
         </button>
       </form>
-      <a href="{{ url_for('merchant.menus') }}" class="px-4 py-2.5 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white text-xs font-bold transition">
-        {{ t('manage_menus') }} ({{ available_menus }})
+      <button type="button" onclick="openEditStallModal()" class="w-full py-2 rounded-full bg-[#F1F4FA] hover:bg-slate-200 text-[#0B0E17] text-[10px] font-bold transition">
+        Edit Gerai
+      </button>
+      <a href="{{ url_for('merchant.analytics') }}" class="w-full py-2 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-[10px] font-bold text-center transition">
+        Laporan
       </a>
     </div>
+
+    <button type="button" onclick="openQrScannerModal()" class="w-full py-2.5 rounded-full bg-[#3B7BFF] hover:bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/>
+      </svg>
+      <span>Scan QR / Verifikasi Ambil Makanan</span>
+    </button>
   </section>
 
-  <!-- Stats Cards -->
-  <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="bento-card rounded-2xl p-4">
-      <span class="text-xs font-semibold text-slate-500">{{ t('active_orders') }}</span>
-      <p id="stat-active" class="font-display text-2xl font-extrabold text-[#0055D4] mt-1">{{ active_count }}</p>
+  <!-- 2x2 Stats Cards -->
+  <section class="grid grid-cols-2 gap-2.5">
+    <div class="bento-card rounded-[20px] p-3.5">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('active_orders') }}</span>
+      <p id="stat-active" class="font-display text-2xl font-extrabold text-[#3B7BFF] mt-0.5">{{ active_count }}</p>
     </div>
-    <div class="bento-card rounded-2xl p-4">
-      <span class="text-xs font-semibold text-slate-500">{{ t('completed_orders') }}</span>
-      <p id="stat-done" class="font-display text-2xl font-extrabold text-slate-900 mt-1">{{ done_count }}</p>
+    <div class="bento-card rounded-[20px] p-3.5">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('completed_orders') }}</span>
+      <p id="stat-done" class="font-display text-2xl font-extrabold text-[#0B0E17] mt-0.5">{{ done_count }}</p>
     </div>
-    <div class="bento-card rounded-2xl p-4">
-      <span class="text-xs font-semibold text-slate-500">{{ t('total_menu_revenue') }}</span>
-      <p id="stat-revenue" class="font-display text-2xl font-extrabold text-slate-900 mt-1">{{ revenue|rupiah }}</p>
+    <div class="bento-card rounded-[20px] p-3.5">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('total_menu_revenue') }}</span>
+      <p id="stat-revenue" class="font-display text-lg font-extrabold text-[#0B0E17] mt-1 truncate">{{ revenue|rupiah }}</p>
     </div>
-    <div class="bento-card rounded-2xl p-4">
-      <span class="text-xs font-semibold text-slate-500">{{ t('available_menus_stat') }}</span>
-      <p class="font-display text-2xl font-extrabold text-slate-900 mt-1">{{ available_menus }}</p>
+    <div class="bento-card rounded-[20px] p-3.5">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('available_menus_stat') }}</span>
+      <p class="font-display text-2xl font-extrabold text-emerald-600 mt-0.5">{{ available_menus }}</p>
     </div>
   </section>
 
   <!-- Live Incoming Orders -->
-  <section class="space-y-4">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+  <section class="space-y-3">
+    <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#0055D4] pulse-dot"></span>
-        <h2 class="font-display text-lg font-extrabold text-slate-900">{{ t('realtime_incoming_orders') }}</h2>
+        <span class="w-2 h-2 rounded-full bg-[#3B7BFF] pulse-dot"></span>
+        <h2 class="font-display text-sm font-extrabold text-[#0B0E17]">{{ t('realtime_incoming_orders') }}</h2>
       </div>
-
-      <div class="flex items-center gap-2">
-        <a href="{{ url_for('merchant.dashboard', status='all') }}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border {{ 'bg-slate-900 text-white border-slate-900' if status_filter == 'all' else 'bg-white border-slate-200 text-slate-600' }}">{{ t('tab_all') }}</a>
-        <a href="{{ url_for('merchant.dashboard', status='active') }}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border {{ 'bg-slate-900 text-white border-slate-900' if status_filter == 'active' else 'bg-white border-slate-200 text-slate-600' }}">{{ t('tab_active') }}</a>
-        <a href="{{ url_for('merchant.dashboard', status='done') }}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border {{ 'bg-slate-900 text-white border-slate-900' if status_filter == 'done' else 'bg-white border-slate-200 text-slate-600' }}">{{ t('tab_done') }}</a>
-      </div>
+      <button type="button" id="sound-toggle-btn" onclick="toggleOrderSound()" class="px-2.5 py-1 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-bold">
+        Suara: ON
+      </button>
     </div>
 
-    <div id="merchant-orders-list" class="space-y-4">
+    <div class="bg-[#EEF1F7] p-1 rounded-full grid grid-cols-3 gap-1 text-center">
+      <a href="{{ url_for('merchant.dashboard', status='all') }}" class="py-1.5 rounded-full text-[11px] font-bold transition {{ 'bg-[#0B0E17] text-white shadow-xs' if status_filter == 'all' else 'text-slate-600' }}">{{ t('tab_all') }}</a>
+      <a href="{{ url_for('merchant.dashboard', status='active') }}" class="py-1.5 rounded-full text-[11px] font-bold transition {{ 'bg-[#0B0E17] text-white shadow-xs' if status_filter == 'active' else 'text-slate-600' }}">{{ t('tab_active') }}</a>
+      <a href="{{ url_for('merchant.dashboard', status='done') }}" class="py-1.5 rounded-full text-[11px] font-bold transition {{ 'bg-[#0B0E17] text-white shadow-xs' if status_filter == 'done' else 'text-slate-600' }}">{{ t('tab_done') }}</a>
+    </div>
+
+    <div id="merchant-orders-list" class="space-y-3">
       {% for order in orders %}
-      <div class="bento-card rounded-2xl p-5 {{ 'border-[#0055D4]' if order.order_status == 'Sudah Masuk' else '' }} space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-          <div class="flex items-center gap-3.5">
-            <div class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-center shrink-0">
-              <span class="block text-[9px] uppercase font-bold tracking-wider text-slate-300">Antrean</span>
-              <span class="font-mono font-black text-2xl leading-none">{{ order.queue_code }}</span>
+      <div class="bento-card rounded-[22px] p-4 {{ 'border-[#3B7BFF]' if order.order_status == 'Sudah Masuk' else '' }} space-y-3">
+        <div class="flex items-start justify-between gap-2.5 pb-2.5 border-b border-[#F1F4FA]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="px-2.5 py-1.5 rounded-2xl bg-[#0B0E17] text-white text-center shrink-0">
+              <span class="font-mono font-black text-base leading-none">{{ order.queue_code }}</span>
             </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono font-bold text-xs text-slate-500">{{ order.order_code }}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
-                  {{ 'bg-amber-50 border border-amber-200 text-amber-800' if order.order_status == 'Sudah Masuk' else ('bg-blue-50 border border-blue-200 text-[#0055D4]' if order.order_status in ['Sedang Disiapkan', 'Ready Diambil'] else ('bg-emerald-50 border border-emerald-200 text-emerald-700' if order.order_status == 'Selesai' else 'bg-red-50 text-[#DC2626]')) }}">
-                  {{ t_status(order.order_status) }}
-                </span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">{{ order.payment_status }}</span>
-                {% if order.order_time_type == 'PREORDER' %}
-                  <span class="px-2 py-0.5 rounded bg-[#FFD100] text-slate-900 text-[11px] font-extrabold">PRE-ORDER &bull; {{ order.scheduled_time }} WIB</span>
-                {% else %}
-                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">ASAP</span>
-                {% endif %}
-                {% if order.is_group_order %}
-                  <span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0055D4] text-[11px] font-bold">Group Order</span>
-                {% endif %}
-              </div>
-              <p class="text-xs text-slate-500 mt-1">
-                {{ t('customer_word') }} <strong class="text-slate-800">{{ order.customer.name }}</strong> &bull; WA: {{ order.customer_whatsapp }} &bull; {{ order.created_at.strftime('%d %b %Y, %H:%M') if order.created_at else '' }}
-              </p>
+            <div class="min-w-0">
+              <span class="font-bold text-xs text-[#0B0E17] block truncate">{{ order.customer.name }}</span>
+              <span class="text-[10px] text-slate-400 font-mono block truncate">{{ order.order_code }} &bull; WA {{ order.customer_whatsapp }}</span>
             </div>
           </div>
-          <div class="text-left sm:text-right">
-            <span class="text-xs text-slate-400 block">{{ t('delivery_label') if order.fulfillment_method == 'delivery' else t('pickup_label') }}</span>
-            <span class="font-extrabold text-base text-[#0055D4]">{{ order.subtotal|rupiah }}</span>
-          </div>
+          <span class="font-display font-extrabold text-xs text-[#3B7BFF] shrink-0">{{ order.subtotal|rupiah }}</span>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <strong>{{ t('destination') }}</strong> {{ order.delivery_location }}
-            {% if order.delivery_floor or order.delivery_room %}
-              <span class="font-bold text-[#0055D4]">({{ order.delivery_floor }}, {{ order.delivery_room }})</span>
-            {% endif %}
-            {% if order.delivery_note %}
-              <span class="text-slate-500">&mdash; {{ order.delivery_note }}</span>
-            {% endif %}
-          </div>
-          <div>
-            <strong>{{ t('paid_via') }}</strong> {{ order.payment_method }} ({{ order.payment_channel }})
-          </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold
+            {{ 'bg-amber-50 text-amber-800' if order.order_status == 'Sudah Masuk' else ('bg-[#EEF4FF] text-[#3B7BFF]' if order.order_status in ['Sedang Disiapkan', 'Ready Diambil'] else ('bg-emerald-50 text-emerald-700' if order.order_status == 'Selesai' else 'bg-[#FFF1EE] text-[#FF6B57]')) }}">
+            {{ t_status(order.order_status) }}
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">{{ order.payment_status }}</span>
+          {% if order.order_time_type == 'PREORDER' %}
+            <span class="px-2 py-0.5 rounded-full bg-[#FFD100] text-[#0B0E17] text-[10px] font-extrabold">PRE-ORDER {{ order.scheduled_time }}</span>
+          {% else %}
+            <span class="px-2 py-0.5 rounded-full bg-[#F1F4FA] text-slate-600 text-[10px] font-bold">ASAP</span>
+          {% endif %}
         </div>
 
-        <div class="space-y-1.5">
+        <div class="bg-[#F7F8FC] border border-[#E8ECF4] rounded-2xl p-2.5 text-[11px] text-slate-600 space-y-0.5">
+          <div><strong>{{ t('destination') }}</strong> {{ order.delivery_location }}</div>
+          {% if order.delivery_note %}<div class="text-slate-400">{{ order.delivery_note }}</div>{% endif %}
+        </div>
+
+        <div class="space-y-1">
           {% for item in order.items %}
-          <div class="flex justify-between text-sm">
+          <div class="flex justify-between text-xs">
             <div>
-              <span class="font-bold text-slate-900">{{ item.quantity }}x {{ item.menu_name }}</span>
-              {% if item.member_name %}
-                <span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-blue-50 text-[#0055D4] text-[10px] font-bold">{{ item.member_name }}</span>
-              {% endif %}
-              {% if item.variant %}
-                <span class="text-xs text-slate-500 ml-1">[{{ item.variant }}]</span>
-              {% endif %}
-              {% if item.note %}
-                <span class="block text-xs text-amber-700 italic">{{ t('note_label') }} "{{ item.note }}"</span>
-              {% endif %}
+              <span class="font-bold text-[#0B0E17]">{{ item.quantity }}x {{ item.menu_name }}</span>
+              {% if item.member_name %}<span class="ml-1 px-1.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[9px] font-bold">{{ item.member_name }}</span>{% endif %}
+              {% if item.variant %}<span class="text-[10px] text-slate-400"> [{{ item.variant }}]</span>{% endif %}
+              {% if item.note %}<span class="block text-[10px] text-amber-700 italic">"{{ item.note }}"</span>{% endif %}
             </div>
-            <span class="font-semibold text-slate-700">{{ item.subtotal|rupiah }}</span>
+            <span class="font-semibold text-slate-700 shrink-0">{{ item.subtotal|rupiah }}</span>
           </div>
           {% endfor %}
         </div>
 
         {% if order.order_status in next_status_map %}
-        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+        <div class="pt-2.5 border-t border-[#F1F4FA] flex items-center gap-2">
           {% if order.order_status == 'Sudah Masuk' %}
           <form method="post" action="{{ url_for('merchant.cancel_order', order_id=order.id) }}" onsubmit="return confirm('{{ t('confirm_cancel_order') }}');">
-            <button type="submit" class="px-4 py-2 rounded-xl border border-red-200 text-[#DC2626] hover:bg-red-50 text-xs font-bold">
+            <button type="submit" class="px-3.5 py-2 rounded-full bg-[#FFF1EE] text-[#FF6B57] text-[11px] font-bold">
               {{ t('reject_cancel') }}
             </button>
           </form>
           {% endif %}
           <button type="button" onclick="advanceOrderStatus({{ order.id }})"
-            class="px-5 py-2.5 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white text-xs font-bold transition">
-            {{ t_action(order.order_status) }} &rarr; ({{ t_status(next_status_map[order.order_status]) }})
+            class="flex-1 py-2.5 px-4 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-[11px] font-bold transition">
+            {{ t_action(order.order_status) }} &rarr;
           </button>
         </div>
         {% endif %}
       </div>
       {% else %}
-      <div class="bento-card rounded-2xl p-10 text-center">
-        <h3 class="font-bold text-slate-800">{{ t('no_incoming_orders') }}</h3>
-        <p class="text-sm text-slate-500 mt-1">{{ t('auto_poll_desc') }}</p>
+      <div class="bento-card rounded-[22px] p-8 text-center">
+        <h3 class="font-bold text-sm text-[#0B0E17]">{{ t('no_incoming_orders') }}</h3>
+        <p class="text-xs text-slate-500 mt-1">{{ t('auto_poll_desc') }}</p>
       </div>
       {% endfor %}
     </div>
   </section>
 
 </div>
+
+<!-- Edit Stall Profile Bottom Sheet Modal -->
+<div id="edit-stall-modal" class="hidden fixed inset-0 z-50 bg-[#0B0E17]/60 backdrop-blur-[2px] flex items-end justify-center">
+  <div class="bg-white w-full max-w-[440px] rounded-t-[28px] shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+    <div class="p-4 border-b border-[#E8ECF4] flex items-center justify-between">
+      <h3 class="font-display font-extrabold text-sm text-[#0B0E17]">Edit Profil Gerai</h3>
+      <button type="button" onclick="closeEditStallModal()" class="w-8 h-8 rounded-full bg-[#F1F4FA] flex items-center justify-center font-bold">&times;</button>
+    </div>
+    <form method="post" action="{{ url_for('merchant.edit_stall') }}" enctype="multipart/form-data" class="p-4 overflow-y-auto space-y-3">
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nama Gerai</label>
+        <input name="name" type="text" required value="{{ stall.name }}" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Jam Buka</label>
+          <input name="open_hours" type="text" value="{{ stall.open_hours }}" placeholder="07:30 - 17:00" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Estimasi</label>
+          <input name="delivery_time" type="text" value="{{ stall.delivery_time }}" placeholder="10-15 mnt" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Kategori</label>
+        <input name="category" type="text" value="{{ stall.category }}" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Deskripsi</label>
+        <textarea name="description" rows="2" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]">{{ stall.description }}</textarea>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ganti Foto Banner (Opsional)</label>
+        <input name="banner_file" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*"
+          class="w-full px-3 py-2 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-[11px] font-semibold file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-[#0B0E17] file:text-white file:text-[10px] file:font-bold" />
+        <p class="text-[10px] text-slate-400 mt-1">JPG, PNG, WEBP, HEIC (maks 10 MB, auto-compress). Video tidak didukung.</p>
+      </div>
+      <div class="pt-1 flex gap-2">
+        <button type="button" onclick="closeEditStallModal()" class="flex-1 py-2.5 rounded-full border border-[#E8ECF4] text-xs font-bold text-slate-600">{{ t('cancel') }}</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold transition">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- QR Pickup Verification Bottom Sheet Modal -->
+<div id="qr-scanner-modal" class="hidden fixed inset-0 z-50 bg-[#0B0E17]/60 backdrop-blur-[2px] flex items-end justify-center">
+  <div class="bg-white w-full max-w-[440px] rounded-t-[28px] shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+    <div class="p-4 border-b border-[#E8ECF4] flex items-center justify-between">
+      <h3 class="font-display font-extrabold text-sm text-[#0B0E17]">Verifikasi QR Pengambilan</h3>
+      <button type="button" onclick="closeQrScannerModal()" class="w-8 h-8 rounded-full bg-[#F1F4FA] flex items-center justify-center font-bold">&times;</button>
+    </div>
+    <div class="p-4 space-y-4 overflow-y-auto">
+      <div id="qr-reader" class="w-full rounded-2xl overflow-hidden bg-[#F7F8FC] border border-[#E8ECF4] min-h-[200px]"></div>
+      <p id="qr-scan-status" class="text-[11px] text-center text-slate-500">Arahkan kamera ke QR pesanan pelanggan, atau masukkan kode secara manual di bawah.</p>
+
+      <div class="pt-2 border-t border-[#F1F4FA] space-y-2">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Input Manual (Kode Pesanan / Antrean)</label>
+        <div class="flex gap-2">
+          <input id="manual-qr-input" type="text" placeholder="Contoh: A-01 atau CNC-..."
+            class="flex-1 px-3.5 py-2.5 rounded-full bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-bold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
+          <button type="button" onclick="verifyQrCode(document.getElementById('manual-qr-input').value)"
+            class="px-4 py-2.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold shrink-0 transition">
+            Verifikasi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
   const currentFilter = "{{ status_filter }}";
   let lastOrderCount = {{ orders|length }};
 
-  function trStatus(st) {
-    return (window.I18N.statuses && window.I18N.statuses[st]) || st;
-  }
-  function trAction(st) {
-    return (window.I18N.actions && window.I18N.actions[st]) || st;
-  }
+  function trStatus(st) { return (window.I18N.statuses && window.I18N.statuses[st]) || st; }
+  function trAction(st) { return (window.I18N.actions && window.I18N.actions[st]) || st; }
 
   async function advanceOrderStatus(orderId) {
     try {
       const res = await fetch(`/api/merchant/orders/${orderId}/advance`, { method: 'POST' });
       const data = await res.json();
-      if (!res.ok) {
-        showToast(data.error || 'Error', 'danger');
-        return;
-      }
+      if (!res.ok) { showToast(data.error || 'Error', 'danger'); return; }
       showToast(`${i18n('status_changed', 'Status diperbarui:')} ${trStatus(data.order_status)}`, 'success');
       await refreshMerchantOrders();
     } catch (e) {
@@ -197,10 +248,10 @@
   }
 
   function statusBadgeClass(status) {
-    if (status === 'Sudah Masuk') return 'bg-amber-50 border border-amber-200 text-amber-800';
-    if (status === 'Sedang Disiapkan' || status === 'Ready Diambil') return 'bg-blue-50 border border-blue-200 text-[#0055D4]';
-    if (status === 'Selesai') return 'bg-emerald-50 border border-emerald-200 text-emerald-700';
-    return 'bg-red-50 text-[#DC2626]';
+    if (status === 'Sudah Masuk') return 'bg-amber-50 text-amber-800';
+    if (status === 'Sedang Disiapkan' || status === 'Ready Diambil') return 'bg-[#EEF4FF] text-[#3B7BFF]';
+    if (status === 'Selesai') return 'bg-emerald-50 text-emerald-700';
+    return 'bg-[#FFF1EE] text-[#FF6B57]';
   }
 
   async function refreshMerchantOrders() {
@@ -222,82 +273,44 @@
 
       if (data.orders.length > lastOrderCount) {
         showToast(i18n('new_order_alert', 'Pesanan baru masuk!'), 'success');
+        playNewOrderChime();
       }
       lastOrderCount = data.orders.length;
 
       const listEl = document.getElementById('merchant-orders-list');
       if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="bento-card rounded-2xl p-10 text-center">
-            <h3 class="font-bold text-slate-800">${i18n('no_orders_tab', 'Belum ada pesanan di tab ini')}</h3>
-            <p class="text-sm text-slate-500 mt-1">${i18n('auto_poll', 'Halaman memantau pesanan baru secara otomatis.')}</p>
-          </div>
-        `;
+        listEl.innerHTML = `<div class="bento-card rounded-[22px] p-8 text-center"><h3 class="font-bold text-sm text-[#0B0E17]">${i18n('no_orders_tab', 'Belum ada pesanan di tab ini')}</h3></div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(o => `
-        <div class="bento-card rounded-2xl p-5 ${o.order_status === 'Sudah Masuk' ? 'border-[#0055D4]' : ''} space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-3.5">
-              <div class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-center shrink-0">
-                <span class="block text-[9px] uppercase font-bold tracking-wider text-slate-300">${i18n('queue_code', 'Antrean')}</span>
-                <span class="font-mono font-black text-2xl leading-none">${o.queue_code}</span>
+        <div class="bento-card rounded-[22px] p-4 ${o.order_status === 'Sudah Masuk' ? 'border-[#3B7BFF]' : ''} space-y-3">
+          <div class="flex items-start justify-between gap-2.5 pb-2.5 border-b border-[#F1F4FA]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="px-2.5 py-1.5 rounded-2xl bg-[#0B0E17] text-white text-center shrink-0">
+                <span class="font-mono font-black text-base leading-none">${o.queue_code}</span>
               </div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-mono font-bold text-xs text-slate-500">${o.order_code}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${statusBadgeClass(o.order_status)}">${trStatus(o.order_status)}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">${o.payment_status}</span>
-                  ${o.order_time_type === 'PREORDER'
-                    ? `<span class="px-2 py-0.5 rounded bg-[#FFD100] text-slate-900 text-[11px] font-extrabold">PRE-ORDER &bull; ${o.scheduled_time} WIB</span>`
-                    : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">ASAP</span>`}
-                  ${o.is_group_order ? `<span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0055D4] text-[11px] font-bold">Group Order</span>` : ''}
-                </div>
-                <p class="text-xs text-slate-500 mt-1">
-                  ${i18n('customer', 'Pemesan:')} <strong class="text-slate-800">${o.customer_name}</strong> &bull; WA: ${o.customer_whatsapp} &bull; ${o.created_at}
-                </p>
+              <div class="min-w-0">
+                <span class="font-bold text-xs text-[#0B0E17] block truncate">${o.customer_name}</span>
+                <span class="text-[10px] text-slate-400 font-mono block truncate">${o.order_code} &bull; WA ${o.customer_whatsapp}</span>
               </div>
             </div>
-            <div class="text-left sm:text-right">
-              <span class="text-xs text-slate-400 block">${o.fulfillment_method === 'delivery' ? i18n('delivery_label', 'Antar Gedung Baru') : i18n('pickup_label', 'Self Pick-Up')}</span>
-              <span class="font-extrabold text-base text-[#0055D4]">${o.subtotal_formatted}</span>
-            </div>
+            <span class="font-display font-extrabold text-xs text-[#3B7BFF] shrink-0">${o.subtotal_formatted}</span>
           </div>
-
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <strong>${i18n('destination', 'Lokasi:')}</strong> ${o.delivery_location}
-              ${o.delivery_floor || o.delivery_room ? `<span class="font-bold text-[#0055D4]">(${o.delivery_floor}, ${o.delivery_room})</span>` : ''}
-              ${o.delivery_note ? `<span class="text-slate-500">&mdash; ${o.delivery_note}</span>` : ''}
-            </div>
-            <div><strong>${i18n('paid_via', 'Bayar:')}</strong> ${o.payment_method} (${o.payment_channel})</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusBadgeClass(o.order_status)}">${trStatus(o.order_status)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${o.payment_status}</span>
           </div>
-
-          <div class="space-y-1.5">
-            ${o.items.map(it => `
-              <div class="flex justify-between text-sm">
-                <div>
-                  <span class="font-bold text-slate-900">${it.quantity}x ${it.name}</span>
-                  ${it.member_name ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-blue-50 text-[#0055D4] text-[10px] font-bold">${it.member_name}</span>` : ''}
-                  ${it.variant ? `<span class="text-xs text-slate-500 ml-1">[${it.variant}]</span>` : ''}
-                  ${it.note ? `<span class="block text-xs text-amber-700 italic">${i18n('note', 'Catatan:')} "${it.note}"</span>` : ''}
-                </div>
-                <span class="font-semibold text-slate-700">${it.subtotal_formatted}</span>
-              </div>
-            `).join('')}
+          <div class="bg-[#F7F8FC] border border-[#E8ECF4] rounded-2xl p-2.5 text-[11px] text-slate-600">
+            <strong>${i18n('destination', 'Lokasi:')}</strong> ${o.delivery_location}
           </div>
-
+          <div class="space-y-1">
+            ${o.items.map(it => `<div class="flex justify-between text-xs"><span class="font-bold text-[#0B0E17]">${it.quantity}x ${it.name}</span><span class="font-semibold text-slate-700">${it.subtotal_formatted}</span></div>`).join('')}
+          </div>
           ${o.next_status ? `
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
-              ${o.order_status === 'Sudah Masuk' ? `
-                <form method="post" action="/merchant/orders/${o.id}/cancel" onsubmit="return confirm('${i18n('confirm_cancel', 'Batalkan pesanan ini?')}');">
-                  <button type="submit" class="px-4 py-2 rounded-xl border border-red-200 text-[#DC2626] hover:bg-red-50 text-xs font-bold">${i18n('reject_cancel', 'Tolak / Batalkan')}</button>
-                </form>
-              ` : ''}
-              <button type="button" onclick="advanceOrderStatus(${o.id})" class="px-5 py-2.5 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white text-xs font-bold transition">
-                ${trAction(o.order_status)} &rarr; (${trStatus(o.next_status)})
-              </button>
+            <div class="pt-2.5 border-t border-[#F1F4FA] flex items-center gap-2">
+              ${o.order_status === 'Sudah Masuk' ? `<form method="post" action="/merchant/orders/${o.id}/cancel" onsubmit="return confirm('${i18n('confirm_cancel', 'Batalkan pesanan ini?')}');"><button type="submit" class="px-3.5 py-2 rounded-full bg-[#FFF1EE] text-[#FF6B57] text-[11px] font-bold">${i18n('reject_cancel', 'Tolak')}</button></form>` : ''}
+              <button type="button" onclick="advanceOrderStatus(${o.id})" class="flex-1 py-2.5 px-4 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-[11px] font-bold transition">${trAction(o.order_status)} &rarr;</button>
             </div>
           ` : ''}
         </div>
@@ -306,5 +319,101 @@
   }
 
   setInterval(refreshMerchantOrders, 4000);
+
+  let soundEnabled = true;
+  function toggleOrderSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById('sound-toggle-btn');
+    if (btn) {
+      btn.textContent = soundEnabled ? 'Suara: ON' : 'Suara: OFF';
+      btn.className = soundEnabled
+        ? 'px-2.5 py-1 rounded-full bg-[#EEF4FF] text-[#3B7BFF] text-[10px] font-bold'
+        : 'px-2.5 py-1 rounded-full bg-[#F1F4FA] text-slate-500 text-[10px] font-bold';
+    }
+    if (soundEnabled) playNewOrderChime();
+  }
+
+  function playNewOrderChime() {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1174].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.2);
+      });
+    } catch (e) {}
+  }
+
+  function openEditStallModal() {
+    document.getElementById('edit-stall-modal').classList.remove('hidden');
+  }
+  function closeEditStallModal() {
+    document.getElementById('edit-stall-modal').classList.add('hidden');
+  }
+
+  let html5QrScanner = null;
+
+  function openQrScannerModal() {
+    document.getElementById('qr-scanner-modal').classList.remove('hidden');
+    document.getElementById('manual-qr-input').value = '';
+    const statusEl = document.getElementById('qr-scan-status');
+    if (typeof Html5Qrcode !== 'undefined') {
+      try {
+        html5QrScanner = new Html5Qrcode("qr-reader");
+        html5QrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 210, height: 210 } },
+          (decodedText) => {
+            verifyQrCode(decodedText);
+          },
+          () => {}
+        ).catch(() => {
+          statusEl.textContent = 'Kamera tidak tersedia di koneksi ini. Gunakan input manual kode pesanan / antrean di bawah.';
+        });
+      } catch (e) {
+        statusEl.textContent = 'Gunakan input manual kode pesanan / antrean di bawah.';
+      }
+    }
+  }
+
+  function closeQrScannerModal() {
+    document.getElementById('qr-scanner-modal').classList.add('hidden');
+    if (html5QrScanner) {
+      html5QrScanner.stop().catch(() => {}).finally(() => {
+        try { html5QrScanner.clear(); } catch (e) {}
+        html5QrScanner = null;
+      });
+    }
+  }
+
+  async function verifyQrCode(qrData) {
+    const trimmed = (qrData || '').trim();
+    if (!trimmed) return;
+    try {
+      const res = await fetch('/api/merchant/orders/verify-qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qr_data: trimmed }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Verifikasi QR gagal.', 'danger');
+        return;
+      }
+      showToast(data.message || 'Pengambilan terverifikasi!', 'success');
+      closeQrScannerModal();
+      await refreshMerchantOrders();
+    } catch (e) {
+      showToast('Gagal menghubungi server.', 'danger');
+    }
+  }
 </script>
 {% endblock %}

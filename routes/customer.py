@@ -1,7 +1,10 @@
+import io
 import json
+import secrets
 from datetime import datetime, timezone
 import uuid
 from collections import OrderedDict
+import qrcode
 from flask import (
     Blueprint,
     render_template,
@@ -11,6 +14,7 @@ from flask import (
     flash,
     session,
     abort,
+    send_file,
 )
 from models import (
     db,
@@ -18,9 +22,12 @@ from models import (
     MenuItem,
     Order,
     OrderItem,
+    Review,
+    GroupCart,
     CATEGORY_TAGS,
     ORDER_STATUSES,
     PREORDER_SLOTS,
+    wib_now,
 )
 from utils import (
     customer_required,
@@ -29,6 +36,7 @@ from utils import (
     save_cart,
     compute_cart_totals,
     generate_queue_code,
+    PROMO_CODES,
 )
 
 customer_bp = Blueprint("customer", __name__)
@@ -153,6 +161,12 @@ def stall_detail(slug):
     cart = get_cart()
     fulfillment = session.get("fulfillment_method", "pickup")
     totals = compute_cart_totals(cart, fulfillment)
+    reviews = (
+        Review.query.filter_by(stall_id=stall.id)
+        .order_by(Review.created_at.desc())
+        .limit(10)
+        .all()
+    )
 
     return render_template(
         "customer/stall_detail.html",
@@ -161,6 +175,7 @@ def stall_detail(slug):
         rec_filter=rec_filter,
         cart=cart,
         totals=totals,
+        reviews=reviews,
     )
 
 
@@ -182,7 +197,46 @@ def cart_page():
         order_time_type=order_time_type,
         scheduled_time=scheduled_time,
         preorder_slots=PREORDER_SLOTS,
+        promo_codes=PROMO_CODES,
     )
+
+
+@customer_bp.route("/group/<group_code>")
+def join_group(group_code):
+    code = group_code.strip().upper()
+    gc = GroupCart.query.filter_by(code=code).first()
+    if not gc:
+        flash(f"Grup pesanan '{code}' tidak ditemukan atau sudah selesai.", "danger")
+        return redirect(url_for("customer.catalog"))
+
+    user = get_current_user()
+    member_name = (
+        request.args.get("name", "").strip()
+        or (user.name.split()[0] if user else "")
+        or "Teman"
+    )
+    try:
+        items = json.loads(gc.items_json or "[]")
+    except json.JSONDecodeError:
+        items = []
+
+    save_cart(
+        {
+            "stall_id": gc.stall_id,
+            "stall_name": gc.stall_name,
+            "group_mode": True,
+            "group_code": gc.code,
+            "active_member": member_name[:40],
+            "promo_code": None,
+            "items": items,
+        }
+    )
+    flash(f"Berhasil bergabung ke Group Order {gc.code} sebagai '{member_name}'!", "success")
+    if gc.stall_id:
+        stall = Stall.query.get(gc.stall_id)
+        if stall:
+            return redirect(url_for("customer.stall_detail", slug=stall.slug))
+    return redirect(url_for("customer.catalog"))
 
 
 @customer_bp.route("/checkout", methods=["GET", "POST"])
@@ -372,14 +426,16 @@ def checkout():
                 return redirect(url_for("customer.cart_page"))
             verified_items.append((menu_item, qty, item))
 
-        date_part = datetime.now(timezone.utc).strftime("%Y%m%d")
+        date_part = wib_now().strftime("%Y%m%d")
         rand_part = uuid.uuid4().hex[:5].upper()
         order_code = f"CNC-{date_part}-{rand_part}"
         queue_code = generate_queue_code(stall)
+        pickup_token = f"PKP-{secrets.token_hex(6).upper()}"
 
         order = Order(
             order_code=order_code,
             queue_code=queue_code,
+            pickup_token=pickup_token,
             customer_id=user.id,
             stall_id=stall.id,
             fulfillment_method=fulfillment,
@@ -399,6 +455,8 @@ def checkout():
             subtotal=totals["subtotal"],
             delivery_fee=totals["delivery_fee"],
             service_fee=totals["service_fee"],
+            promo_code=totals.get("promo_code"),
+            discount_amount=totals.get("discount", 0),
             total_amount=totals["total"],
             order_status=ORDER_STATUSES[0],
         )
@@ -476,6 +534,10 @@ def order_tracking(order_code):
     if order.customer_id != user.id:
         abort(403)
 
+    if not order.pickup_token:
+        order.pickup_token = f"PKP-{secrets.token_hex(6).upper()}"
+        db.session.commit()
+
     group_members = []
     if order.is_group_order and order.group_summary:
         try:
@@ -491,6 +553,172 @@ def order_tracking(order_code):
     )
 
 
+@customer_bp.route("/orders/<order_code>/qr")
+@customer_required
+def order_pickup_qr(order_code):
+    user = get_current_user()
+    order = Order.query.filter_by(order_code=order_code).first_or_404()
+    if order.customer_id != user.id:
+        abort(403)
+
+    if not order.pickup_token:
+        order.pickup_token = f"PKP-{secrets.token_hex(6).upper()}"
+        db.session.commit()
+
+    payload = f"CANCHILL|{order.order_code}|{order.pickup_token}"
+    qr = qrcode.QRCode(version=1, box_size=8, border=2)
+    qr.add_data(payload)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="#0B0E17", back_color="#FFFFFF")
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return send_file(buf, mimetype="image/png")
+
+
+@customer_bp.route("/orders/<order_code>/cancel", methods=["POST"])
+@customer_required
+def cancel_my_order(order_code):
+    user = get_current_user()
+    order = Order.query.filter_by(order_code=order_code).first_or_404()
+    if order.customer_id != user.id:
+        abort(403)
+
+    if order.order_status != "Sudah Masuk":
+        flash(
+            "Pesanan hanya dapat dibatalkan selama status masih 'Sudah Masuk'.",
+            "danger",
+        )
+        return redirect(url_for("customer.order_tracking", order_code=order.order_code))
+
+    order.order_status = "Dibatalkan"
+    for item in order.items:
+        if item.menu_item_id:
+            menu_item = MenuItem.query.get(item.menu_item_id)
+            if menu_item:
+                menu_item.stock += item.quantity
+                menu_item.is_available = True
+    db.session.commit()
+    flash(f"Pesanan {order.queue_code} berhasil dibatalkan.", "warning")
+    return redirect(url_for("customer.order_tracking", order_code=order.order_code))
+
+
+@customer_bp.route("/orders/<order_code>/reorder", methods=["POST"])
+@customer_required
+def reorder(order_code):
+    user = get_current_user()
+    order = Order.query.filter_by(order_code=order_code).first_or_404()
+    if order.customer_id != user.id:
+        abort(403)
+
+    stall = order.stall
+    if not stall or not stall.is_open:
+        flash("Maaf, gerai sedang tutup saat ini.", "warning")
+        return redirect(url_for("customer.order_history"))
+
+    new_items = []
+    skipped = []
+    for it in order.items:
+        menu_item = (
+            MenuItem.query.get(it.menu_item_id)
+            if it.menu_item_id
+            else MenuItem.query.filter_by(stall_id=stall.id, name=it.menu_name).first()
+        )
+        if not menu_item or not menu_item.is_orderable():
+            skipped.append(it.menu_name)
+            continue
+        qty = min(it.quantity, menu_item.stock)
+        variant = it.variant or ""
+        note = it.note or ""
+        member_name = it.member_name or ""
+        item_key = f"{menu_item.id}__{variant}__{note}__{member_name}"
+        new_items.append(
+            {
+                "key": item_key,
+                "menu_id": menu_item.id,
+                "name": menu_item.name,
+                "price": menu_item.price,
+                "quantity": qty,
+                "variant": variant,
+                "note": note,
+                "member_name": member_name,
+                "image_url": menu_item.image_url,
+            }
+        )
+
+    if not new_items:
+        flash("Menu dari pesanan ini sedang habis atau tidak tersedia.", "danger")
+        return redirect(url_for("customer.order_history"))
+
+    save_cart(
+        {
+            "stall_id": stall.id,
+            "stall_name": stall.name,
+            "group_mode": False,
+            "group_code": None,
+            "active_member": "Saya",
+            "items": new_items,
+        }
+    )
+    if skipped:
+        flash(
+            f"Sebagian menu tidak tersedia dan dilewati: {', '.join(skipped)}.",
+            "warning",
+        )
+    else:
+        flash("Menu pesanan sebelumnya berhasil dimasukkan ke keranjang!", "success")
+    return redirect(url_for("customer.cart_page"))
+
+
+@customer_bp.route("/orders/<order_code>/review", methods=["POST"])
+@customer_required
+def submit_review(order_code):
+    user = get_current_user()
+    order = Order.query.filter_by(order_code=order_code).first_or_404()
+    if order.customer_id != user.id:
+        abort(403)
+
+    if order.order_status != "Selesai":
+        flash("Ulasan hanya dapat diberikan setelah pesanan selesai.", "warning")
+        return redirect(url_for("customer.order_tracking", order_code=order.order_code))
+
+    if order.review:
+        flash("Anda sudah memberikan ulasan untuk pesanan ini.", "info")
+        return redirect(url_for("customer.order_tracking", order_code=order.order_code))
+
+    try:
+        rating = int(request.form.get("rating", 0))
+    except (TypeError, ValueError):
+        rating = 0
+
+    if rating < 1 or rating > 5:
+        flash("Pilih rating antara 1 hingga 5 bintang.", "danger")
+        return redirect(url_for("customer.order_tracking", order_code=order.order_code))
+
+    comment = request.form.get("comment", "").strip()[:500]
+    review = Review(
+        order_id=order.id,
+        stall_id=order.stall_id,
+        customer_id=user.id,
+        rating=rating,
+        comment=comment,
+    )
+    db.session.add(review)
+
+    # Update stall aggregate rating smoothly
+    stall = order.stall
+    old_count = int(stall.review_count or 0)
+    old_rating = float(stall.rating or 4.8)
+    new_count = old_count + 1
+    stall.rating = round(((old_rating * old_count) + rating) / new_count, 2)
+    stall.review_count = new_count
+
+    db.session.commit()
+    flash("Terima kasih! Ulasan Anda telah tersimpan.", "success")
+    return redirect(url_for("customer.order_tracking", order_code=order.order_code))
+
+
 @customer_bp.route("/profile", methods=["GET", "POST"])
 @customer_required
 def profile():
@@ -498,15 +726,54 @@ def profile():
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         whatsapp = request.form.get("whatsapp", "").strip()
+        default_location = request.form.get("default_location", "").strip()
 
         if not name or not whatsapp:
             flash("Nama dan nomor WhatsApp tidak boleh kosong.", "danger")
         else:
             user.name = name
             user.whatsapp = whatsapp
+            if default_location:
+                user.default_location = default_location[:140]
             db.session.commit()
             session["user_name"] = user.name
             flash("Profil berhasil diperbarui.", "success")
         return redirect(url_for("customer.profile"))
 
     return render_template("customer/profile.html", user=user)
+
+
+@customer_bp.route("/profile/password", methods=["POST"])
+@customer_required
+def update_password():
+    user = get_current_user()
+    current_password = request.form.get("current_password", "")
+    new_password = request.form.get("new_password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if user.has_local_password:
+        if not current_password or not user.check_password(current_password):
+            flash("Password saat ini tidak sesuai.", "danger")
+            return redirect(url_for("customer.profile"))
+
+    if len(new_password) < 6:
+        flash("Password baru minimal 6 karakter.", "danger")
+        return redirect(url_for("customer.profile"))
+
+    if new_password != confirm_password:
+        flash("Konfirmasi password baru tidak cocok.", "danger")
+        return redirect(url_for("customer.profile"))
+
+    first_time = not user.has_local_password
+    user.set_password(new_password)
+    user.has_local_password = True
+    db.session.commit()
+
+    if first_time:
+        flash(
+            f"Password berhasil ditambahkan! Lain kali Anda bisa login langsung pakai email {user.email} tanpa SSO UI.",
+            "success",
+        )
+    else:
+        flash("Password berhasil diperbarui.", "success")
+    return redirect(url_for("customer.profile"))

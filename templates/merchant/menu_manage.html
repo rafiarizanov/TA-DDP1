@@ -2,43 +2,38 @@
 {% block title %}{{ t('manage_menus') }} - {{ stall.name }} - CanChill{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<div class="px-4 py-5 space-y-4">
 
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div>
-      <a href="{{ url_for('merchant.dashboard') }}" class="text-xs font-bold text-[#0055D4] hover:underline">&larr; {{ t('back_to_incoming') }}</a>
-      <h1 class="font-display text-2xl font-extrabold text-slate-900 mt-1">{{ t('manage_menus') }} &mdash; {{ stall.name }}</h1>
+  <div class="flex items-center justify-between gap-2">
+    <div class="min-w-0">
+      <a href="{{ url_for('merchant.dashboard') }}" class="text-[11px] font-bold text-[#3B7BFF] hover:underline">&larr; {{ t('back_to_incoming') }}</a>
+      <h1 class="font-display text-lg font-extrabold text-[#0B0E17] truncate mt-0.5">{{ t('manage_menus') }}</h1>
     </div>
-    <button type="button" onclick="openAddMenuModal()" class="px-5 py-2.5 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white text-sm font-bold transition self-start sm:self-auto">
-      {{ t('add_new_menu') }}
+    <button type="button" onclick="openAddMenuModal()" class="px-3.5 py-2 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold transition shrink-0">
+      + {{ t('add_new_menu') }}
     </button>
   </div>
 
-  <!-- Menu Grid -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <!-- Menu List -->
+  <div class="space-y-3">
     {% for menu in menu_items %}
-    <div class="bento-card rounded-2xl p-4 flex gap-4 justify-between">
-      <img src="{{ menu.image_url }}" alt="{{ menu.name }}" class="w-24 h-24 rounded-xl object-contain bg-slate-50 p-1 shrink-0 border border-slate-100" />
-      <div class="flex-1 min-w-0 flex flex-col justify-between">
+    <div class="bento-card rounded-[22px] p-3.5 flex gap-3">
+      <img src="{{ menu.image_url }}" alt="{{ menu.name }}" class="w-20 h-20 rounded-2xl object-cover bg-[#F1F4FA] shrink-0" />
+      <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
         <div>
           <div class="flex items-start justify-between gap-2">
-            <h3 class="font-bold text-base text-slate-900 truncate">{{ menu.name }}</h3>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 {{ 'bg-emerald-50 border border-emerald-200 text-emerald-700' if menu.is_orderable() else 'bg-red-50 border border-red-200 text-[#DC2626]' }}">
+            <h3 class="font-bold text-xs text-[#0B0E17] line-clamp-1">{{ menu.name }}</h3>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 {{ 'bg-emerald-50 text-emerald-700' if menu.is_orderable() else 'bg-[#FFF1EE] text-[#FF6B57]' }}">
               {{ t('available') if menu.is_orderable() else t('out_of_stock') }}
             </span>
           </div>
-          <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-            <p class="text-xs text-slate-500">{{ menu.category }} &bull; {{ menu.filter_tag }} &bull; {{ t('stock_prefix') }} <strong>{{ menu.stock }}</strong></p>
-            {% if menu.is_healthy %}
-              <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">{{ t('healthy_badge') }}</span>
-            {% endif %}
-          </div>
-          <p class="font-extrabold text-sm text-[#0055D4] mt-1">{{ menu.price|rupiah }}</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">{{ menu.category }} &bull; {{ t('stock_prefix') }} <strong class="text-slate-700">{{ menu.stock }}</strong></p>
+          <p class="font-display font-extrabold text-xs text-[#3B7BFF] mt-0.5">{{ menu.price|rupiah }}</p>
         </div>
 
-        <div class="pt-3 flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <form method="post" action="{{ url_for('merchant.toggle_menu', menu_id=menu.id) }}">
-            <button type="submit" class="px-3 py-1.5 rounded-lg border text-xs font-bold transition {{ 'border-amber-300 text-amber-700 hover:bg-amber-50' if menu.is_available else 'border-[#0055D4] text-[#0055D4] hover:bg-blue-50' }}">
+            <button type="submit" class="px-2.5 py-1 rounded-full text-[10px] font-bold transition {{ 'bg-amber-50 text-amber-700' if menu.is_available else 'bg-[#EEF4FF] text-[#3B7BFF]' }}">
               {{ t('mark_out_of_stock') if menu.is_available else t('mark_available') }}
             </button>
           </form>
@@ -57,12 +52,12 @@
               "is_popular": menu.is_popular,
               "is_healthy": menu.is_healthy
             }|tojson }})'
-            class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#0055D4] text-xs font-bold text-slate-700">
+            class="px-2.5 py-1 rounded-full bg-[#F1F4FA] text-[10px] font-bold text-[#0B0E17]">
             {{ t('edit') }}
           </button>
 
           <form method="post" action="{{ url_for('merchant.delete_menu', menu_id=menu.id) }}" onsubmit="return confirm('{{ t('delete') }} {{ menu.name }}?');">
-            <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-[#DC2626] hover:bg-red-50 text-xs font-bold">
+            <button type="submit" class="px-2.5 py-1 rounded-full bg-[#FFF1EE] text-[#FF6B57] text-[10px] font-bold">
               {{ t('delete') }}
             </button>
           </form>
@@ -73,56 +68,64 @@
   </div>
 </div>
 
-<!-- Add / Edit Menu Modal -->
-<div id="merchant-menu-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-lg rounded-2xl border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-      <h3 id="mm-modal-title" class="font-extrabold text-slate-900">{{ t('add_new_menu') }}</h3>
-      <button type="button" onclick="closeMerchantMenuModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">&times;</button>
+<!-- Add / Edit Menu Bottom Sheet Modal -->
+<div id="merchant-menu-modal" class="hidden fixed inset-0 z-50 bg-[#0B0E17]/55 backdrop-blur-[2px] flex items-end justify-center">
+  <div class="bg-white w-full max-w-[440px] rounded-t-[28px] shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+    <div class="p-4 border-b border-[#E8ECF4] flex items-center justify-between">
+      <h3 id="mm-modal-title" class="font-display font-extrabold text-sm text-[#0B0E17]">{{ t('add_new_menu') }}</h3>
+      <button type="button" onclick="closeMerchantMenuModal()" class="w-8 h-8 rounded-full bg-[#F1F4FA] flex items-center justify-center font-bold">&times;</button>
     </div>
 
-    <form id="mm-form" method="post" action="{{ url_for('merchant.add_menu') }}" class="p-5 overflow-y-auto space-y-4">
+    <form id="mm-form" method="post" action="{{ url_for('merchant.add_menu') }}" enctype="multipart/form-data" class="p-4 overflow-y-auto space-y-3.5">
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">{{ t('menu_name') }}</label>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('menu_name') }}</label>
         <input id="mm-name" name="name" type="text" required placeholder="Dada Ayam Panggang Herb"
-          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">{{ t('display_category') }}</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('display_category') }}</label>
           <input id="mm-category" name="category" type="text" required value="Makanan Utama"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">{{ t('home_filter_tag') }}</label>
-          <select id="mm-filter-tag" name="filter_tag" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#0055D4]">
-            <option value="Nasi">Nasi</option>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('home_filter_tag') }}</label>
+          <select id="mm-filter-tag" name="filter_tag" class="w-full px-3 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:border-[#3B7BFF]">
+            <option value="Nasi & Lauk">Nasi &amp; Lauk</option>
             <option value="Mie & Bakso">Mie &amp; Bakso</option>
-            <option value="Ayam">Ayam</option>
+            <option value="Ayam & Bebek">Ayam &amp; Bebek</option>
             <option value="Minuman">Minuman</option>
-            <option value="Kopi">Kopi</option>
-            <option value="Snack">Snack</option>
+            <option value="Kopi & Teh">Kopi &amp; Teh</option>
+            <option value="Cemilan">Cemilan</option>
           </select>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">{{ t('price_rp') }}</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('price_rp') }}</label>
           <input id="mm-price" name="price" type="number" min="500" step="500" required placeholder="15000"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">{{ t('portion_stock') }}</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('portion_stock') }}</label>
           <input id="mm-stock" name="stock" type="number" min="0" required value="20"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
         </div>
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">{{ t('menu_icon_photo') }}</label>
-        <select id="mm-image" name="image_url" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#0055D4]">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Upload Foto Menu (Opsional)</label>
+        <input id="mm-image-file" name="image_file" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*"
+          class="w-full px-3 py-2 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-[11px] font-semibold file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-[#0B0E17] file:text-white file:text-[10px] file:font-bold" />
+        <p class="text-[10px] text-slate-400 mt-1">Support JPG, PNG, WEBP, HEIC (maks 10 MB, otomatis dikompres). Video tidak didukung.</p>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('menu_icon_photo') }} (Fallback)</label>
+        <select id="mm-image" name="image_url" class="w-full px-3 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:border-[#3B7BFF]">
+          <option value="">-- Pertahankan foto saat ini / preset --</option>
           {% for path, label in preset_images %}
           <option value="{{ path }}">{{ label }}</option>
           {% endfor %}
@@ -130,20 +133,20 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">{{ t('variants_csv') }}</label>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('variants_csv') }}</label>
         <input id="mm-variants" name="variants" type="text" placeholder="Level 1,Level 2,Level 3"
-          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]" />
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]" />
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">{{ t('description') }}</label>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('description') }}</label>
         <textarea id="mm-desc" name="description" rows="2" placeholder="..."
-          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0055D4]"></textarea>
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F7F8FC] border border-[#E8ECF4] text-xs font-semibold focus:outline-none focus:bg-white focus:border-[#3B7BFF]"></textarea>
       </div>
 
       <div class="flex flex-wrap gap-4">
         <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-          <input id="mm-popular" name="is_popular" type="checkbox" class="w-4 h-4 accent-[#0055D4]" />
+          <input id="mm-popular" name="is_popular" type="checkbox" class="w-4 h-4 accent-[#3B7BFF]" />
           <span>{{ t('mark_as_popular') }}</span>
         </label>
         <label class="flex items-center gap-2 text-xs font-semibold text-emerald-700 cursor-pointer">
@@ -152,9 +155,9 @@
         </label>
       </div>
 
-      <div class="pt-2 flex justify-end gap-2">
-        <button type="button" onclick="closeMerchantMenuModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">{{ t('cancel') }}</button>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-[#0055D4] hover:bg-[#0044AD] text-white text-sm font-bold">{{ t('save_menu') }}</button>
+      <div class="pt-2 flex gap-2">
+        <button type="button" onclick="closeMerchantMenuModal()" class="flex-1 py-2.5 rounded-full border border-[#E8ECF4] text-xs font-bold text-slate-600">{{ t('cancel') }}</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-full bg-[#0B0E17] hover:bg-[#3B7BFF] text-white text-xs font-bold transition">{{ t('save_menu') }}</button>
       </div>
     </form>
   </div>

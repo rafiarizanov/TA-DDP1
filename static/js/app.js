@@ -5,6 +5,60 @@ function i18n(key, fallback = '') {
   return fallback || key;
 }
 
+// --- Automatic CSRF Protection for Forms & Fetch ---
+function getCsrfToken() {
+  const meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.getAttribute('content') : '';
+}
+
+(function setupCsrfAndOfflineResilience() {
+  const origFetch = window.fetch;
+  window.fetch = function (input, init = {}) {
+    const method = (init.method || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      const headers = new Headers(init.headers || {});
+      if (!headers.has('X-CSRFToken')) {
+        headers.set('X-CSRFToken', getCsrfToken());
+      }
+      init = { ...init, headers };
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  function injectFormCsrf(form) {
+    if (!form || (form.method || '').toLowerCase() !== 'post') return;
+    let input = form.querySelector('input[name="csrf_token"]');
+    if (!input) {
+      input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'csrf_token';
+      form.appendChild(input);
+    }
+    input.value = getCsrfToken();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form').forEach(injectFormCsrf);
+    document.addEventListener('submit', (e) => injectFormCsrf(e.target), true);
+
+    // Offline / Weak Network Banner
+    const banner = document.getElementById('offline-banner');
+    const syncOnline = () => {
+      if (!banner) return;
+      if (navigator.onLine) banner.classList.add('hidden');
+      else banner.classList.remove('hidden');
+    };
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+
+    // Register Service Worker for offline/weak-Wi-Fi caching
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  });
+})();
+
 function formatRupiah(amount) {
   const num = Math.round(Number(amount) || 0);
   return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -15,14 +69,14 @@ function showToast(message, type = 'success') {
   if (!container) return;
 
   const colors = {
-    success: 'bg-slate-900 text-white border border-slate-700',
-    danger: 'bg-red-600 text-white',
+    success: 'bg-[#0B0E17] text-white border border-slate-700',
+    danger: 'bg-[#FF6B57] text-white',
     warning: 'bg-amber-600 text-white',
-    info: 'bg-[#0055D4] text-white',
+    info: 'bg-[#3B7BFF] text-white',
   };
 
   const toast = document.createElement('div');
-  toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2 max-w-sm`;
+  toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2 max-w-xs`;
   toast.innerHTML = `<span>${message}</span>`;
   container.appendChild(toast);
 
@@ -138,10 +192,10 @@ function openMenuModal(menuObj) {
     variantsWrap.classList.remove('hidden');
     variants.forEach((v, idx) => {
       const label = document.createElement('label');
-      label.className = 'flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-[#0055D4] transition';
+      label.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-2xl border border-[#E8ECF4] bg-[#F7F8FC] cursor-pointer hover:border-[#3B7BFF] transition';
       label.innerHTML = `
-        <span class="text-sm font-medium text-slate-800">${v}</span>
-        <input type="radio" name="modal_variant" value="${v}" ${idx === 0 ? 'checked' : ''} class="w-4 h-4 accent-[#0055D4]">
+        <span class="text-xs font-semibold text-[#0B0E17]">${v}</span>
+        <input type="radio" name="modal_variant" value="${v}" ${idx === 0 ? 'checked' : ''} class="w-4 h-4 accent-[#3B7BFF]">
       `;
       variantsList.appendChild(label);
     });

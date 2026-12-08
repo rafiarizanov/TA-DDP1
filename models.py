@@ -43,6 +43,7 @@ class User(db.Model):
     name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(256), nullable=False)
+    has_local_password = db.Column(db.Boolean, nullable=False, default=True)
     whatsapp = db.Column(db.String(30), nullable=True)
     npm = db.Column(db.String(30), nullable=True, index=True)
     fakultas_org = db.Column(db.String(100), nullable=True)
@@ -93,6 +94,9 @@ class Stall(db.Model):
     orders = db.relationship(
         "Order", backref="stall", lazy=True, order_by="Order.created_at.desc()"
     )
+    reviews = db.relationship(
+        "Review", backref="stall", lazy=True, order_by="Review.created_at.desc()"
+    )
 
 
 class MenuItem(db.Model):
@@ -127,6 +131,7 @@ class Order(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     order_code = db.Column(db.String(30), unique=True, nullable=False, index=True)
     queue_code = db.Column(db.String(20), nullable=False, index=True)
+    pickup_token = db.Column(db.String(40), nullable=True, index=True)
     customer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=False)
     fulfillment_method = db.Column(db.String(30), nullable=False, default="pickup")
@@ -146,6 +151,8 @@ class Order(db.Model):
     subtotal = db.Column(db.Integer, nullable=False)
     delivery_fee = db.Column(db.Integer, nullable=False, default=0)
     service_fee = db.Column(db.Integer, nullable=False, default=0)
+    promo_code = db.Column(db.String(30), nullable=True)
+    discount_amount = db.Column(db.Integer, nullable=False, default=0)
     total_amount = db.Column(db.Integer, nullable=False)
     order_status = db.Column(db.String(50), nullable=False, default="Sudah Masuk")
     created_at = db.Column(db.DateTime, default=wib_now)
@@ -153,6 +160,9 @@ class Order(db.Model):
 
     items = db.relationship(
         "OrderItem", backref="order", lazy=True, cascade="all, delete-orphan"
+    )
+    review = db.relationship(
+        "Review", backref="order", uselist=False, lazy=True, cascade="all, delete-orphan"
     )
 
     @property
@@ -170,7 +180,7 @@ class OrderItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     order_id = db.Column(db.Integer, db.ForeignKey("orders.id"), nullable=False)
     menu_item_id = db.Column(
-        db.Integer, db.ForeignKey("menu_items.id"), nullable=True
+        db.Integer, db.ForeignKey("menu_items.id", ondelete="SET NULL"), nullable=True
     )
     menu_name = db.Column(db.String(120), nullable=False)
     member_name = db.Column(db.String(80), nullable=True)
@@ -179,3 +189,30 @@ class OrderItem(db.Model):
     variant = db.Column(db.String(100), nullable=True)
     note = db.Column(db.String(255), nullable=True)
     subtotal = db.Column(db.Integer, nullable=False)
+
+
+class Review(db.Model):
+    __tablename__ = "reviews"
+
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(
+        db.Integer, db.ForeignKey("orders.id"), unique=True, nullable=False
+    )
+    stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=False)
+    customer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    rating = db.Column(db.Integer, nullable=False)
+    comment = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=wib_now)
+
+    customer = db.relationship("User", lazy=True)
+
+
+class GroupCart(db.Model):
+    __tablename__ = "group_carts"
+
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(20), unique=True, nullable=False, index=True)
+    stall_id = db.Column(db.Integer, db.ForeignKey("stalls.id"), nullable=True)
+    stall_name = db.Column(db.String(120), nullable=True)
+    items_json = db.Column(db.Text, nullable=False, default="[]")
+    updated_at = db.Column(db.DateTime, default=wib_now, onupdate=wib_now)

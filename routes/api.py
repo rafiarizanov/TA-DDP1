@@ -7,6 +7,7 @@ from utils import (
     get_cart,
     save_cart,
     compute_cart_totals,
+    calculate_promo_discount,
     format_rupiah,
     customer_required,
     merchant_required,
@@ -171,7 +172,11 @@ def api_set_schedule():
 def api_add_to_cart():
     data = request.get_json(silent=True) or {}
     menu_id = data.get("menu_id")
-    quantity = int(data.get("quantity") or 1)
+    raw_qty = data.get("quantity", 1)
+    try:
+        quantity = int(raw_qty if raw_qty is not None and raw_qty != "" else 1)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Jumlah pesanan harus berupa angka valid."}), 400
     variant = (data.get("variant") or "").strip()
     note = (data.get("note") or "").strip()
     member_name = (data.get("member_name") or "").strip()
@@ -267,7 +272,11 @@ def api_add_to_cart():
 def api_update_cart():
     data = request.get_json(silent=True) or {}
     key = data.get("key")
-    quantity = int(data.get("quantity") or 0)
+    raw_qty = data.get("quantity", 0)
+    try:
+        quantity = int(raw_qty if raw_qty is not None and raw_qty != "" else 0)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Jumlah item harus berupa angka valid."}), 400
 
     cart = get_cart()
     item = next((i for i in cart["items"] if i["key"] == key), None)
@@ -323,10 +332,45 @@ def api_clear_cart():
             "group_mode": False,
             "group_code": None,
             "active_member": "Saya",
+            "promo_code": None,
             "items": [],
         }
     )
     return jsonify({"ok": True})
+
+
+@api_bp.route("/cart/promo", methods=["POST"])
+def api_apply_promo():
+    data = request.get_json(silent=True) or {}
+    raw_code = (data.get("promo_code") or "").strip().upper()
+    cart = get_cart()
+    fulfillment = session.get("fulfillment_method", "pickup")
+
+    if not raw_code:
+        cart["promo_code"] = None
+        save_cart(cart)
+        totals = compute_cart_totals(cart, fulfillment)
+        return jsonify({"ok": True, "removed": True, "totals": totals})
+
+    totals_before = compute_cart_totals({**cart, "promo_code": None}, fulfillment)
+    discount, valid_code, err = calculate_promo_discount(
+        raw_code, totals_before["subtotal"], totals_before["delivery_fee"]
+    )
+    if err:
+        return jsonify({"error": err}), 400
+
+    cart["promo_code"] = valid_code
+    save_cart(cart)
+    totals = compute_cart_totals(cart, fulfillment)
+    return jsonify(
+        {
+            "ok": True,
+            "promo_code": valid_code,
+            "discount": discount,
+            "discount_formatted": format_rupiah(discount),
+            "totals": totals,
+        }
+    )
 
 
 @api_bp.route("/orders/<order_code>/status")
@@ -461,5 +505,68 @@ def api_merchant_advance(order_id):
             "status": order.order_status,
             "next_status": NEXT_STATUS_MAP.get(order.order_status),
             "next_action_label": NEXT_ACTION_LABEL.get(order.order_status),
+        }
+    )
+
+
+@api_bp.route("/merchant/orders/verify-qr", methods=["POST"])
+@merchant_required
+def api_merchant_verify_qr():
+    user = get_current_user()
+    stall = user.stall
+    data = request.get_json(silent=True) or {}
+    raw = (data.get("qr_data") or "").strip()
+    if not raw:
+        return jsonify({"error": "Kode QR atau kode pesanan tidak boleh kosong."}), 400
+
+    order = None
+    if raw.startswith("CANCHILL|"):
+        parts = raw.split("|")
+        if len(parts) == 3:
+            _, code, token = parts
+            order = Order.query.filter_by(
+                order_code=code.strip(),
+                pickup_token=token.strip(),
+                stall_id=stall.id,
+            ).first()
+    else:
+        # Fallback: manual entry by order_code or active queue_code
+        order = Order.query.filter_by(order_code=raw.upper(), stall_id=stall.id).first()
+        if not order:
+            order = (
+                Order.query.filter(
+                    Order.stall_id == stall.id,
+                    Order.queue_code == raw.upper(),
+                    Order.order_status.in_(ORDER_STATUSES[:3]),
+                )
+                .order_by(Order.created_at.desc())
+                .first()
+            )
+
+    if not order:
+        return (
+            jsonify(
+                {
+                    "error": "QR / Kode pesanan tidak valid atau bukan milik gerai Anda."
+                }
+            ),
+            404,
+        )
+
+    if order.order_status == "Dibatalkan":
+        return jsonify({"error": "Pesanan ini sudah dibatalkan."}), 400
+    if order.order_status == "Selesai":
+        return jsonify({"error": f"Pesanan {order.queue_code} sudah pernah diambil."}), 400
+
+    order.order_status = "Selesai"
+    db.session.commit()
+    return jsonify(
+        {
+            "ok": True,
+            "order_code": order.order_code,
+            "queue_code": order.queue_code,
+            "customer_name": order.customer.name,
+            "order_status": order.order_status,
+            "message": f"Pengambilan terverifikasi! Pesanan {order.queue_code} ({order.customer.name}) selesai.",
         }
     )
