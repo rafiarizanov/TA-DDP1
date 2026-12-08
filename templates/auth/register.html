@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Daftar Akun - CanChill{% endblock %}
+
+{% block content %}
+{% set selected_role = form_data.get('role', 'customer') %}
+<div class="px-4 py-8 bg-white">
+  <div class="space-y-6">
+    <!-- Brand Typography Logo -->
+    <div class="text-center space-y-1.5">
+      <div class="font-display text-3xl font-extrabold tracking-tight">
+        <span style="color:#191919">Can</span><span style="color:#FF3008">Chill</span>
+      </div>
+      <h1 class="font-display text-lg font-extrabold text-[#191919] pt-1">Daftar Akun CanChill</h1>
+      <p class="text-xs text-[#606060]">Pilih peran Anda: Mahasiswa atau Penjual Stan Kantin Fasilkom UI.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.register') }}" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" id="reg-role-input" name="role" value="{{ selected_role }}" />
+
+      <!-- Interactive Role Switcher -->
+      <div class="space-y-2">
+        <span class="block text-xs font-bold text-[#191919]">Daftar Sebagai</span>
+        <div class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Pilih peran akun">
+          <button type="button" id="role-btn-customer" onclick="selectRole('customer')"
+            aria-pressed="{{ 'true' if selected_role == 'customer' else 'false' }}"
+            class="min-h-[64px] p-3 rounded-xl border-2 text-left transition flex flex-col justify-between
+            {{ 'border-[#FF3008] bg-[#FFF0ED]' if selected_role == 'customer' else 'border-[#EBEBEB] bg-[#F7F7F7] hover:border-[#FFD2C9]' }}">
+            <span class="font-display text-xs font-extrabold text-[#191919] block">Mahasiswa</span>
+            <span class="text-[10px] font-medium text-[#606060] leading-snug">Pesan makan, Group Order &amp; Reorder</span>
+          </button>
+
+          <button type="button" id="role-btn-merchant" onclick="selectRole('merchant')"
+            aria-pressed="{{ 'true' if selected_role == 'merchant' else 'false' }}"
+            class="min-h-[64px] p-3 rounded-xl border-2 text-left transition flex flex-col justify-between
+            {{ 'border-[#FF3008] bg-[#FFF0ED]' if selected_role == 'merchant' else 'border-[#EBEBEB] bg-[#F7F7F7] hover:border-[#FFD2C9]' }}">
+            <span class="font-display text-xs font-extrabold text-[#191919] block">Penjual Stan</span>
+            <span class="text-[10px] font-medium text-[#606060] leading-snug">Kelola menu, jadwal &amp; pesanan masuk</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Stall Name (Visible only for Merchant) -->
+      <div id="merchant-stall-wrap" class="{{ '' if selected_role == 'merchant' else 'hidden' }} rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] p-3.5 space-y-1.5">
+        <label for="reg-stall-name" class="block text-xs font-bold text-[#191919]">
+          Nama Stan Kantin <span class="font-normal text-[#606060]">(Opsional)</span>
+        </label>
+        <input id="reg-stall-name" name="stall_name" type="text" maxlength="120"
+          value="{{ form_data.get('stall_name', '') }}"
+          placeholder="Contoh: Warung Soto Betawi Pak Budi"
+          class="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#FFD2C9] text-xs font-medium text-[#191919]" />
+        <p class="text-[10px] text-[#606060] leading-relaxed">
+          Jika diisi, stan langsung aktif terhubung ke akun Anda. Jika dikosongkan, Anda diarahkan ke setup stan setelah daftar.
+        </p>
+      </div>
+
+      <div>
+        <label for="reg-fullname" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('full_name') }}</label>
+        <input id="reg-fullname" name="full_name" type="text" required maxlength="120"
+          value="{{ form_data.get('full_name', '') }}" placeholder="Nadia Putri" class="cc-input" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="reg-username" class="block text-xs font-bold text-[#191919] mb-1.5">Username</label>
+          <input id="reg-username" name="username" type="text" required minlength="3" maxlength="40"
+            pattern="[a-zA-Z0-9._]{3,40}" autocomplete="username"
+            value="{{ form_data.get('username', '') }}" placeholder="nadia.putri" class="cc-input" />
+        </div>
+        <div>
+          <label for="reg-phone" class="block text-xs font-bold text-[#191919] mb-1.5">
+            No. HP / WA <span class="font-normal text-[#606060]">(Opsional)</span>
+          </label>
+          <input id="reg-phone" name="phone" type="text" maxlength="30"
+            value="{{ form_data.get('phone', '') }}" placeholder="0812xxxxxxxx" class="cc-input" />
+        </div>
+      </div>
+
+      <div>
+        <label for="reg-email" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('email') }}</label>
+        <input id="reg-email" name="email" type="email" required autocomplete="email"
+          value="{{ form_data.get('email', '') }}" placeholder="nadia@ui.ac.id" class="cc-input" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="reg-pass" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('password') }}</label>
+          <div class="relative">
+            <input id="reg-pass" name="password" type="password" required minlength="6" autocomplete="new-password"
+              placeholder="Min. 6 karakter" class="cc-input pr-10" />
+            <button type="button" onclick="toggleRegPass('reg-pass', this)" aria-label="Tampilkan atau sembunyikan password"
+              class="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[#606060] hover:text-[#191919] flex items-center justify-center">
+              <svg class="w-4 h-4 eye-open" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <svg class="w-4 h-4 eye-closed hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label for="reg-confirm" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('repeat_password') }}</label>
+          <div class="relative">
+            <input id="reg-confirm" name="confirm_password" type="password" required minlength="6" autocomplete="new-password"
+              placeholder="Ulangi password" class="cc-input pr-10" />
+            <button type="button" onclick="toggleRegPass('reg-confirm', this)" aria-label="Tampilkan atau sembunyikan konfirmasi password"
+              class="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[#606060] hover:text-[#191919] flex items-center justify-center">
+              <svg class="w-4 h-4 eye-open" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <svg class="w-4 h-4 eye-closed hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full cc-btn-primary">
+        {{ t('create_account_btn') }}
+      </button>
+    </form>
+
+    <div class="flex items-center gap-3">
+      <div class="flex-1 h-px bg-[#EBEBEB]"></div>
+      <span class="text-[11px] font-semibold text-[#606060]">atau Mahasiswa UI</span>
+      <div class="flex-1 h-px bg-[#EBEBEB]"></div>
+    </div>
+
+    <a href="{{ url_for('auth.mock_sso_ui') }}"
+       class="w-full min-h-[44px] px-4 rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] hover:border-[#FF3008] text-[#191919] font-bold text-xs flex items-center justify-center transition">
+      Masuk Instan dengan SSO UI (Simulasi Localhost)
+    </a>
+
+    <p class="text-center text-xs text-[#606060]">
+      {{ t('already_have_account') }} <a href="{{ url_for('auth.login') }}" class="text-[#EB1700] font-bold hover:underline">{{ t('login_here') }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function selectRole(role) {
+    const input = document.getElementById('reg-role-input');
+    const custBtn = document.getElementById('role-btn-customer');
+    const merchBtn = document.getElementById('role-btn-merchant');
+    const stallWrap = document.getElementById('merchant-stall-wrap');
+    input.value = role;
+    const isMerchant = role === 'merchant';
+    custBtn.setAttribute('aria-pressed', String(!isMerchant));
+    merchBtn.setAttribute('aria-pressed', String(isMerchant));
+    custBtn.className = 'min-h-[64px] p-3 rounded-xl border-2 text-left transition flex flex-col justify-between ' +
+      (!isMerchant ? 'border-[#FF3008] bg-[#FFF0ED]' : 'border-[#EBEBEB] bg-[#F7F7F7] hover:border-[#FFD2C9]');
+    merchBtn.className = 'min-h-[64px] p-3 rounded-xl border-2 text-left transition flex flex-col justify-between ' +
+      (isMerchant ? 'border-[#FF3008] bg-[#FFF0ED]' : 'border-[#EBEBEB] bg-[#F7F7F7] hover:border-[#FFD2C9]');
+    stallWrap.classList.toggle('hidden', !isMerchant);
+  }
+
+  function toggleRegPass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    const openIcon = btn.querySelector('.eye-open');
+    const closedIcon = btn.querySelector('.eye-closed');
+    if (openIcon && closedIcon) {
+      openIcon.classList.toggle('hidden', show);
+      closedIcon.classList.toggle('hidden', !show);
+    }
+  }
+</script>
+{% endblock %}

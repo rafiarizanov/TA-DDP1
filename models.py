@@ -40,11 +40,12 @@ class User(db.Model):
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(120), nullable=False)
+    full_name = db.Column(db.String(120), nullable=False)
+    username = db.Column(db.String(80), unique=True, nullable=False, index=True)
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(256), nullable=False)
     has_local_password = db.Column(db.Boolean, nullable=False, default=True)
-    whatsapp = db.Column(db.String(30), nullable=True)
+    phone = db.Column(db.String(30), nullable=True)
     npm = db.Column(db.String(30), nullable=True, index=True)
     fakultas_org = db.Column(db.String(100), nullable=True)
     role = db.Column(db.String(20), nullable=False, default="customer")
@@ -59,6 +60,22 @@ class User(db.Model):
     orders = db.relationship(
         "Order", backref="customer", lazy=True, order_by="Order.created_at.desc()"
     )
+
+    @property
+    def name(self) -> str:
+        return self.full_name
+
+    @name.setter
+    def name(self, value: str) -> None:
+        self.full_name = value
+
+    @property
+    def whatsapp(self):
+        return self.phone
+
+    @whatsapp.setter
+    def whatsapp(self, value) -> None:
+        self.phone = value
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
@@ -391,3 +408,6 @@ class GroupOrderItem(db.Model):
     note = db.Column(db.String(255), nullable=True)
     image_url = db.Column(db.String(500), nullable=True)
     subtotal = db.Column(db.Integer, nullable=False)
+
+
+Merchant = Stall

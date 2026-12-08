@@ -4,24 +4,44 @@
 {% block content %}
 <div class="px-4 py-8 bg-white">
   <div class="space-y-6">
-    <!-- Pure Warm Latte Typography Logo -->
+    <!-- Brand Typography Logo -->
     <div class="text-center space-y-1.5">
       <div class="font-display text-3xl font-extrabold tracking-tight">
         <span style="color:#191919">Can</span><span style="color:#FF3008">Chill</span>
       </div>
       <h1 class="font-display text-lg font-extrabold text-[#191919] pt-1">{{ t('login_title') }}</h1>
-      <p class="text-xs text-[#606060]">{{ t('login_sub') }}</p>
+      <p class="text-xs text-[#606060]">Masuk dengan Email atau Username untuk Mahasiswa &amp; Penjual Stan.</p>
     </div>
 
-    <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" class="space-y-3.5">
+    <form method="post" action="{{ url_for('auth.login', next=next_url|default(request.args.get('next', ''))) }}" class="space-y-3.5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      {% endif %}
+
       <div>
-        <label for="login-email" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('email') }}</label>
-        <input id="login-email" name="email" type="email" required value="{{ email|default('') }}" placeholder="nama@ui.ac.id" class="cc-input" />
+        <label for="login-identifier" class="block text-xs font-bold text-[#191919] mb-1.5">Email atau Username</label>
+        <input id="login-identifier" name="identifier" type="text" required autocomplete="username"
+          value="{{ identifier|default(email|default('')) }}" placeholder="nama@ui.ac.id atau username" class="cc-input" />
       </div>
 
       <div>
         <label for="login-password" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('password') }}</label>
-        <input id="login-password" name="password" type="password" required placeholder="{{ t('password_placeholder') }}" class="cc-input" />
+        <div class="relative">
+          <input id="login-password" name="password" type="password" required autocomplete="current-password"
+            placeholder="{{ t('password_placeholder') }}" class="cc-input pr-12" />
+          <button type="button" onclick="togglePass('login-password', this)"
+            aria-label="Tampilkan atau sembunyikan password"
+            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-[#606060] hover:text-[#191919] hover:bg-[#FFF0ED] flex items-center justify-center transition">
+            <svg class="w-4 h-4 eye-open" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <svg class="w-4 h-4 eye-closed hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <button type="submit" class="w-full cc-btn-primary">
@@ -41,13 +61,27 @@
         {{ t('sso_ui_btn') }} (Simulasi Localhost)
       </a>
       <a href="{{ url_for('auth.login_sso') }}"
-         class="w-full cc-btn-outline text-xs text-[#606060]">
-        CAS SSO UI Resmi (sso.ui.ac.id)
+         class="w-full min-h-[44px] h-[46px] rounded-xl border border-[#FACC15] bg-white hover:bg-[#FFFDF2] overflow-hidden flex items-stretch transition group"
+         aria-label="Masuk dengan SSO UI (Single Sign On Universitas Indonesia)">
+        <span class="px-3.5 bg-[#FFFDE7] border-r border-[#FEF08A] flex items-center justify-center shrink-0">
+          <img src="{{ url_for('static', filename='images/logo_ui_makara.png') }}" alt="Logo Universitas Indonesia" width="26" height="28" class="w-[26px] h-[28px] object-contain" />
+        </span>
+        <span class="flex-1 px-3 flex items-center justify-center gap-2 min-w-0">
+          <span class="font-display text-sm font-extrabold tracking-tight leading-none">
+            <span class="text-[#EAB308]">SSO</span> <span class="text-[#191919]">UI</span>
+          </span>
+          <span class="text-[11px] font-semibold text-[#606060] truncate">Single Sign On</span>
+        </span>
+        <span class="px-3 bg-[#FDE047] group-hover:bg-[#FACC15] text-[#191919] flex items-center justify-center shrink-0 transition" aria-hidden="true">
+          <svg class="w-4 h-4 text-[#B45309]" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+          </svg>
+        </span>
       </a>
     </div>
 
     <div class="flex items-center justify-between text-xs text-[#606060] pt-1">
-      <span>{{ t('no_account') }} <a href="{{ url_for('auth.signup') }}" class="text-[#EB1700] font-bold hover:underline">{{ t('register_customer') }}</a></span>
+      <span>{{ t('no_account') }} <a href="{{ url_for('auth.register') }}" class="text-[#EB1700] font-bold hover:underline">Daftar Akun</a></span>
       <a href="{{ url_for('auth.merchant_login') }}" class="text-[#191919] font-bold hover:text-[#EB1700]">{{ t('merchant_login_link') }}</a>
     </div>
 
@@ -58,17 +92,20 @@
         <span class="text-[11px] text-[#606060]">Pass: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-[#EBEBEB] text-[#191919]">password123</code></span>
       </div>
 
-      <button type="button" onclick="fillLogin('mahasiswa@kantin.com', 'password123')"
+      <button type="button" onclick="fillLogin('mahasiswa', 'password123')"
         class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#FF3008] text-xs flex items-center justify-between transition">
-        <span class="truncate font-bold text-[#191919]">mahasiswa@kantin.com</span>
+        <div class="truncate">
+          <span class="font-bold text-[#191919] block truncate">@mahasiswa</span>
+          <span class="text-[11px] text-[#606060]">mahasiswa@kantin.com &bull; Pembeli</span>
+        </div>
         <span class="text-[#EB1700] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
       </button>
 
       <div class="space-y-1.5">
         {% for m in demo_merchants %}
-        <button type="button" onclick="fillLogin('{{ m.email }}', '{{ m.password }}')"
+        <button type="button" onclick="fillLogin('{{ m.username or m.email }}', '{{ m.password }}')"
           class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#FF3008] text-[11px] flex items-center justify-between transition">
-          <span class="truncate text-[#606060]"><strong class="text-[#191919]">{{ m.email }}</strong> &bull; {{ m.stall.name }}</span>
+          <span class="truncate text-[#606060]"><strong class="text-[#191919]">@{{ m.username or m.email.split('@')[0] }}</strong> &bull; {{ m.stall.name }}</span>
           <span class="text-[#EB1700] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
         </button>
         {% endfor %}
@@ -80,10 +117,23 @@
 
 {% block scripts %}
 <script>
-  function fillLogin(email, password) {
-    document.getElementById('login-email').value = email;
+  function togglePass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    const openIcon = btn.querySelector('.eye-open');
+    const closedIcon = btn.querySelector('.eye-closed');
+    if (openIcon && closedIcon) {
+      openIcon.classList.toggle('hidden', show);
+      closedIcon.classList.toggle('hidden', !show);
+    }
+  }
+
+  function fillLogin(identifier, password) {
+    document.getElementById('login-identifier').value = identifier;
     document.getElementById('login-password').value = password;
-    showToast('{{ t("login_now") }}: ' + email, 'info');
+    showToast('{{ t("login_now") }}: ' + identifier, 'info');
   }
 </script>
 {% endblock %}

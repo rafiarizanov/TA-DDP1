@@ -1,6 +1,7 @@
 from datetime import timedelta
 import gzip
 import os
+import re
 import secrets
 import socket
 from flask import Flask, session, request, abort, jsonify, send_from_directory
@@ -65,6 +66,7 @@ def create_app():
             token = (
                 request.form.get("csrf_token")
                 or request.headers.get("X-CSRFToken")
+                or request.headers.get("X-CSRF-Token")
                 or (request.get_json(silent=True) or {}).get("csrf_token")
             )
             if not token or token != session.get("csrf_token"):
@@ -158,13 +160,99 @@ def _ensure_schema():
             row[1]
             for row in db.session.execute(text("PRAGMA table_info(users)")).fetchall()
         }
-        if "has_local_password" not in user_cols:
+        needs_user_rebuild = (
+            "full_name" not in user_cols
+            or "username" not in user_cols
+            or "phone" not in user_cols
+            or "name" in user_cols
+        )
+        if needs_user_rebuild and user_cols:
+            db.session.execute(text("PRAGMA foreign_keys = OFF"))
+            name_expr = "full_name" if "full_name" in user_cols else "name"
+            phone_expr = "phone" if "phone" in user_cols else ("whatsapp" if "whatsapp" in user_cols else "NULL")
+            username_expr = "username" if "username" in user_cols else "NULL"
+            hlp_expr = "has_local_password" if "has_local_password" in user_cols else "1"
+            npm_expr = "npm" if "npm" in user_cols else "NULL"
+            org_expr = "fakultas_org" if "fakultas_org" in user_cols else "NULL"
+            loc_expr = "default_location" if "default_location" in user_cols else "'Gedung Baru Fasilkom UI'"
+            rows = db.session.execute(
+                text(
+                    f"SELECT id, {name_expr}, {username_expr}, email, password_hash, {hlp_expr}, {phone_expr}, {npm_expr}, {org_expr}, role, {loc_expr}, created_at FROM users"
+                )
+            ).fetchall()
+
+            db.session.execute(text("DROP TABLE IF EXISTS users_new"))
             db.session.execute(
                 text(
-                    "ALTER TABLE users ADD COLUMN has_local_password BOOLEAN NOT NULL DEFAULT 1"
+                    """
+                    CREATE TABLE users_new (
+                        id INTEGER PRIMARY KEY,
+                        full_name VARCHAR(120) NOT NULL,
+                        username VARCHAR(80) NOT NULL UNIQUE,
+                        email VARCHAR(120) NOT NULL UNIQUE,
+                        password_hash VARCHAR(256) NOT NULL,
+                        has_local_password BOOLEAN NOT NULL DEFAULT 1,
+                        phone VARCHAR(30),
+                        npm VARCHAR(30),
+                        fakultas_org VARCHAR(100),
+                        role VARCHAR(20) NOT NULL DEFAULT 'customer',
+                        default_location VARCHAR(140) NOT NULL DEFAULT 'Gedung Baru Fasilkom UI',
+                        created_at DATETIME
+                    )
+                    """
                 )
             )
+            used_usernames = set()
+            for r in rows:
+                uid, full_name, uname, email, pw_hash, hlp, phone, npm, org, role, loc, created_at = r
+                base_u = (uname or (email or f"user{uid}").split("@")[0]).strip().lower()
+                base_u = re.sub(r"[^a-z0-9._]", "", base_u) or f"user{uid}"
+                cand = base_u[:70]
+                if cand in used_usernames:
+                    cand = f"{cand}_{uid}"
+                used_usernames.add(cand)
+                db.session.execute(
+                    text(
+                        """
+                        INSERT INTO users_new (id, full_name, username, email, password_hash, has_local_password, phone, npm, fakultas_org, role, default_location, created_at)
+                        VALUES (:id, :full_name, :username, :email, :password_hash, :has_local_password, :phone, :npm, :fakultas_org, :role, :default_location, :created_at)
+                        """
+                    ),
+                    {
+                        "id": uid,
+                        "full_name": (full_name or cand)[:120],
+                        "username": cand,
+                        "email": (email or f"{cand}@kantin.com").strip().lower(),
+                        "password_hash": pw_hash,
+                        "has_local_password": 1 if hlp is None else int(bool(hlp)),
+                        "phone": phone,
+                        "npm": npm,
+                        "fakultas_org": org,
+                        "role": role if role in ("customer", "merchant") else "customer",
+                        "default_location": loc or "Gedung Baru Fasilkom UI",
+                        "created_at": created_at,
+                    },
+                )
+            db.session.execute(text("DROP TABLE users"))
+            db.session.execute(text("ALTER TABLE users_new RENAME TO users"))
+            db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username)"))
+            db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email)"))
+            db.session.execute(text("CREATE INDEX IF NOT EXISTS ix_users_npm ON users (npm)"))
+            db.session.execute(text("PRAGMA foreign_keys = ON"))
             db.session.commit()
+            user_cols = {
+                row[1]
+                for row in db.session.execute(text("PRAGMA table_info(users)")).fetchall()
+            }
+
+        for col_name, col_def in [
+            ("has_local_password", "BOOLEAN NOT NULL DEFAULT 1"),
+            ("npm", "VARCHAR(30)"),
+            ("fakultas_org", "VARCHAR(100)"),
+        ]:
+            if col_name not in user_cols:
+                db.session.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}"))
+                db.session.commit()
 
         order_cols = {
             row[1]

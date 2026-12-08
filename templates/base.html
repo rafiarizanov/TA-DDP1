@@ -172,11 +172,11 @@
         <span class="cc-nav-label">Pesanan</span>
       </a>
 
-      <a href="{{ url_for('customer.profile') if current_user else url_for('auth.login') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] else '' }}" {% if request.endpoint in ['customer.profile', 'auth.login', 'auth.signup'] %}aria-current="page"{% endif %}>
+      <a href="{{ url_for('customer.profile') if current_user else url_for('auth.login') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.profile', 'auth.login', 'auth.register', 'auth.signup'] else '' }}" {% if request.endpoint in ['customer.profile', 'auth.login', 'auth.register', 'auth.signup'] %}aria-current="page"{% endif %}>
         <span class="cc-nav-icon-wrap">
           {% if current_user %}
             <span class="w-6 h-6 rounded-full bg-[#FF3008] text-white text-[11px] font-extrabold flex items-center justify-center {{ 'ring-2 ring-[#191919] ring-offset-1' if request.endpoint == 'customer.profile' else '' }}">
-              {{ current_user.name[0]|upper }}
+              {{ current_user.full_name[0]|upper }}
             </span>
           {% else %}
             <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

@@ -6,25 +6,29 @@
   <!-- Clean Profile Header -->
   <section class="flex items-center gap-3.5 pb-4 border-b border-[#EBEBEB]">
     <div class="w-14 h-14 rounded-full bg-[#FF3008] text-white font-display font-extrabold text-xl flex items-center justify-center shrink-0">
-      {{ user.name[0]|upper }}
+      {{ user.full_name[0]|upper }}
     </div>
     <div class="min-w-0">
-      <h1 class="font-display text-lg font-extrabold text-[#191919] truncate">{{ user.name }}</h1>
-      <p class="text-xs text-[#606060] truncate">{{ user.email }}</p>
+      <h1 class="font-display text-lg font-extrabold text-[#191919] truncate">{{ user.full_name }}</h1>
+      <p class="text-xs text-[#606060] truncate">@{{ user.username }} &bull; {{ user.email }}</p>
+      {% if user.npm %}
+      <p class="text-[11px] text-[#EB1700] font-semibold truncate mt-0.5">NPM {{ user.npm }}{% if user.fakultas_org %} &bull; {{ user.fakultas_org }}{% endif %}</p>
+      {% endif %}
     </div>
   </section>
 
   <!-- Profile Details Form (Name & WhatsApp only) -->
   <form method="post" action="{{ url_for('customer.profile') }}" class="cc-card p-4 space-y-3.5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
     <h2 class="font-display text-sm font-extrabold text-[#191919]">{{ t('my_profile') }}</h2>
     <div>
       <label for="profile-name" class="block text-xs font-bold text-[#191919] mb-1">{{ t('full_name') }}</label>
-      <input id="profile-name" name="name" type="text" required value="{{ user.name }}" class="cc-input" />
+      <input id="profile-name" name="full_name" type="text" required value="{{ user.full_name }}" class="cc-input" />
     </div>
 
     <div>
       <label for="profile-wa" class="block text-xs font-bold text-[#191919] mb-1">{{ t('whatsapp_number') }}</label>
-      <input id="profile-wa" name="whatsapp" type="text" required value="{{ user.whatsapp or '' }}" placeholder="0812xxxxxxxx" class="cc-input" />
+      <input id="profile-wa" name="phone" type="text" value="{{ user.phone or '' }}" placeholder="0812xxxxxxxx" class="cc-input" />
     </div>
 
     <button type="submit" class="w-full cc-btn-primary">

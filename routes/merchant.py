@@ -8,6 +8,8 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from models import db, MenuItem, Order, ORDER_STATUSES, wib_now
 from utils import (
     merchant_required,
+    merchant_account_required,
+    create_stall_for_merchant,
     get_current_user,
     NEXT_STATUS_MAP,
     NEXT_ACTION_LABEL,
@@ -15,6 +17,47 @@ from utils import (
 )
 
 merchant_bp = Blueprint("merchant", __name__, url_prefix="/merchant")
+
+
+@merchant_bp.route("/setup", methods=["GET", "POST"])
+@merchant_account_required
+def setup_store():
+    user = get_current_user()
+    if user.stall:
+        return redirect(url_for("merchant.dashboard"))
+
+    if request.method == "POST":
+        stall_name = request.form.get("stall_name", "").strip()
+        category = request.form.get("category", "Makanan & Minuman").strip()
+        description = request.form.get("description", "").strip()
+        open_time = request.form.get("open_time", "07:30").strip() or "07:30"
+        close_time = request.form.get("close_time", "17:00").strip() or "17:00"
+        accept_dine_in = request.form.get("accept_dine_in") in ("on", "true", "1", "yes")
+        accept_takeaway = request.form.get("accept_takeaway") in ("on", "true", "1", "yes")
+        accept_delivery = request.form.get("accept_delivery") in ("on", "true", "1", "yes")
+
+        if not stall_name:
+            flash("Nama stan kantin wajib diisi.", "danger")
+            return render_template("merchant/setup_store.html", user=user)
+
+        if not (accept_dine_in or accept_takeaway or accept_delivery):
+            accept_takeaway = True
+
+        stall = create_stall_for_merchant(
+            user=user,
+            stall_name=stall_name,
+            category=category,
+            description=description or "Stan kuliner pilihan di Kantin Fasilkom UI.",
+            open_time=open_time,
+            close_time=close_time,
+            accept_dine_in=accept_dine_in,
+            accept_takeaway=accept_takeaway,
+            accept_delivery=accept_delivery,
+        )
+        flash(f"Stan '{stall.name}' berhasil dibuat! Mulai tambahkan menu Anda.", "success")
+        return redirect(url_for("merchant.dashboard"))
+
+    return render_template("merchant/setup_store.html", user=user)
 
 
 @merchant_bp.route("/dashboard")

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Setup Stan Kantin - CanChill{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 bg-white space-y-5">
+  <div class="space-y-1 pb-3 border-b border-[#EBEBEB]">
+    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700] text-[10px] font-extrabold">
+      LANGKAH PERTAMA PENJUAL
+    </span>
+    <h1 class="font-display text-lg font-extrabold text-[#191919]">Lengkapi Profil Stan Kantin</h1>
+    <p class="text-xs text-[#606060]">
+      Halo <strong class="text-[#191919]">{{ user.full_name }}</strong>, buat stan kantin Anda terlebih dahulu untuk mulai menerima pesanan.
+    </p>
+  </div>
+
+  <form method="post" action="{{ url_for('merchant.setup_store') }}" class="cc-card p-4 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+    <div>
+      <label for="setup-stall-name" class="block text-xs font-bold text-[#191919] mb-1.5">Nama Stan Kantin</label>
+      <input id="setup-stall-name" name="stall_name" type="text" required maxlength="120"
+        placeholder="Contoh: Warung Nasi Uduk Fasilkom" class="cc-input" />
+    </div>
+
+    <div>
+      <label for="setup-category" class="block text-xs font-bold text-[#191919] mb-1.5">Kategori Utama</label>
+      <input id="setup-category" name="category" type="text" value="Makanan & Minuman" maxlength="80" class="cc-input" />
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="setup-open" class="block text-xs font-bold text-[#191919] mb-1.5">Jam Buka (WIB)</label>
+        <input id="setup-open" name="open_time" type="time" value="07:30" required class="cc-input font-mono font-bold" />
+      </div>
+      <div>
+        <label for="setup-close" class="block text-xs font-bold text-[#191919] mb-1.5">Jam Tutup (WIB)</label>
+        <input id="setup-close" name="close_time" type="time" value="17:00" required class="cc-input font-mono font-bold" />
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <span class="block text-xs font-bold text-[#191919]">Opsi Layanan yang Diterima</span>
+      <div class="grid grid-cols-3 gap-2">
+        <label class="min-h-[44px] px-2.5 py-2 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] has-[:checked]:border-[#FF3008] has-[:checked]:bg-[#FFF0ED] flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-[#191919]">
+          <input type="checkbox" name="accept_dine_in" checked class="accent-[#FF3008]" />
+          <span>Dine-in</span>
+        </label>
+        <label class="min-h-[44px] px-2.5 py-2 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] has-[:checked]:border-[#FF3008] has-[:checked]:bg-[#FFF0ED] flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-[#191919]">
+          <input type="checkbox" name="accept_takeaway" checked class="accent-[#FF3008]" />
+          <span>Takeaway</span>
+        </label>
+        <label class="min-h-[44px] px-2.5 py-2 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] has-[:checked]:border-[#FF3008] has-[:checked]:bg-[#FFF0ED] flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-[#191919]">
+          <input type="checkbox" name="accept_delivery" class="accent-[#FF3008]" />
+          <span>Delivery</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <label for="setup-desc" class="block text-xs font-bold text-[#191919] mb-1.5">Deskripsi Singkat</label>
+      <textarea id="setup-desc" name="description" rows="2" placeholder="Menu andalan, bahan segar, harga mahasiswa..." class="cc-input"></textarea>
+    </div>
+
+    <button type="submit" class="w-full cc-btn-primary">
+      Buka Stan &amp; Masuk Dashboard
+    </button>
+  </form>
+
+  <div class="text-center">
+    <a href="{{ url_for('auth.logout') }}" class="text-xs font-bold text-[#606060] hover:text-[#191919]">
+      Keluar dari Akun
+    </a>
+  </div>
+</div>
+{% endblock %}

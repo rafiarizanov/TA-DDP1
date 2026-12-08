@@ -34,6 +34,7 @@ from models import (
     wib_now,
 )
 from utils import (
+    login_required,
     customer_required,
     get_current_user,
     get_cart,
@@ -224,8 +225,8 @@ def _build_stall_cards(all_stalls, selected_category="semua", search_query=""):
     return cards
 
 
-@customer_bp.route("/")
 @customer_bp.route("/welcome")
+@customer_bp.route("/")
 def welcome():
     all_stalls = Stall.query.order_by(Stall.stall_code.asc(), Stall.id.asc()).all()
     stall_cards = _build_stall_cards(all_stalls, selected_category="semua", search_query="")
@@ -338,7 +339,12 @@ def stall_detail(slug):
 
 
 @customer_bp.route("/cart")
+@login_required
 def cart_page():
+    user = get_current_user()
+    if user and user.role == "merchant":
+        flash("Anda sedang login sebagai Penjual Stan. Gunakan akun Mahasiswa untuk membuka keranjang.", "warning")
+        return redirect(url_for("merchant.dashboard" if user.stall else "merchant.setup_store"))
     cart = get_cart()
     active_tab = (request.args.get("tab") or "cart").strip().lower()
     if active_tab not in ("cart", "reorder"):
@@ -1509,19 +1515,19 @@ def submit_review(order_code):
 def profile():
     user = get_current_user()
     if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        whatsapp = request.form.get("whatsapp", "").strip()
+        full_name = (request.form.get("full_name") or request.form.get("name") or "").strip()
+        phone = (request.form.get("phone") or request.form.get("whatsapp") or "").strip()
         default_location = request.form.get("default_location", "").strip()
 
-        if not name or not whatsapp:
-            flash("Nama dan nomor WhatsApp tidak boleh kosong.", "danger")
+        if not full_name:
+            flash("Nama lengkap tidak boleh kosong.", "danger")
         else:
-            user.name = name
-            user.whatsapp = whatsapp
+            user.full_name = full_name[:120]
+            user.phone = phone[:30] if phone else None
             if default_location:
                 user.default_location = default_location[:140]
             db.session.commit()
-            session["user_name"] = user.name
+            session["user_name"] = user.full_name
             flash("Profil berhasil diperbarui.", "success")
         return redirect(url_for("customer.profile"))
 

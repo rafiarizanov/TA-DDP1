@@ -4,6 +4,7 @@ from models import db, User, Stall, MenuItem
 DEMO_MERCHANTS = [
     {
         "email": "penjual1@kantin.com",
+        "username": "penjual1",
         "password": "password123",
         "name": "Bu Sari (Gerai A)",
         "whatsapp": "081234567001",
@@ -98,6 +99,7 @@ DEMO_MERCHANTS = [
     },
     {
         "email": "penjual2@kantin.com",
+        "username": "penjual2",
         "password": "password123",
         "name": "Mas Joko (Gerai B)",
         "whatsapp": "081234567002",
@@ -192,6 +194,7 @@ DEMO_MERCHANTS = [
     },
     {
         "email": "penjual3@kantin.com",
+        "username": "penjual3",
         "password": "password123",
         "name": "Mas Hendra (Gerai C)",
         "whatsapp": "081234567003",
@@ -286,6 +289,7 @@ DEMO_MERCHANTS = [
     },
     {
         "email": "penjual4@kantin.com",
+        "username": "penjual4",
         "password": "password123",
         "name": "Kak Dimas (Gerai D)",
         "whatsapp": "081234567004",
@@ -380,6 +384,7 @@ DEMO_MERCHANTS = [
     },
     {
         "email": "penjual5@kantin.com",
+        "username": "penjual5",
         "password": "password123",
         "name": "Mbak Nia (Gerai E)",
         "whatsapp": "081234567005",
@@ -481,9 +486,10 @@ def seed_database():
         return
 
     demo_customer = User(
-        name="Rafi Mahasiswa UI",
+        full_name="Rafi Mahasiswa UI",
+        username="mahasiswa",
         email="mahasiswa@kantin.com",
-        whatsapp="081299887766",
+        phone="081299887766",
         npm="2206012345",
         fakultas_org="01.00.12.01 (Fasilkom UI)",
         role="customer",
@@ -492,11 +498,12 @@ def seed_database():
     demo_customer.set_password("password123")
     db.session.add(demo_customer)
 
-    for merchant_data in DEMO_MERCHANTS:
+    for idx, merchant_data in enumerate(DEMO_MERCHANTS, start=1):
         merchant = User(
-            name=merchant_data["name"],
+            full_name=merchant_data["name"],
+            username=merchant_data.get("username") or f"penjual{idx}",
             email=merchant_data["email"],
-            whatsapp=merchant_data["whatsapp"],
+            phone=merchant_data["whatsapp"],
             role="merchant",
             default_location="Kantin Fasilkom UI",
         )

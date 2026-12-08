@@ -1,3 +1,4 @@
+import re
 import secrets
 from cas import CASClient
 from flask import (
@@ -8,17 +9,24 @@ from flask import (
     url_for,
     flash,
     session,
-    current_app,
-    abort,
 )
+from sqlalchemy import or_
 from models import db, User
 from seed import DEMO_MERCHANTS
-from utils import get_current_user
+from utils import (
+    get_current_user,
+    login_user,
+    logout_user,
+    is_safe_next_url,
+    create_stall_for_merchant,
+)
 from translations import SUPPORTED_LANGS, get_lang
 
 auth_bp = Blueprint("auth", __name__)
 
 CAS_SERVER_URL = "https://sso.ui.ac.id/cas2/"
+USERNAME_RE = re.compile(r"^[a-z0-9._]{3,40}$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 DUMMY_SSO_USERS = [
     {
@@ -42,13 +50,14 @@ DUMMY_SSO_USERS = [
 ]
 
 
-def _login_user(user: User):
-    session["user_id"] = user.id
-    session["user_role"] = user.role
-    session["user_name"] = user.name
+def _redirect_for_user(user: User, next_url: str = None):
     if user.role == "merchant":
-        session.pop("cart", None)
-    session.modified = True
+        if not user.stall:
+            return redirect(url_for("merchant.setup_store"))
+        return redirect(url_for("merchant.dashboard"))
+    if is_safe_next_url(next_url):
+        return redirect(next_url)
+    return redirect(url_for("customer.welcome"))
 
 
 def _extract_attr(attributes: dict, key: str, default: str = "") -> str:
@@ -67,6 +76,18 @@ def _build_cas_client():
     )
 
 
+def _unique_username_from_cas(raw_username: str) -> str:
+    base = re.sub(r"[^a-z0-9._]", "", (raw_username or "").strip().lower())
+    if len(base) < 3:
+        base = f"ui.{base or 'user'}"
+    cand = base[:40]
+    suffix = 1
+    while User.query.filter_by(username=cand).first():
+        suffix += 1
+        cand = f"{base[:34]}_{suffix}"
+    return cand
+
+
 @auth_bp.route("/set-lang/<lang_code>")
 def set_language(lang_code):
     if lang_code in SUPPORTED_LANGS:
@@ -80,47 +101,222 @@ def set_language(lang_code):
     return redirect(url_for("customer.welcome"))
 
 
+@auth_bp.route("/register", methods=["GET", "POST"])
+def register():
+    current = get_current_user()
+    if current:
+        return _redirect_for_user(current)
+
+    if request.method == "POST":
+        full_name = (request.form.get("full_name") or request.form.get("name") or "").strip()
+        username = (request.form.get("username") or "").strip().lower()
+        email = (request.form.get("email") or "").strip().lower()
+        phone = (request.form.get("phone") or request.form.get("whatsapp") or "").strip()
+        role = (request.form.get("role") or "customer").strip().lower()
+        stall_name = (request.form.get("stall_name") or "").strip()
+        password = request.form.get("password") or ""
+        confirm_password = request.form.get("confirm_password") or ""
+
+        if role not in ("customer", "merchant"):
+            role = "customer"
+
+        form_data = {
+            "full_name": full_name,
+            "username": username,
+            "email": email,
+            "phone": phone,
+            "role": role,
+            "stall_name": stall_name,
+        }
+
+        if not full_name or not username or not email or not password:
+            flash("Nama lengkap, username, email, dan password wajib diisi.", "danger")
+            return render_template("auth/register.html", form_data=form_data)
+
+        if not USERNAME_RE.match(username):
+            flash(
+                "Username harus 3-40 karakter (huruf kecil, angka, titik, atau garis bawah).",
+                "danger",
+            )
+            return render_template("auth/register.html", form_data=form_data)
+
+        if not EMAIL_RE.match(email):
+            flash("Format alamat email tidak valid.", "danger")
+            return render_template("auth/register.html", form_data=form_data)
+
+        if len(password) < 6:
+            flash("Password minimal 6 karakter.", "danger")
+            return render_template("auth/register.html", form_data=form_data)
+
+        if password != confirm_password:
+            flash("Konfirmasi password tidak cocok.", "danger")
+            return render_template("auth/register.html", form_data=form_data)
+
+        if User.query.filter_by(username=username).first():
+            flash("Username sudah digunakan. Silakan pilih username lain.", "warning")
+            return render_template("auth/register.html", form_data=form_data)
+
+        if User.query.filter_by(email=email).first():
+            flash("Email sudah terdaftar. Silakan login atau gunakan email lain.", "warning")
+            return render_template("auth/register.html", form_data=form_data)
+
+        user = User(
+            full_name=full_name[:120],
+            username=username,
+            email=email,
+            phone=phone[:30] if phone else None,
+            role=role,
+            has_local_password=True,
+            default_location=(
+                "Kantin Fasilkom UI" if role == "merchant" else "Gedung Baru Fasilkom UI"
+            ),
+        )
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+
+        if role == "merchant" and stall_name:
+            create_stall_for_merchant(user, stall_name)
+
+        login_user(user)
+        if role == "merchant":
+            if user.stall:
+                flash(
+                    f"Akun penjual dan stan '{user.stall.name}' berhasil dibuat!",
+                    "success",
+                )
+                return redirect(url_for("merchant.dashboard"))
+            flash(
+                "Akun penjual berhasil dibuat! Lengkapi informasi stan kantin Anda terlebih dahulu.",
+                "success",
+            )
+            return redirect(url_for("merchant.setup_store"))
+
+        flash(f"Selamat datang di CanChill, {user.full_name}!", "success")
+        return redirect(url_for("customer.welcome"))
+
+    initial_role = (request.args.get("role") or "customer").strip().lower()
+    if initial_role not in ("customer", "merchant"):
+        initial_role = "customer"
+    return render_template("auth/register.html", form_data={"role": initial_role})
+
+
+@auth_bp.route("/signup", methods=["GET", "POST"])
+def signup():
+    """Compatibility alias directing to /register."""
+    if request.method == "POST":
+        return register()
+    return redirect(url_for("auth.register", role=request.args.get("role", "customer")))
+
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     current = get_current_user()
     if current:
-        if current.role == "merchant":
-            return redirect(url_for("merchant.dashboard"))
-        return redirect(url_for("customer.catalog"))
+        return _redirect_for_user(current)
+
+    next_url = request.form.get("next") or request.args.get("next") or ""
 
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        next_url = request.form.get("next") or request.args.get("next")
+        identifier = (
+            request.form.get("identifier")
+            or request.form.get("email")
+            or request.form.get("username")
+            or ""
+        ).strip().lower()
+        password = request.form.get("password") or ""
 
-        user = User.query.filter_by(email=email).first()
-        if not user or not user.check_password(password):
+        if not identifier or not password:
             flash(
-                "Invalid email or password."
+                "Email/username and password are required."
                 if get_lang() == "en"
-                else "Email atau password salah.",
+                else "Email/username dan password wajib diisi.",
                 "danger",
             )
             return render_template(
                 "auth/login.html",
                 demo_merchants=DEMO_MERCHANTS,
-                email=email,
+                identifier=identifier,
+                email=identifier,
+                next_url=next_url,
             )
 
-        _login_user(user)
+        user = User.query.filter(
+            or_(User.email == identifier, User.username == identifier)
+        ).first()
+        if not user or not user.check_password(password):
+            flash(
+                "Invalid email/username or password."
+                if get_lang() == "en"
+                else "Email/username atau password salah.",
+                "danger",
+            )
+            return render_template(
+                "auth/login.html",
+                demo_merchants=DEMO_MERCHANTS,
+                identifier=identifier,
+                email=identifier,
+                next_url=next_url,
+            )
+
+        login_user(user)
         flash(
-            f"Welcome back, {user.name}!"
+            f"Welcome back, {user.full_name}!"
             if get_lang() == "en"
-            else f"Selamat datang kembali, {user.name}!",
+            else f"Selamat datang kembali, {user.full_name}!",
             "success",
         )
-        if user.role == "merchant":
-            return redirect(url_for("merchant.dashboard"))
-        if next_url and next_url.startswith("/") and not next_url.startswith("//"):
-            return redirect(next_url)
-        return redirect(url_for("customer.catalog"))
+        return _redirect_for_user(user, next_url=next_url)
 
-    return render_template("auth/login.html", demo_merchants=DEMO_MERCHANTS)
+    return render_template(
+        "auth/login.html",
+        demo_merchants=DEMO_MERCHANTS,
+        identifier="",
+        email="",
+        next_url=next_url,
+    )
+
+
+@auth_bp.route("/merchant/login", methods=["GET", "POST"])
+def merchant_login():
+    current = get_current_user()
+    if current and current.role == "merchant":
+        return _redirect_for_user(current)
+
+    if request.method == "POST":
+        identifier = (
+            request.form.get("identifier")
+            or request.form.get("email")
+            or request.form.get("username")
+            or ""
+        ).strip().lower()
+        password = request.form.get("password") or ""
+        user = User.query.filter(
+            User.role == "merchant",
+            or_(User.email == identifier, User.username == identifier),
+        ).first()
+
+        if not user or not user.check_password(password):
+            flash(
+                "Email/username penjual atau password salah."
+                if get_lang() == "id"
+                else "Invalid merchant credentials.",
+                "danger",
+            )
+            return render_template(
+                "auth/merchant_login.html",
+                demo_merchants=DEMO_MERCHANTS,
+                email=identifier,
+            )
+
+        login_user(user)
+        if not user.stall:
+            flash("Lengkapi profil stan kantin Anda terlebih dahulu.", "info")
+            return redirect(url_for("merchant.setup_store"))
+        flash(f"Login berhasil! Mengelola gerai {user.stall.name}.", "success")
+        return redirect(url_for("merchant.dashboard"))
+
+    return render_template("auth/merchant_login.html", demo_merchants=DEMO_MERCHANTS)
 
 
 @auth_bp.route("/login-sso")
@@ -178,7 +374,7 @@ def login_sso():
         user = User.query.filter_by(email=sso_email).first()
 
     if user:
-        user.name = nama or user.name
+        user.full_name = (nama or user.full_name)[:120]
         if npm:
             user.npm = npm
         if kd_org:
@@ -186,7 +382,8 @@ def login_sso():
         user.role = "customer"
     else:
         user = User(
-            name=nama or cas_username,
+            full_name=(nama or cas_username)[:120],
+            username=_unique_username_from_cas(cas_username),
             email=sso_email,
             npm=npm or None,
             fakultas_org=kd_org or None,
@@ -198,18 +395,18 @@ def login_sso():
         db.session.add(user)
 
     db.session.commit()
-    _login_user(user)
+    login_user(user)
     session["sso_logged_in"] = True
     session["sso_is_mock"] = is_mock
     session.modified = True
 
     flash(
-        f"Login SSO UI berhasil! Selamat datang, {user.name} (NPM: {user.npm or '-'})"
+        f"Login SSO UI berhasil! Selamat datang, {user.full_name} (NPM: {user.npm or '-'})"
         if get_lang() == "id"
-        else f"SSO UI login successful! Welcome, {user.name} (NPM: {user.npm or '-'})",
+        else f"SSO UI login successful! Welcome, {user.full_name} (NPM: {user.npm or '-'})",
         "success",
     )
-    return redirect(url_for("customer.catalog"))
+    return redirect(url_for("customer.welcome"))
 
 
 @auth_bp.route("/logout-sso")
@@ -217,15 +414,13 @@ def logout_sso():
     lang = get_lang()
     was_sso = session.get("sso_logged_in", False)
     is_mock = session.get("sso_is_mock", False)
-    session.clear()
-    session["lang"] = lang
-    session.modified = True
+    logout_user()
 
     if was_sso and not is_mock:
         cas_client = _build_cas_client()
         return redirect(
             cas_client.get_logout_url(
-                redirect_url=url_for("customer.welcome", _external=True)
+                redirect_url=url_for("auth.login", _external=True)
             )
         )
 
@@ -235,7 +430,7 @@ def logout_sso():
         else "You have signed out from your SSO UI session.",
         "info",
     )
-    return redirect(url_for("customer.welcome"))
+    return redirect(url_for("auth.login"))
 
 
 @auth_bp.route("/mock-sso-ui", methods=["GET", "POST"])
@@ -260,102 +455,16 @@ def mock_sso_ui():
     return render_template("auth/mock_sso_ui.html", dummy_users=DUMMY_SSO_USERS)
 
 
-@auth_bp.route("/signup", methods=["GET", "POST"])
-def signup():
-    current = get_current_user()
-    if current:
-        return redirect(url_for("customer.catalog"))
-
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
-        whatsapp = request.form.get("whatsapp", "").strip()
-        password = request.form.get("password", "")
-        confirm_password = request.form.get("confirm_password", "")
-
-        form_data = {
-            "name": name,
-            "email": email,
-            "whatsapp": whatsapp,
-        }
-
-        if not name or not email or not whatsapp or not password:
-            flash("Semua kolom wajib diisi.", "danger")
-            return render_template("auth/signup.html", form_data=form_data)
-
-        if len(password) < 6:
-            flash("Password minimal 6 karakter.", "danger")
-            return render_template("auth/signup.html", form_data=form_data)
-
-        if password != confirm_password:
-            flash("Konfirmasi password tidak cocok.", "danger")
-            return render_template("auth/signup.html", form_data=form_data)
-
-        if User.query.filter_by(email=email).first():
-            flash("Email sudah terdaftar. Silakan login.", "warning")
-            return render_template("auth/signup.html", form_data=form_data)
-
-        user = User(
-            name=name,
-            email=email,
-            whatsapp=whatsapp,
-            role="customer",
-            default_location="Gedung Baru Fasilkom UI",
-        )
-        user.set_password(password)
-        db.session.add(user)
-        db.session.commit()
-
-        _login_user(user)
-        flash("Akun berhasil dibuat! Selamat memesan di CanChill.", "success")
-        return redirect(url_for("customer.catalog"))
-
-    return render_template("auth/signup.html", form_data={})
-
-
-@auth_bp.route("/merchant/login", methods=["GET", "POST"])
-def merchant_login():
-    current = get_current_user()
-    if current and current.role == "merchant":
-        return redirect(url_for("merchant.dashboard"))
-
-    if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        user = User.query.filter_by(email=email, role="merchant").first()
-
-        if not user or not user.check_password(password):
-            flash(
-                "Email penjual atau password salah."
-                if get_lang() == "id"
-                else "Invalid merchant email or password.",
-                "danger",
-            )
-            return render_template(
-                "auth/merchant_login.html",
-                demo_merchants=DEMO_MERCHANTS,
-                email=email,
-            )
-
-        _login_user(user)
-        flash(f"Login berhasil! Mengelola gerai {user.stall.name}.", "success")
-        return redirect(url_for("merchant.dashboard"))
-
-    return render_template("auth/merchant_login.html", demo_merchants=DEMO_MERCHANTS)
-
-
 @auth_bp.route("/logout")
 def logout():
     if session.get("sso_logged_in"):
         return redirect(url_for("auth.logout_sso"))
     lang = get_lang()
-    session.clear()
-    session["lang"] = lang
-    session.modified = True
+    logout_user()
     flash(
         "Anda telah keluar dari akun."
         if lang == "id"
         else "You have signed out.",
         "info",
     )
-    return redirect(url_for("customer.welcome"))
+    return redirect(url_for("auth.login"))

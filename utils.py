@@ -3,10 +3,11 @@ from functools import wraps
 import io
 import json
 import os
+import re
 import secrets
 from flask import session, redirect, url_for, flash, jsonify, request, current_app
 from PIL import Image, ImageOps
-from models import db, User, Order, GroupCart, wib_now
+from models import db, User, Stall, Order, GroupCart, wib_now
 
 try:
     import pillow_heif
@@ -166,6 +167,102 @@ def get_current_user():
     if not user_id:
         return None
     return User.query.get(user_id)
+
+
+def is_safe_next_url(target: str) -> bool:
+    if not target:
+        return False
+    cleaned = target.strip()
+    return cleaned.startswith("/") and not cleaned.startswith("//")
+
+
+def login_user(user: User, preserve_sso: bool = False) -> None:
+    """Standardized, secure Flask session login with CSRF rotation."""
+    lang = session.get("lang", "id")
+    existing_cart = session.get("cart") if user.role == "customer" else None
+    fulfillment = session.get("fulfillment_method", "pickup")
+    sso_logged_in = session.get("sso_logged_in", False) if preserve_sso else False
+    sso_is_mock = session.get("sso_is_mock", False) if preserve_sso else False
+
+    session.clear()
+    session.permanent = True
+    session["lang"] = lang
+    session["csrf_token"] = secrets.token_hex(16)
+    session["user_id"] = user.id
+    session["user_role"] = user.role
+    session["user_name"] = user.full_name
+    session["username"] = user.username
+    session["fulfillment_method"] = fulfillment
+    if existing_cart:
+        session["cart"] = existing_cart
+    if preserve_sso:
+        session["sso_logged_in"] = sso_logged_in
+        session["sso_is_mock"] = sso_is_mock
+    session.modified = True
+
+
+def logout_user() -> None:
+    """Cleanly clear authenticated session while preserving language preference."""
+    lang = session.get("lang", "id")
+    session.clear()
+    session.permanent = True
+    session["lang"] = lang
+    session["csrf_token"] = secrets.token_hex(16)
+    session.modified = True
+
+
+def create_stall_for_merchant(
+    user: User,
+    stall_name: str,
+    category: str = "Makanan & Minuman",
+    description: str = "Stan kuliner pilihan di Kantin Fasilkom UI.",
+    open_time: str = "07:30",
+    close_time: str = "17:00",
+    accept_dine_in: bool = True,
+    accept_takeaway: bool = True,
+    accept_delivery: bool = False,
+) -> Stall:
+    """Create and link a new Stall/Merchant store to a merchant User."""
+    clean_name = (stall_name or "").strip()[:120]
+    base_slug = re.sub(r"[^a-z0-9]+", "-", clean_name.lower()).strip("-") or f"stan-{user.id}"
+    slug = base_slug[:100]
+    suffix = 1
+    while Stall.query.filter_by(slug=slug).first():
+        suffix += 1
+        slug = f"{base_slug[:90]}-{suffix}"
+
+    used_codes = {s.stall_code for s in Stall.query.with_entities(Stall.stall_code).all()}
+    stall_code = None
+    for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        if ch not in used_codes:
+            stall_code = ch
+            break
+    if not stall_code:
+        stall_code = f"S{user.id}"[:5]
+
+    stall = Stall(
+        merchant_id=user.id,
+        stall_code=stall_code,
+        name=clean_name,
+        slug=slug,
+        category=(category or "Makanan & Minuman").strip()[:80],
+        description=(description or "Stan kuliner pilihan di Kantin Fasilkom UI.").strip(),
+        banner_url="/static/images/stall_geprek.jpg",
+        rating=5.0,
+        review_count=0,
+        delivery_time="10-15 mnt",
+        open_hours=f"{open_time} - {close_time}",
+        open_time=open_time,
+        close_time=close_time,
+        is_open=True,
+        is_open_manual=True,
+        accept_dine_in=accept_dine_in,
+        accept_takeaway=accept_takeaway,
+        accept_delivery=accept_delivery,
+    )
+    db.session.add(stall)
+    db.session.commit()
+    return stall
 
 
 def get_cart():
@@ -345,7 +442,29 @@ def customer_required(view_func):
                 "Anda login sebagai penjual. Silakan gunakan akun pelanggan untuk memesan.",
                 "warning",
             )
+            if not user.stall:
+                return redirect(url_for("merchant.setup_store"))
             return redirect(url_for("merchant.dashboard"))
+        return view_func(*args, **kwargs)
+
+    return wrapper
+
+
+def merchant_account_required(view_func):
+    """Requires a logged-in merchant role, allowing first-time setup before stall exists."""
+    @wraps(view_func)
+    def wrapper(*args, **kwargs):
+        user = get_current_user()
+        if not user:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Silakan login sebagai penjual."}), 401
+            flash("Silakan login dengan akun penjual terlebih dahulu.", "warning")
+            return redirect(url_for("auth.login", next=request.full_path))
+        if user.role != "merchant":
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Akses ditolak. Khusus akun penjual."}), 403
+            flash("Akses ditolak. Halaman ini khusus akun Penjual Stan.", "danger")
+            return redirect(url_for("customer.welcome"))
         return view_func(*args, **kwargs)
 
     return wrapper
@@ -359,12 +478,17 @@ def merchant_required(view_func):
             if request.path.startswith("/api/"):
                 return jsonify({"error": "Silakan login sebagai penjual."}), 401
             flash("Silakan login dengan akun penjual terlebih dahulu.", "warning")
-            return redirect(url_for("auth.merchant_login", next=request.full_path))
-        if user.role != "merchant" or not user.stall:
+            return redirect(url_for("auth.login", next=request.full_path))
+        if user.role != "merchant":
             if request.path.startswith("/api/"):
                 return jsonify({"error": "Akses ditolak. Khusus akun penjual."}), 403
-            flash("Halaman ini khusus akun penjual.", "danger")
-            return redirect(url_for("customer.catalog"))
+            flash("Akses ditolak. Halaman ini khusus akun Penjual Stan.", "danger")
+            return redirect(url_for("customer.welcome"))
+        if not user.stall:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Lengkapi profil stan kantin terlebih dahulu."}), 400
+            flash("Lengkapi profil stan kantin Anda terlebih dahulu.", "info")
+            return redirect(url_for("merchant.setup_store"))
         return view_func(*args, **kwargs)
 
     return wrapper
