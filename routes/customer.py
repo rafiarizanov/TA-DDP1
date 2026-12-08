@@ -299,22 +299,109 @@ def stall_detail(slug):
 @customer_bp.route("/cart")
 def cart_page():
     cart = get_cart()
-    fulfillment = session.get("fulfillment_method", "pickup")
+    active_tab = (request.args.get("tab") or "cart").strip().lower()
+    if active_tab not in ("cart", "reorder"):
+        active_tab = "cart"
+    selected_merchant_id = request.args.get("merchant_id", type=int)
+
     order_time_type = session.get("order_time_type", "ASAP")
     scheduled_time = session.get("scheduled_time", PREORDER_SLOTS[1])
-    totals = compute_cart_totals(cart, fulfillment)
     stall = Stall.query.get(cart["stall_id"]) if cart.get("stall_id") else None
+
+    # Group cart items per merchant_id
+    grouped_map = OrderedDict()
+    for item in cart.get("items", []):
+        item_stall = stall
+        if not item_stall and item.get("menu_id"):
+            mi = MenuItem.query.get(item["menu_id"])
+            if mi:
+                item_stall = mi.stall
+        if not item_stall:
+            continue
+        mid = item_stall.merchant_id
+        entry = grouped_map.setdefault(
+            mid,
+            {
+                "merchant_id": mid,
+                "stall_id": item_stall.id,
+                "stall": item_stall,
+                "items": [],
+                "total_qty": 0,
+                "subtotal": 0,
+            },
+        )
+        qty = int(item.get("quantity", 1))
+        price = int(item.get("price", 0))
+        entry["items"].append(item)
+        entry["total_qty"] += qty
+        entry["subtotal"] += price * qty
+
+    merchant_groups = []
+    for grp in grouped_map.values():
+        names = []
+        for it in grp["items"]:
+            nm = it.get("name", "")
+            if nm and nm not in names:
+                names.append(nm)
+        grp["item_summary"] = ", ".join(names[:3]) + (
+            f" +{len(names) - 3} lainnya" if len(names) > 3 else ""
+        )
+        merchant_groups.append(grp)
+
+    selected_group = None
+    if selected_merchant_id is not None:
+        for grp in merchant_groups:
+            if (
+                grp["merchant_id"] == selected_merchant_id
+                or grp["stall_id"] == selected_merchant_id
+            ):
+                selected_group = grp
+                break
+
+    active_stall = selected_group["stall"] if selected_group else stall
+    available_services = active_stall.supported_services() if active_stall else []
+    allowed_codes = [s["code"] for s in available_services]
+    requested_service = (
+        request.args.get("service_type")
+        or session.get("service_type")
+        or ("delivery" if session.get("fulfillment_method") == "delivery" else "takeaway")
+    ).strip()
+    if allowed_codes:
+        service_type = requested_service if requested_service in allowed_codes else allowed_codes[0]
+    else:
+        service_type = "takeaway"
+    fulfillment = "delivery" if service_type == "delivery" else "pickup"
+    session["service_type"] = service_type
+    session["fulfillment_method"] = fulfillment
+
+    totals = compute_cart_totals(cart, fulfillment)
+
+    user = get_current_user()
+    past_orders = []
+    if user and user.role == "customer":
+        past_orders = (
+            Order.query.filter_by(customer_id=user.id)
+            .order_by(Order.created_at.desc())
+            .limit(15)
+            .all()
+        )
 
     return render_template(
         "customer/cart.html",
         cart=cart,
-        stall=stall,
+        stall=active_stall,
         totals=totals,
         fulfillment=fulfillment,
+        service_type=service_type,
+        available_services=available_services,
         order_time_type=order_time_type,
         scheduled_time=scheduled_time,
         preorder_slots=PREORDER_SLOTS,
         promo_codes=PROMO_CODES,
+        active_tab=active_tab,
+        merchant_groups=merchant_groups,
+        selected_group=selected_group,
+        past_orders=past_orders,
     )
 
 

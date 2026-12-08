@@ -2,231 +2,434 @@
 {% block title %}CanChill - Kantin Fasilkom UI{% endblock %}
 
 {% block content %}
-<div class="px-4 py-4 space-y-5 bg-white">
+{% set recent_orders = current_user.orders[:5] if (current_user and current_user.role == 'customer') else [] %}
+<div class="cc-home-page pb-8">
 
-  <!-- Location & Fulfillment Header (No Onboarding) -->
-  <section class="space-y-3" aria-label="Lokasi dan Metode Pesan">
-    <div class="flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <span class="block text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
-          {{ 'Lokasi Pengantaran' if fulfillment == 'delivery' else 'Lokasi Ambil Pesanan' }}
-        </span>
-        <h1 class="font-display text-sm font-extrabold text-[#111827] truncate mt-0.5 flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-[#DC2626] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
-            <circle cx="12" cy="11" r="2.2"/>
+  <!-- 1. FLOATING TOP LOCATION BAR (Mengambang di Atas Banner) -->
+  <div class="px-4 pt-3 pb-3 relative z-20">
+    <section class="cc-home-loc-bar flex items-stretch" aria-label="Lokasi Kantin dan Akses Cepat">
+      <!-- Sisi Kiri (Utama): Kantin Fasilkom UI + Indikator Metode Pesanan + Panah Bulat -->
+      <div class="flex-1 min-w-0 px-3.5 py-3 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <h1 class="font-display text-sm font-extrabold text-[#2C221E] truncate leading-snug">
+            Kantin Fasilkom UI
+          </h1>
+          <div class="flex items-center gap-2.5 mt-1 flex-wrap">
+            <button type="button" onclick="switchFulfillment('pickup')"
+              class="inline-flex items-center gap-1 text-[11px] font-bold transition {{ 'text-[#2C221E]' if fulfillment == 'pickup' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
+              <span class="w-2 h-2 rounded-full {{ 'bg-[#A67B5B]' if fulfillment == 'pickup' else 'bg-[#DFCBB9]' }}" aria-hidden="true"></span>
+              <span>Dine-in / Takeaway</span>
+            </button>
+            <button type="button" onclick="switchFulfillment('delivery')"
+              class="inline-flex items-center gap-1 text-[11px] font-bold transition {{ 'text-[#2C221E]' if fulfillment == 'delivery' else 'text-[#7D6E66] hover:text-[#2C221E]' }}">
+              <span class="w-2 h-2 rounded-full {{ 'bg-[#A67B5B]' if fulfillment == 'delivery' else 'bg-[#DFCBB9]' }}" aria-hidden="true"></span>
+              <span>Delivery</span>
+            </button>
+          </div>
+        </div>
+
+        <a href="/kantin" aria-label="Pilih stan Kantin Fasilkom UI"
+           class="w-7 h-7 rounded-full bg-[#F5EDE6] hover:bg-[#EAE0D7] text-[#8C6244] flex items-center justify-center shrink-0 transition">
+          <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
           </svg>
-          <span class="truncate">{{ active_location if fulfillment == 'delivery' else 'Kantin Fasilkom UI' }}</span>
-        </h1>
+        </a>
       </div>
 
-      <div class="inline-flex items-center rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] p-0.5 shrink-0" role="group" aria-label="Pilih Pick-Up atau Delivery">
-        <button type="button" onclick="switchFulfillment('pickup')"
-          class="min-h-[36px] px-2.5 rounded-lg text-[11px] font-bold transition {{ 'bg-[#DC2626] text-white' if fulfillment == 'pickup' else 'text-[#6B7280] hover:text-[#111827]' }}">
-          Pickup
-        </button>
-        <button type="button" onclick="switchFulfillment('delivery')"
-          class="min-h-[36px] px-2.5 rounded-lg text-[11px] font-bold transition {{ 'bg-[#DC2626] text-white' if fulfillment == 'delivery' else 'text-[#6B7280] hover:text-[#111827]' }}">
-          Delivery
-        </button>
-      </div>
-    </div>
-
-    <!-- Search Bar -> /kantin -->
-    <form action="/kantin" method="get" class="relative">
-      <label for="home-search-input" class="sr-only">Cari makanan atau gerai kantin</label>
-      <svg class="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
-      </svg>
-      <input id="home-search-input" name="q" type="text" placeholder="Mau makan apa hari ini di Fasilkom?"
-        class="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-medium text-[#111827] placeholder:text-[#6B7280] focus:bg-white focus:border-[#0055D4] transition" />
-    </form>
-  </section>
-
-  <!-- Compact Promo Banner (Real Voucher Codes) -->
-  <section class="rounded-2xl bg-[#0055D4] text-white p-4 flex items-center justify-between gap-3">
-    <div class="min-w-0 space-y-1">
-      <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold tracking-wide">
-        PROMO KAMPUS
-      </span>
-      <h2 class="font-display text-sm font-extrabold leading-snug">
-        Diskon 10% pakai <span class="underline decoration-white/70">PACILHEMAT</span>
-      </h2>
-      <p class="text-[11px] text-white/90">
-        Atau kode <strong class="font-mono">FREEONGKIR</strong> untuk antar ke Gedung Baru.
-      </p>
-    </div>
-    <a href="/kantin"
-       class="min-h-[44px] px-3.5 rounded-xl bg-white text-[#0055D4] text-xs font-extrabold flex items-center shrink-0 hover:bg-[#EFF6FF] transition">
-      Pesan
-    </a>
-  </section>
-
-  <!-- Horizontal Round Category Carousel -->
-  <section class="space-y-2.5" aria-label="Kategori Makanan">
-    <div class="flex items-center justify-between">
-      <h2 class="font-display text-sm font-extrabold text-[#111827]">Jelajahi Kategori</h2>
-      <a href="/kantin" class="text-xs font-bold text-[#0055D4] hover:underline">Lihat Semua</a>
-    </div>
-
-    <div class="cc-cat-carousel no-scrollbar">
-      {% for cat in round_categories %}
-      <a href="/kantin?category={{ cat.slug }}" class="cc-cat-circle-item">
-        <span class="cc-cat-circle-frame">
-          <img src="{{ cat.image_url }}" alt="" width="60" height="60" loading="lazy" class="w-full h-full object-cover" />
+      <!-- Sisi Kanan (Kotak Aksen #F5EDE6): Ikon Keranjang / Scan -->
+      <a href="{{ url_for('customer.cart_page') }}" aria-label="Buka Keranjang Belanja"
+         class="w-[62px] bg-[#F5EDE6] hover:bg-[#EFE3D8] border-l border-[#EFE6DD] flex flex-col items-center justify-center gap-0.5 shrink-0 relative transition">
+        <span class="relative text-[#A67B5B]">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13M10 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+          </svg>
+          <span data-cart-count class="{{ '' if cart_count > 0 else 'hidden' }} absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A67B5B] text-white text-[9px] font-extrabold flex items-center justify-center">
+            {{ cart_count }}
+          </span>
         </span>
-        <span class="text-[11px] font-semibold text-[#111827] text-center leading-tight line-clamp-2">{{ cat.name }}</span>
+        <span class="text-[9px] font-bold text-[#8C6244]">Keranjang</span>
       </a>
-      {% endfor %}
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <!-- Quick Menu Shortcuts (All Real Routes) -->
-  <section class="grid grid-cols-3 gap-2.5" aria-label="Menu Cepat">
-    <a href="/kantin" class="min-h-[44px] rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] px-3 py-2.5 flex items-center gap-2 transition">
-      <span class="w-7 h-7 rounded-lg bg-[#EFF6FF] text-[#0055D4] flex items-center justify-center shrink-0">
-        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14l1 4H4l1-4zm1 4v9a1 1 0 001 1h10a1 1 0 001-1v-9"/>
-        </svg>
-      </span>
-      <span class="text-[11px] font-bold text-[#111827] leading-tight">Gerai Kantin</span>
-    </a>
-    <a href="{{ url_for('customer.order_history') }}" class="min-h-[44px] rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] px-3 py-2.5 flex items-center gap-2 transition">
-      <span class="w-7 h-7 rounded-lg bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0">
-        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
-        </svg>
-      </span>
-      <span class="text-[11px] font-bold text-[#111827] leading-tight">Pesanan</span>
-    </a>
-    <a href="{{ url_for('customer.cart_page') }}" class="min-h-[44px] rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] px-3 py-2.5 flex items-center gap-2 transition">
-      <span class="w-7 h-7 rounded-lg bg-[#EFF6FF] text-[#0055D4] flex items-center justify-center shrink-0">
-        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13"/>
-        </svg>
-      </span>
-      <span class="text-[11px] font-bold text-[#111827] leading-tight">Keranjang</span>
-    </a>
-  </section>
-
-  <!-- Rekomendasi Merchant + Inline Horizontal Menu Slider -->
-  <section class="space-y-3" aria-label="Rekomendasi Merchant">
-    <div class="flex items-center justify-between">
-      <div>
-        <h2 class="font-display text-base font-extrabold text-[#111827]">Rekomendasi untuk Kamu</h2>
-        <p class="text-[11px] text-[#6B7280]">Geser menu di setiap gerai untuk pesan cepat</p>
+  <!-- 2. FULL-WIDTH HERO PROMO BANNER CAROUSEL -->
+  <section class="cc-hero-banner" aria-label="Banner Promo Kantin Fasilkom">
+    <div id="home-hero-track" class="cc-hero-track no-scrollbar">
+      <!-- Slide 1 -->
+      <div class="cc-hero-slide px-5 pt-5 pb-12 text-white">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold tracking-wider uppercase text-white">
+              PROMO KAMPUS UI
+            </span>
+            <h2 class="font-display text-lg font-extrabold leading-tight text-white">
+              Hemat 10% Semua Stan Kantin
+            </h2>
+            <p class="text-xs font-medium text-white/95">
+              Pakai kode <strong class="font-mono bg-white/20 px-1.5 py-0.5 rounded">PACILHEMAT</strong> di keranjang.
+            </p>
+            <div class="pt-1.5">
+              <a href="/kantin"
+                 class="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] border border-white/30 text-white text-xs font-extrabold transition">
+                <span>Pesan Sekarang</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+          <div class="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 text-white">
+            <svg class="w-8 h-8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+        </div>
       </div>
-      <span class="text-[11px] font-bold text-[#6B7280]">{{ stall_cards|length }} gerai</span>
+
+      <!-- Slide 2 -->
+      <div class="cc-hero-slide px-5 pt-5 pb-12 text-white">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold tracking-wider uppercase text-white">
+              DELIVERY GEDUNG BARU
+            </span>
+            <h2 class="font-display text-lg font-extrabold leading-tight text-white">
+              Gratis Ongkir ke Ruang Kelas
+            </h2>
+            <p class="text-xs font-medium text-white/95">
+              Masukkan <strong class="font-mono bg-white/20 px-1.5 py-0.5 rounded">FREEONGKIR</strong> saat checkout.
+            </p>
+            <div class="pt-1.5">
+              <a href="/kantin"
+                 class="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] border border-white/30 text-white text-xs font-extrabold transition">
+                <span>Lihat Menu</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+          <div class="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 text-white">
+            <svg class="w-8 h-8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="cc-hero-slide px-5 pt-5 pb-12 text-white">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold tracking-wider uppercase text-white">
+              GROUP ORDER FASILKOM
+            </span>
+            <h2 class="font-display text-lg font-extrabold leading-tight text-white">
+              Pesan Bareng, Bayar Masing-Masing
+            </h2>
+            <p class="text-xs font-medium text-white/95">
+              Buka detail stan favorit dan mulai sesi Group Order.
+            </p>
+            <div class="pt-1.5">
+              <a href="/kantin"
+                 class="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] border border-white/30 text-white text-xs font-extrabold transition">
+                <span>Pilih Stan</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+          <div class="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 text-white">
+            <svg class="w-8 h-8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="space-y-3.5">
-      {% for card in stall_cards %}
-      {% set stall = card.stall %}
-      {% set stall_open = stall.is_currently_open() %}
-      <article class="cc-merchant-card space-y-3">
-        <!-- Top Row: Merchant Thumbnail + Name, Rating/Info, Status Badge & Service Tags -->
-        <a href="{{ url_for('customer.stall_detail', slug=stall.slug) }}" class="flex items-start gap-3 group">
-          <div class="relative w-14 h-14 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] overflow-hidden shrink-0">
-            <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" width="56" height="56" class="w-full h-full object-cover" />
+    <!-- Pagination Dots Memanjang di Bawah Tengah Banner (di atas area overlap) -->
+    <div id="home-hero-dots" class="absolute bottom-7 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10" role="tablist" aria-label="Slide Promo">
+      <button type="button" onclick="goHeroSlide(0)" class="cc-hero-dot is-active" aria-label="Promo 1"></button>
+      <button type="button" onclick="goHeroSlide(1)" class="cc-hero-dot" aria-label="Promo 2"></button>
+      <button type="button" onclick="goHeroSlide(2)" class="cc-hero-dot" aria-label="Promo 3"></button>
+    </div>
+  </section>
+
+  <!-- 3. 4-COLUMN OVERLAPPING QUICK ACTION CARDS (margin-top: -22px) -->
+  <section class="cc-quick-grid px-4" aria-label="Akses Cepat Kategori">
+    <div class="grid grid-cols-4 gap-2">
+      <a href="/kantin" class="cc-quick-card">
+        <span class="w-10 h-10 rounded-xl bg-[#F5EDE6] text-[#A67B5B] flex items-center justify-center">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+        </span>
+        <span class="text-[11px] font-bold text-[#2C221E] text-center leading-tight">Order</span>
+      </a>
+
+      <a href="/kantin?category=makanan" class="cc-quick-card">
+        <span class="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#A67B5B] text-white text-[8px] font-extrabold tracking-wide uppercase whitespace-nowrap">
+          HEMAT
+        </span>
+        <span class="w-10 h-10 rounded-xl bg-[#F5EDE6] text-[#A67B5B] flex items-center justify-center">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+          </svg>
+        </span>
+        <span class="text-[11px] font-bold text-[#2C221E] text-center leading-tight">Paket Hemat</span>
+      </a>
+
+      <a href="/kantin?category=rice" class="cc-quick-card">
+        <span class="w-10 h-10 rounded-xl bg-[#F5EDE6] text-[#A67B5B] flex items-center justify-center">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M5 12a7 7 0 0014 0M8 19h8M9 8V6m3 2V5m3 3V6"/>
+          </svg>
+        </span>
+        <span class="text-[11px] font-bold text-[#2C221E] text-center leading-tight">Makanan Berat</span>
+      </a>
+
+      <a href="/kantin?category=minuman" class="cc-quick-card">
+        <span class="w-10 h-10 rounded-xl bg-[#F5EDE6] text-[#A67B5B] flex items-center justify-center">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a3 3 0 010 6h-1M5 8h13v8a4 4 0 01-4 4H9a4 4 0 01-4-4V8zm3-4h6"/>
+          </svg>
+        </span>
+        <span class="text-[11px] font-bold text-[#2C221E] text-center leading-tight">Minuman &amp; Camilan</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="px-4 pt-6 space-y-6">
+
+    <!-- 4. SECTION PROMO / REKOMENDASI KANTIN (Horizontal Scroll Cards, Tanpa Tombol +) -->
+    <section class="space-y-3" aria-label="Promo Kantin Fasilkom">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-full bg-[#F5EDE6] text-[#A67B5B] flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19M8.5 7.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm10 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h2 class="font-display text-[15px] font-extrabold text-[#2C221E] leading-tight truncate">
+              Promo Kantin Fasilkom
+            </h2>
+            <p class="text-[11px] text-[#7D6E66] truncate mt-0.5">
+              Pilih menu favorit dari stan kantin
+            </p>
+          </div>
+        </div>
+        <a href="/kantin" class="text-xs font-bold text-[#8C6244] hover:underline shrink-0">
+          Lihat Semua
+        </a>
+      </div>
+
+      <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1" style="scroll-snap-type: x proximity;">
+        {% for card in stall_cards %}
+          {% set stall = card.stall %}
+          {% set stall_open = stall.is_currently_open() %}
+          {% for entry in card.menus[:2] %}
+            {% set menu = entry.menu %}
+            {% set orderable = menu.is_orderable() and stall_open %}
+            <a href="{{ url_for('customer.stall_detail', slug=stall.slug) }}" class="cc-home-product-card group">
+              <div class="relative h-[108px] w-full bg-[#FAF7F4] overflow-hidden">
+                <img src="{{ menu.image_url }}" alt="{{ menu.name }}" width="146" height="108" loading="lazy" class="w-full h-full object-cover" />
+                {% if not orderable %}
+                  <div class="absolute inset-0 bg-[#2C221E]/65 flex items-center justify-center">
+                    <span class="px-2 py-0.5 rounded bg-white text-[#2C221E] text-[9px] font-extrabold">{{ 'Tutup' if not stall_open else 'Habis' }}</span>
+                  </div>
+                {% elif menu.is_popular %}
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#A67B5B] text-white text-[9px] font-extrabold">
+                    Favorit
+                  </span>
+                {% endif %}
+              </div>
+              <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+                <div>
+                  <span class="block text-[10px] font-semibold text-[#7D6E66] truncate">{{ stall.name }}</span>
+                  <h3 class="mt-0.5 text-xs font-bold text-[#2C221E] line-clamp-2 leading-snug group-hover:text-[#8C6244] transition">
+                    {{ menu.name }}
+                  </h3>
+                </div>
+                <span class="font-display text-[13px] font-extrabold text-[#2C221E]">
+                  {{ menu.price|rupiah }}
+                </span>
+              </div>
+            </a>
+          {% endfor %}
+        {% else %}
+          <div class="w-full cc-reorder-card text-center py-6">
+            <p class="text-xs font-bold text-[#2C221E]">Belum ada menu promo saat ini.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 5. SECTION "ORDER LAGI" (Riwayat Pesanan Cepat) -->
+    <section class="pt-5 border-t border-[#EFE6DD] space-y-3" aria-label="Order Lagi">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-[15px] font-extrabold text-[#2C221E]">Order Lagi</h2>
+        <a href="{{ url_for('customer.cart_page', tab='reorder') }}" aria-label="Lihat semua riwayat Order Lagi"
+           class="inline-flex items-center gap-1 text-xs font-bold text-[#8C6244] hover:underline">
+          <span>Semua</span>
+          <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+
+      {% if recent_orders %}
+      <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1" style="scroll-snap-type: x proximity;">
+        {% for ord in recent_orders %}
+          {% set item_count = ord.items|sum(attribute='quantity') %}
+          {% set thumb_url = ord.items[0].menu_item.image_url if (ord.items and ord.items[0].menu_item) else ord.stall.banner_url %}
+          <article class="cc-reorder-card min-w-[292px] max-w-[310px] shrink-0 flex items-center justify-between gap-3" style="scroll-snap-align: start;">
+            <!-- Sisi Kiri: Nama Stan (#A67B5B) + Daftar Item Terakhir + Tombol Pesan Lagi -->
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <span class="block font-display text-xs font-extrabold text-[#A67B5B] truncate">
+                {{ ord.stall.name }}
+              </span>
+              <p class="text-xs font-semibold text-[#2C221E] line-clamp-2 leading-snug">
+                {% for it in ord.items[:3] %}{{ it.quantity }}x {{ it.menu_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% if ord.items|length > 3 %} +{{ ord.items|length - 3 }} lainnya{% endif %}
+              </p>
+              <div class="pt-1 flex items-center gap-2">
+                <form method="post" action="{{ url_for('customer.reorder', order_code=ord.order_code) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit"
+                    class="min-h-[34px] px-3 rounded-lg bg-[#A67B5B] hover:bg-[#8C6244] text-white text-[11px] font-bold transition">
+                    Pesan Lagi
+                  </button>
+                </form>
+                <span class="font-display text-xs font-extrabold text-[#2C221E]">{{ ord.total_amount|rupiah }}</span>
+              </div>
+            </div>
+
+            <!-- Sisi Kanan: Thumbnail Makanan + Pill Badge "X Items" (#F5EDE6) -->
+            <div class="flex flex-col items-center gap-1.5 shrink-0">
+              <img src="{{ thumb_url }}" alt="{{ ord.stall.name }}" width="64" height="64" loading="lazy"
+                   class="w-16 h-16 rounded-xl object-cover bg-[#FAF7F4] border border-[#EFE6DD]" />
+              <span class="px-2 py-0.5 rounded-full bg-[#F5EDE6] text-[#8C6244] text-[10px] font-extrabold whitespace-nowrap">
+                {{ item_count }} Items
+              </span>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="cc-reorder-card flex items-center justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <span class="block font-display text-xs font-extrabold text-[#A67B5B]">Belum Ada Riwayat Pesanan</span>
+          <p class="text-xs text-[#7D6E66] leading-snug">
+            Pesanan Anda di Kantin Fasilkom UI akan muncul di sini untuk dipesan ulang lebih cepat.
+          </p>
+        </div>
+        <a href="/kantin"
+           class="min-h-[40px] px-4 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 transition">
+          Mulai Pesan
+        </a>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- 6. JELAJAHI STAN KANTIN (Ringkas Tanpa Jarak & Tanpa Tombol +) -->
+    <section class="pt-5 border-t border-[#EFE6DD] space-y-3" aria-label="Stan Kantin Fasilkom UI">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-[15px] font-extrabold text-[#2C221E]">Stan Kantin Fasilkom</h2>
+          <p class="text-[11px] text-[#7D6E66]">Klik stan untuk lihat menu lengkap dan Group Order</p>
+        </div>
+        <span class="text-[11px] font-bold text-[#7D6E66]">{{ stall_cards|length }} stan</span>
+      </div>
+
+      <div class="space-y-2.5">
+        {% for card in stall_cards %}
+        {% set stall = card.stall %}
+        {% set stall_open = stall.is_currently_open() %}
+        <a href="{{ url_for('customer.stall_detail', slug=stall.slug) }}"
+           class="cc-reorder-card flex items-center gap-3 group">
+          <div class="relative w-14 h-14 rounded-xl bg-[#FAF7F4] border border-[#EFE6DD] overflow-hidden shrink-0">
+            <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" width="56" height="56" loading="lazy" class="w-full h-full object-cover" />
             {% if not stall_open %}
-              <div class="absolute inset-0 bg-[#111827]/70 flex items-center justify-center">
+              <div class="absolute inset-0 bg-[#2C221E]/70 flex items-center justify-center">
                 <span class="text-[9px] font-bold text-white uppercase">Tutup</span>
               </div>
             {% endif %}
           </div>
-
-          <div class="flex-1 min-w-0 space-y-1">
+          <div class="flex-1 min-w-0 space-y-0.5">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="font-display text-sm font-extrabold text-[#111827] group-hover:text-[#0055D4] truncate transition">
+              <h3 class="font-display text-xs font-extrabold text-[#2C221E] group-hover:text-[#8C6244] truncate transition">
                 {{ stall.name }}
               </h3>
-              <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold shrink-0 {{ 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]' if stall_open else 'bg-[#FEE2E2] border-[#FECACA] text-[#B91C1C]' }}">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 {{ 'bg-[#F5EDE6] text-[#8C6244]' if stall_open else 'bg-[#FAF7F4] border border-[#EFE6DD] text-[#7D6E66]' }}">
                 {{ 'Buka' if stall_open else 'Tutup' }}
               </span>
             </div>
-            <p class="text-[11px] text-[#6B7280] truncate">
-              &#9733; {{ "%.1f"|format(stall.rating) }} &bull; {{ stall.open_time }}-{{ stall.close_time }} &bull; {{ stall.distance }}
+            <p class="text-[11px] text-[#7D6E66] truncate">
+              &#9733; {{ "%.1f"|format(stall.rating) }} &bull; {{ stall.open_time }}-{{ stall.close_time }}
             </p>
-            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
-              {% if stall.badge %}
-                <span class="cc-promo-chip {{ 'is-top' if stall.badge != 'Promo' else '' }}">
-                  {{ 'Promo Hemat' if stall.badge == 'Promo' else t_badge(stall.badge) }}
-                </span>
-              {% endif %}
+            <div class="flex items-center gap-1 flex-wrap pt-0.5">
               {% for svc in stall.supported_services() %}
-                <span class="px-1.5 py-0.5 rounded-md bg-[#F8FAFC] border border-[#E5E7EB] text-[10px] font-semibold text-[#111827]">
+                <span class="px-1.5 py-0.5 rounded bg-[#FAF7F4] border border-[#EFE6DD] text-[10px] font-semibold text-[#2C221E]">
                   {{ svc.label }}
                 </span>
               {% endfor %}
             </div>
           </div>
+          <svg class="w-4 h-4 text-[#A67B5B] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
         </a>
-
-        <!-- Bottom Row: Inline Horizontal Slider of Merchant's Featured Menus -->
-        <div class="cc-menu-strip no-scrollbar" aria-label="Menu unggulan {{ stall.name }}">
-          {% for entry in card.menus[:6] %}
-          {% set menu = entry.menu %}
-          {% set orderable = menu.is_orderable() and stall_open %}
-          <div class="cc-menu-mini">
-            <button type="button"
-              {% if orderable %}
-              onclick='openMenuModal({{ {
-                "id": menu.id,
-                "name": menu.name,
-                "price": menu.price,
-                "description": menu.description,
-                "stock": menu.stock,
-                "image_url": menu.image_url,
-                "variants": menu.variant_list()
-              }|tojson }})'
-              {% else %}disabled{% endif %}
-              class="text-left flex flex-col flex-1 group">
-              <div class="relative w-[124px] h-[104px] rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] overflow-hidden">
-                <img src="{{ menu.image_url }}" alt="{{ menu.name }}" width="124" height="104" loading="lazy" class="w-full h-full object-cover" />
-                {% if not orderable %}
-                  <div class="absolute inset-0 bg-[#111827]/65 flex items-center justify-center">
-                    <span class="px-2 py-0.5 rounded bg-white text-[#111827] text-[9px] font-extrabold">Habis</span>
-                  </div>
-                {% endif %}
-              </div>
-              <span class="mt-1.5 text-[11px] font-bold text-[#111827] line-clamp-2 leading-snug group-hover:text-[#0055D4]">
-                {{ menu.name }}
-              </span>
-            </button>
-
-            <div class="mt-1.5 flex items-center justify-between gap-1">
-              <span class="font-display text-xs font-extrabold text-[#111827]">{{ menu.price|rupiah }}</span>
-              {% if orderable %}
-              <button type="button"
-                onclick="quickAddToCart({{ menu.id }}, '{{ menu.variant_list()[0] if menu.variant_list() else '' }}')"
-                aria-label="Tambah {{ menu.name }} ke keranjang"
-                class="w-7 h-7 rounded-lg bg-[#0055D4] hover:opacity-90 text-white text-sm font-bold flex items-center justify-center shrink-0 transition">
-                +
-              </button>
-              {% endif %}
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-      </article>
-      {% else %}
-      <div class="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-8 text-center">
-        <p class="text-xs font-bold text-[#111827]">Belum ada gerai yang tersedia saat ini.</p>
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
-  </section>
+    </section>
 
+  </div>
 </div>
 
-<!-- Floating Cart Bar -->
+<!-- Floating Basket Bar (1 Warna Solid Warm Latte #A67B5B + Teks Putih #FFFFFF) -->
 <div id="floating-cart-bar" class="{{ '' if cart_count > 0 else 'hidden' }} bottom-nav-shell fixed bottom-[76px] z-30 px-4 pointer-events-none">
-  <a href="{{ url_for('customer.cart_page') }}" class="pointer-events-auto min-h-[48px] flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#111827] text-white transition">
+  <a href="{{ url_for('customer.cart_page') }}" class="pointer-events-auto cc-floating-bar">
     <div class="flex items-center gap-2.5 min-w-0">
-      <span data-cart-count class="w-6 h-6 rounded-full bg-[#DC2626] flex items-center justify-center font-extrabold text-xs shrink-0">{{ cart_count }}</span>
-      <span data-floating-stall class="text-xs font-bold truncate">{{ cart_stall_name or 'Lihat Keranjang' }}</span>
+      <span data-cart-count class="cc-floating-qty">{{ cart_count }}</span>
+      <span data-floating-stall class="text-xs font-bold text-white truncate">{{ cart_stall_name or 'Lihat Keranjang' }}</span>
     </div>
-    <span data-cart-subtotal class="font-display font-extrabold text-xs shrink-0">{{ cart_subtotal|rupiah }}</span>
+    <span data-cart-subtotal class="font-display font-extrabold text-xs text-white shrink-0">{{ cart_subtotal|rupiah }}</span>
   </a>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function initHomeHeroCarousel() {
+    const track = document.getElementById('home-hero-track');
+    const dotsWrap = document.getElementById('home-hero-dots');
+    if (!track || !dotsWrap) return;
+    const dots = Array.from(dotsWrap.querySelectorAll('.cc-hero-dot'));
+    const total = dots.length;
+    let current = 0;
+
+    function syncDots(idx) {
+      current = idx;
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+    }
+
+    window.goHeroSlide = function (idx) {
+      const target = Math.max(0, Math.min(total - 1, idx));
+      track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
+      syncDots(target);
+    };
+
+    track.addEventListener('scroll', () => {
+      if (!track.clientWidth) return;
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      if (idx !== current && idx >= 0 && idx < total) {
+        syncDots(idx);
+      }
+    }, { passive: true });
+
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion && total > 1) {
+      setInterval(() => {
+        const next = (current + 1) % total;
+        window.goHeroSlide(next);
+      }, 5500);
+    }
+  })();
+</script>
 {% endblock %}

@@ -7,36 +7,36 @@
   <!-- Top Header & Back Link -->
   <div class="flex items-center justify-between gap-2">
     <a href="{{ url_for('customer.stall_detail', slug=stall.slug) }}"
-       class="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#E5E7EB] bg-white text-xs font-bold text-[#111827] hover:bg-[#F8FAFC] transition">
+       class="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#EAE0D7] bg-white text-xs font-bold text-[#2C221E] hover:bg-[#FAF7F4] transition">
       <span aria-hidden="true">&larr;</span>
       <span>Detail Gerai</span>
     </a>
-    <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold {{ 'bg-[#111827] text-white' if group.status == 'submitted' else 'bg-[#EFF6FF] text-[#0055D4]' }}">
+    <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold {{ 'bg-[#2C221E] text-white' if group.status == 'submitted' else 'bg-[#F5EDE6] text-[#8C6244] border border-[#DFCBB9]' }}">
       {{ 'Terkirim ke Merchant' if group.status == 'submitted' else 'Sesi Terbuka' }}
     </span>
   </div>
 
   <!-- Merchant & Group Identity Card -->
-  <section class="rounded-2xl border border-[#E5E7EB] bg-white p-4 space-y-3">
+  <section class="rounded-2xl border border-[#EAE0D7] bg-white p-4 space-y-3">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <span class="font-mono text-[11px] font-bold text-[#0055D4] block">GROUP ORDER &bull; {{ group.group_code }}</span>
-        <h1 class="font-display text-lg font-extrabold text-[#111827] leading-snug mt-0.5">{{ stall.name }}</h1>
-        <p class="text-xs text-[#6B7280] mt-0.5">Host: <strong class="text-[#111827]">{{ group.host.name }}</strong> &bull; {{ group.members|length }} peserta</p>
+        <span class="font-mono text-[11px] font-bold text-[#8C6244] block">GROUP ORDER &bull; {{ group.group_code }}</span>
+        <h1 class="font-display text-lg font-extrabold text-[#2C221E] leading-snug mt-0.5">{{ stall.name }}</h1>
+        <p class="text-xs text-[#7D6E66] mt-0.5">Host: <strong class="text-[#2C221E]">{{ group.host.name }}</strong> &bull; {{ group.members|length }} peserta</p>
       </div>
-      <span class="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] text-[11px] font-bold text-[#111827] shrink-0">
+      <span class="px-2.5 py-1 rounded-lg bg-[#FAF7F4] border border-[#EAE0D7] text-[11px] font-bold text-[#2C221E] shrink-0">
         Gerai {{ stall.stall_code }}
       </span>
     </div>
 
     <!-- Shareable URL + Copy Link -->
-    <div class="pt-3 border-t border-[#E5E7EB] space-y-1.5">
-      <label for="group-share-url" class="block text-[11px] font-bold text-[#111827]">Link Shareable Group Order</label>
+    <div class="pt-3 border-t border-[#EAE0D7] space-y-1.5">
+      <label for="group-share-url" class="block text-[11px] font-bold text-[#2C221E]">Link Shareable Group Order</label>
       <div class="flex items-center gap-2">
         <input id="group-share-url" type="text" readonly value="{{ share_url }}"
-          class="flex-1 min-h-[44px] px-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-mono text-[#111827] truncate" />
+          class="flex-1 min-h-[44px] px-3 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-mono text-[#2C221E] truncate" />
         <button type="button" onclick="copyShareLink()"
-          class="min-h-[44px] px-4 rounded-xl bg-[#0055D4] hover:opacity-95 text-white text-xs font-bold shrink-0 transition">
+          class="min-h-[44px] px-4 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold shrink-0 transition">
           Copy Link
         </button>
       </div>
@@ -45,20 +45,20 @@
 
   {% if group.status == 'submitted' and group.order %}
   <!-- Submitted Confirmation Banner -->
-  <section class="rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-4 space-y-2.5">
-    <h2 class="font-display text-sm font-extrabold text-[#0055D4]">Pesanan Sudah Dikirim ke {{ stall.name }}</h2>
-    <p class="text-xs text-[#111827]">
+  <section class="rounded-2xl border border-[#DFCBB9] bg-[#F5EDE6] p-4 space-y-2.5">
+    <h2 class="font-display text-sm font-extrabold text-[#8C6244]">Pesanan Sudah Dikirim ke {{ stall.name }}</h2>
+    <p class="text-xs text-[#2C221E]">
       Kode Antrean: <strong class="font-mono">{{ group.order.queue_code }}</strong> &bull;
       Status: <strong>{{ group.order.order_status }}</strong>
     </p>
     <div class="flex gap-2">
       <a href="{{ url_for('customer.group_basket', group_code=group.group_code) }}"
-         class="flex-1 min-h-[44px] rounded-xl bg-white border border-[#0055D4] text-[#0055D4] text-xs font-bold flex items-center justify-center">
+         class="flex-1 min-h-[44px] rounded-xl bg-white border border-[#A67B5B] text-[#8C6244] text-xs font-bold flex items-center justify-center">
         Lihat Rincian Basket
       </a>
       {% if current_member and current_member.is_host %}
       <a href="{{ url_for('customer.order_tracking', order_code=group.order.order_code) }}"
-         class="flex-1 min-h-[44px] rounded-xl bg-[#0055D4] text-white text-xs font-bold flex items-center justify-center">
+         class="flex-1 min-h-[44px] rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold flex items-center justify-center">
         Lacak Pesanan
       </a>
       {% endif %}
@@ -66,24 +66,24 @@
   </section>
   {% elif not current_member %}
   <!-- Guest Join Form -->
-  <section class="rounded-2xl border-2 border-[#0055D4] bg-[#EFF6FF] p-4 space-y-3">
+  <section class="rounded-2xl border-2 border-[#A67B5B] bg-[#F5EDE6] p-4 space-y-3">
     <div>
-      <h2 class="font-display text-sm font-extrabold text-[#111827]">Gabung ke Group Order Ini</h2>
-      <p class="text-xs text-[#6B7280] mt-0.5">Masukkan nama Anda agar pesanan tercatat atas nama Anda di basket grup.</p>
+      <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Gabung ke Group Order Ini</h2>
+      <p class="text-xs text-[#7D6E66] mt-0.5">Masukkan nama Anda agar pesanan tercatat atas nama Anda di basket grup.</p>
     </div>
     <form method="post" action="{{ url_for('customer.join_group_guest', group_code=group.group_code) }}" class="space-y-2.5">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
       <div>
-        <label for="guest-member-name" class="block text-xs font-bold text-[#111827] mb-1">Nama Peserta</label>
+        <label for="guest-member-name" class="block text-xs font-bold text-[#2C221E] mb-1">Nama Peserta</label>
         <input id="guest-member-name" name="member_name" type="text" required maxlength="80" placeholder="Contoh: Budi Santoso"
-          class="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5E1] text-xs font-semibold text-[#111827]" />
+          class="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#DFCBB9] text-xs font-semibold text-[#2C221E]" />
       </div>
       <div class="flex items-center gap-2">
-        <button type="submit" class="flex-1 min-h-[44px] rounded-xl bg-[#0055D4] hover:opacity-95 text-white text-xs font-bold transition">
-          Gabung & Pilih Menu
+        <button type="submit" class="flex-1 min-h-[44px] rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold transition">
+          Gabung &amp; Pilih Menu
         </button>
         <a href="{{ url_for('auth.login', next=request.full_path) }}"
-           class="min-h-[44px] px-4 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#111827] flex items-center">
+           class="min-h-[44px] px-4 rounded-xl bg-white border border-[#EAE0D7] text-xs font-bold text-[#2C221E] flex items-center">
           Login
         </a>
       </div>
@@ -91,30 +91,30 @@
   </section>
   {% else %}
   <!-- Active Participant Strip -->
-  <section class="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 flex items-center justify-between gap-3">
+  <section class="rounded-2xl border border-[#EAE0D7] bg-[#FAF7F4] p-3.5 flex items-center justify-between gap-3">
     <div class="min-w-0">
       <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="text-xs font-extrabold text-[#111827] truncate">{{ current_member.member_name }}</span>
+        <span class="text-xs font-extrabold text-[#2C221E] truncate">{{ current_member.member_name }}</span>
         {% if current_member.is_host %}
-          <span class="px-2 py-0.5 rounded-md bg-[#111827] text-white text-[10px] font-bold">Host</span>
+          <span class="px-2 py-0.5 rounded-md bg-[#2C221E] text-white text-[10px] font-bold">Host</span>
         {% endif %}
-        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold {{ 'bg-[#EFF6FF] text-[#0055D4]' if current_member.is_paid else 'bg-[#FEE2E2] text-[#B91C1C]' }}">
+        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold {{ 'bg-[#F5EDE6] border border-[#DFCBB9] text-[#8C6244]' if current_member.is_paid else 'bg-white border border-[#EAE0D7] text-[#7D6E66]' }}">
           {{ 'Sudah Bayar (Paid)' if current_member.is_paid else 'Belum Bayar' }}
         </span>
       </div>
-      <p class="text-[11px] text-[#6B7280] mt-0.5">
-        Item Anda: <strong id="my-item-count" class="text-[#111827]">{{ current_member.item_count }}</strong> &bull;
-        Subtotal Anda: <strong id="my-subtotal" class="text-[#111827]">{{ current_member.subtotal|rupiah }}</strong>
+      <p class="text-[11px] text-[#7D6E66] mt-0.5">
+        Item Anda: <strong id="my-item-count" class="text-[#2C221E]">{{ current_member.item_count }}</strong> &bull;
+        Subtotal Anda: <strong id="my-subtotal" class="text-[#2C221E]">{{ current_member.subtotal|rupiah }}</strong>
       </p>
     </div>
     <a href="{{ url_for('customer.group_basket', group_code=group.group_code) }}"
-       class="min-h-[44px] px-3.5 rounded-xl bg-[#111827] text-white text-xs font-bold flex items-center shrink-0 hover:opacity-95 transition">
+       class="min-h-[44px] px-3.5 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold flex items-center shrink-0 transition">
       View Basket
     </a>
   </section>
 
   {% if current_member.is_paid %}
-  <div class="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-xs text-[#0055D4] font-semibold">
+  <div class="rounded-xl border border-[#DFCBB9] bg-[#F5EDE6] px-3.5 py-2.5 text-xs text-[#8C6244] font-semibold">
     Pesanan Anda sudah lunas (Paid) dan terkunci. Buka View Basket untuk melihat status anggota lain.
   </div>
   {% endif %}
@@ -125,27 +125,27 @@
     {% for cat_name, items in grouped_menus.items() %}
     <section class="space-y-2.5">
       <div class="flex items-center justify-between">
-        <h2 class="font-display text-sm font-extrabold text-[#111827]">{{ cat_name }}</h2>
-        <span class="text-[11px] font-semibold text-[#6B7280]">{{ items|length }} menu</span>
+        <h2 class="font-display text-sm font-extrabold text-[#2C221E]">{{ cat_name }}</h2>
+        <span class="text-[11px] font-semibold text-[#7D6E66]">{{ items|length }} menu</span>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
         {% for menu in items %}
         {% set can_add = group.status == 'open' and stall.is_open and menu.is_orderable() and current_member and (not current_member.is_paid) %}
-        <article class="rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden flex flex-col justify-between {{ 'opacity-65' if not menu.is_orderable() else '' }}">
+        <article class="rounded-2xl border border-[#EAE0D7] bg-white overflow-hidden flex flex-col justify-between {{ 'opacity-65' if not menu.is_orderable() else '' }}">
           <div>
-            <div class="relative aspect-[4/3] bg-[#F8FAFC] overflow-hidden">
+            <div class="relative aspect-[4/3] bg-[#FAF7F4] overflow-hidden">
               <img src="{{ menu.image_url }}" alt="{{ menu.name }}" width="320" height="240" class="card-img" />
               {% if not menu.is_orderable() %}
-              <div class="absolute inset-0 bg-[#111827]/65 flex items-center justify-center">
-                <span class="px-2.5 py-0.5 rounded-md bg-white text-[#111827] text-[10px] font-extrabold">Habis</span>
+              <div class="absolute inset-0 bg-[#2C221E]/65 flex items-center justify-center">
+                <span class="px-2.5 py-0.5 rounded-md bg-white text-[#2C221E] text-[10px] font-extrabold">Habis</span>
               </div>
               {% endif %}
             </div>
             <div class="p-3 pb-2 space-y-1">
-              <h3 class="font-bold text-xs text-[#111827] line-clamp-2 leading-snug">{{ menu.name }}</h3>
-              <p class="text-[11px] text-[#6B7280] line-clamp-1">{{ menu.description }}</p>
-              <p class="font-display text-xs font-extrabold text-[#0055D4] pt-0.5">{{ menu.price|rupiah }}</p>
+              <h3 class="font-bold text-xs text-[#2C221E] line-clamp-2 leading-snug">{{ menu.name }}</h3>
+              <p class="text-[11px] text-[#7D6E66] line-clamp-1">{{ menu.description }}</p>
+              <p class="font-display text-xs font-extrabold text-[#8C6244] pt-0.5">{{ menu.price|rupiah }}</p>
             </div>
           </div>
 
@@ -161,17 +161,17 @@
                 "image_url": menu.image_url,
                 "variants": menu.variant_list()
               }|tojson }})'
-              class="w-full min-h-[44px] px-3 rounded-xl bg-[#0055D4] hover:opacity-95 text-white text-[11px] font-bold transition">
+              class="w-full min-h-[44px] px-3 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-[11px] font-bold transition">
               Add to Basket
             </button>
             {% elif group.status != 'open' %}
-            <span class="block text-center py-2 text-[11px] font-semibold text-[#6B7280]">Sesi ditutup</span>
+            <span class="block text-center py-2 text-[11px] font-semibold text-[#7D6E66]">Sesi ditutup</span>
             {% elif current_member and current_member.is_paid %}
-            <span class="block text-center py-2 text-[11px] font-semibold text-[#0055D4]">Sudah Paid</span>
+            <span class="block text-center py-2 text-[11px] font-semibold text-[#8C6244]">Sudah Paid</span>
             {% elif not current_member %}
-            <span class="block text-center py-2 text-[11px] font-semibold text-[#6B7280]">Gabung dulu di atas</span>
+            <span class="block text-center py-2 text-[11px] font-semibold text-[#7D6E66]">Gabung dulu di atas</span>
             {% else %}
-            <span class="block text-center py-2 text-[11px] font-semibold text-[#B91C1C]">Tidak tersedia</span>
+            <span class="block text-center py-2 text-[11px] font-semibold text-[#7D6E66]">Tidak tersedia</span>
             {% endif %}
           </div>
         </article>
@@ -179,19 +179,19 @@
       </div>
     </section>
     {% else %}
-    <div class="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-8 text-center">
-      <p class="text-xs font-bold text-[#111827]">Belum ada menu tersedia di gerai ini.</p>
+    <div class="rounded-2xl border border-[#EAE0D7] bg-[#FAF7F4] p-8 text-center">
+      <p class="text-xs font-bold text-[#2C221E]">Belum ada menu tersedia di gerai ini.</p>
     </div>
     {% endfor %}
   </div>
 </div>
 
-<!-- Sticky View Basket Bar -->
+<!-- Sticky View Basket Bar (Solid Warm Latte) -->
 <div class="bottom-nav-shell fixed bottom-[72px] z-30 px-4 pointer-events-none">
   <a href="{{ url_for('customer.group_basket', group_code=group.group_code) }}"
-     class="pointer-events-auto min-h-[48px] flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#111827] hover:opacity-95 text-white transition">
+     class="pointer-events-auto cc-floating-bar">
     <div class="flex items-center gap-2.5 min-w-0">
-      <span id="group-basket-qty" class="min-w-[24px] h-6 px-1.5 rounded-full bg-[#DC2626] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+      <span id="group-basket-qty" class="cc-floating-qty">
         {{ group.total_qty }}
       </span>
       <span class="text-xs font-bold truncate">View Basket ({{ group.active_members|length }} anggota)</span>
@@ -202,12 +202,12 @@
 
 <!-- Group Add to Basket Modal -->
 <div id="group-item-modal" role="dialog" aria-modal="true" aria-labelledby="gm-title"
-     class="hidden fixed inset-0 z-50 bg-[#111827]/50 flex items-end justify-center">
-  <div class="bg-white w-full max-w-[440px] rounded-t-3xl border-t border-[#E5E7EB] overflow-hidden max-h-[90dvh] flex flex-col">
-    <div class="relative h-44 bg-[#F8FAFC] shrink-0">
+     class="hidden fixed inset-0 z-50 bg-[#2C221E]/50 flex items-end justify-center">
+  <div class="bg-white w-full max-w-[440px] rounded-t-3xl border-t border-[#EAE0D7] overflow-hidden max-h-[90dvh] flex flex-col">
+    <div class="relative h-44 bg-[#FAF7F4] shrink-0">
       <img id="gm-img" src="" alt="" width="440" height="176" class="w-full h-full object-cover" />
       <button type="button" onclick="closeGroupItemModal()" aria-label="Tutup modal menu"
-        class="absolute top-3 left-3 w-11 h-11 rounded-full bg-white border border-[#E5E7EB] text-[#111827] font-bold text-lg flex items-center justify-center">&times;</button>
+        class="absolute top-3 left-3 w-11 h-11 rounded-full bg-white border border-[#EAE0D7] text-[#2C221E] font-bold text-lg flex items-center justify-center">&times;</button>
     </div>
 
     <form id="group-add-form" method="post" action="{{ url_for('customer.group_add_item', group_code=group.group_code) }}" class="flex flex-col flex-1 overflow-hidden">
@@ -217,36 +217,36 @@
       <div class="p-4 overflow-y-auto space-y-4">
         <div>
           <div class="flex items-start justify-between gap-2">
-            <h3 id="gm-title" class="font-display text-base font-extrabold text-[#111827]"></h3>
-            <span id="gm-price" class="font-display text-sm font-extrabold text-[#0055D4] shrink-0"></span>
+            <h3 id="gm-title" class="font-display text-base font-extrabold text-[#2C221E]"></h3>
+            <span id="gm-price" class="font-display text-sm font-extrabold text-[#8C6244] shrink-0"></span>
           </div>
-          <p id="gm-desc" class="text-xs text-[#6B7280] mt-1"></p>
-          <p id="gm-stock" class="text-[11px] font-semibold text-[#6B7280] mt-1"></p>
+          <p id="gm-desc" class="text-xs text-[#7D6E66] mt-1"></p>
+          <p id="gm-stock" class="text-[11px] font-semibold text-[#7D6E66] mt-1"></p>
         </div>
 
         <div id="gm-variants-wrap" class="hidden space-y-2">
-          <span class="block text-xs font-bold text-[#111827]">Pilih Varian</span>
+          <span class="block text-xs font-bold text-[#2C221E]">Pilih Varian</span>
           <div id="gm-variants-list" class="space-y-2"></div>
         </div>
 
         <div>
-          <label for="gm-note" class="block text-xs font-bold text-[#111827] mb-1">Catatan (Opsional)</label>
+          <label for="gm-note" class="block text-xs font-bold text-[#2C221E] mb-1">Catatan (Opsional)</label>
           <input id="gm-note" name="note" type="text" maxlength="255" placeholder="Contoh: sambal dipisah, tanpa bawang"
-            class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-medium text-[#111827]" />
+            class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-medium text-[#2C221E]" />
         </div>
       </div>
 
-      <div class="p-4 border-t border-[#E5E7EB] bg-white flex items-center gap-3 shrink-0">
-        <div class="flex items-center gap-2 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl px-1.5 py-1">
+      <div class="p-4 border-t border-[#EAE0D7] bg-white flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-2 bg-[#FAF7F4] border border-[#EAE0D7] rounded-xl px-1.5 py-1">
           <button type="button" onclick="stepGroupQty(-1)" aria-label="Kurangi jumlah"
-            class="w-9 h-9 rounded-lg bg-white border border-[#E5E7EB] font-bold text-sm text-[#111827]">-</button>
+            class="w-9 h-9 rounded-lg bg-white border border-[#EAE0D7] font-bold text-sm text-[#2C221E]">-</button>
           <input id="gm-qty" name="quantity" type="number" min="1" value="1" readonly aria-label="Jumlah pesanan"
-            class="w-8 text-center font-extrabold text-sm text-[#111827] bg-transparent" />
+            class="w-8 text-center font-extrabold text-sm text-[#2C221E] bg-transparent" />
           <button type="button" onclick="stepGroupQty(1)" aria-label="Tambah jumlah"
-            class="w-9 h-9 rounded-lg bg-white border border-[#E5E7EB] font-bold text-sm text-[#0055D4]">+</button>
+            class="w-9 h-9 rounded-lg bg-white border border-[#EAE0D7] font-bold text-sm text-[#8C6244]">+</button>
         </div>
         <button id="gm-submit-btn" type="submit"
-          class="flex-1 min-h-[44px] px-4 rounded-xl bg-[#0055D4] hover:opacity-95 text-white text-xs font-bold flex items-center justify-between transition">
+          class="flex-1 min-h-[44px] px-4 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold flex items-center justify-between transition">
           <span>Add to Basket</span>
           <span id="gm-total" class="font-extrabold"></span>
         </button>
@@ -296,8 +296,8 @@
       wrap.classList.remove('hidden');
       variants.forEach((v, idx) => {
         const label = document.createElement('label');
-        label.className = 'min-h-[44px] flex items-center justify-between px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] cursor-pointer';
-        label.innerHTML = `<span class="text-xs font-semibold text-[#111827]">${v}</span><input type="radio" name="variant" value="${v}" ${idx === 0 ? 'checked' : ''} class="w-4 h-4 accent-[#0055D4]" />`;
+        label.className = 'min-h-[44px] flex items-center justify-between px-3.5 py-2 rounded-xl border border-[#EAE0D7] bg-[#FAF7F4] cursor-pointer';
+        label.innerHTML = `<span class="text-xs font-semibold text-[#2C221E]">${v}</span><input type="radio" name="variant" value="${v}" ${idx === 0 ? 'checked' : ''} class="w-4 h-4 accent-[#A67B5B]" />`;
         list.appendChild(label);
       });
     } else {

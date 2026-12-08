@@ -2,68 +2,68 @@
 {% block title %}{{ stall.name }} - CanChill{% endblock %}
 
 {% block content %}
+{% set stall_open = stall.is_currently_open() %}
 <div class="pb-10 bg-white">
 
-  <!-- Clean Flat Banner (Zero Gradient Overlay) -->
-  <section class="relative h-44 bg-[#F8FAFC] border-b border-[#E5E7EB]">
+  <!-- Clean Flat Banner -->
+  <section class="relative h-44 bg-[#FAF7F4] border-b border-[#EAE0D7]">
     <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" width="440" height="176" class="w-full h-full object-cover" />
     <a href="/kantin" aria-label="Kembali ke daftar menu"
-       class="absolute top-3 left-3 w-11 h-11 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center text-[#111827] font-bold text-sm hover:bg-[#F8FAFC] transition">
+       class="absolute top-3 left-3 w-11 h-11 rounded-xl bg-white border border-[#DFCBB9] flex items-center justify-center text-[#2C221E] font-bold text-sm hover:bg-[#F5EDE6] transition">
       &larr;
     </a>
-    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] text-[#111827] text-xs font-extrabold">
+    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-white border border-[#DFCBB9] text-[#2C221E] text-xs font-extrabold">
       &#9733; {{ "%.1f"|format(stall.rating) }} ({{ stall.review_count }})
     </span>
   </section>
 
-  <!-- Merchant Identity Header -->
-  {% set stall_open = stall.is_currently_open() %}
+  <!-- Merchant Identity Header (Rating & Operational Hours Only - Tanpa Jarak) -->
   <div class="px-4 pt-4 space-y-4">
-    <section class="space-y-2 pb-3 border-b border-[#E5E7EB]">
+    <section class="space-y-2 pb-3 border-b border-[#EAE0D7]">
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="px-2 py-0.5 rounded-md bg-[#111827] text-white text-[10px] font-bold">Gerai {{ stall.stall_code }}</span>
-        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold {{ 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' if stall_open else 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]' }}">
+        <span class="px-2 py-0.5 rounded-md bg-[#A67B5B] text-white text-[10px] font-bold">Gerai {{ stall.stall_code }}</span>
+        <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold {{ 'bg-[#F5EDE6] border-[#DFCBB9] text-[#2C221E]' if stall_open else 'bg-[#FAF7F4] border-[#EAE0D7] text-[#7D6E66]' }}">
           {{ 'Buka' if stall_open else 'Tutup' }}
         </span>
-        <span class="text-[11px] font-medium text-[#6B7280]">{{ stall.open_time }} - {{ stall.close_time }} WIB</span>
+        <span class="text-[11px] font-medium text-[#7D6E66]">&#9733; {{ "%.1f"|format(stall.rating) }} &bull; {{ stall.open_time }}-{{ stall.close_time }}</span>
       </div>
-      <h1 class="font-display text-xl font-extrabold text-[#111827] leading-tight">{{ stall.name }}</h1>
-      <p class="text-xs text-[#6B7280] leading-relaxed">{{ stall.description }}</p>
+      <h1 class="font-display text-xl font-extrabold text-[#2C221E] leading-tight">{{ stall.name }}</h1>
+      <p class="text-xs text-[#7D6E66] leading-relaxed">{{ stall.description }}</p>
       <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
         {% for svc in stall.supported_services() %}
-          <span class="px-2 py-0.5 rounded-md bg-[#F8FAFC] border border-[#E5E7EB] text-[10px] font-bold text-[#111827]">
+          <span class="px-2 py-0.5 rounded-md bg-[#FAF7F4] border border-[#EAE0D7] text-[10px] font-bold text-[#2C221E]">
             {{ svc.label }}
           </span>
         {% endfor %}
       </div>
       {% if not stall_open %}
-      <p class="text-xs font-bold text-[#B91C1C]">{{ stall.open_status_reason() }}</p>
+      <p class="text-xs font-bold text-[#8C6244]">{{ stall.open_status_reason() }}</p>
       {% endif %}
     </section>
 
     <!-- Group Order per Merchant -->
-    <section class="cc-surface p-3.5 space-y-3">
+    <section class="rounded-2xl border border-[#DFCBB9] bg-[#F5EDE6] p-3.5 space-y-3">
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h2 class="font-display font-extrabold text-xs text-[#111827]">Group Order {{ stall.name }}</h2>
-          <p class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">Bagikan link ke teman, tambah menu ke basket, bayar masing-masing.</p>
+          <h2 class="font-display font-extrabold text-xs text-[#2C221E]">Group Order {{ stall.name }}</h2>
+          <p class="text-[11px] text-[#7D6E66] mt-0.5 leading-snug">Bagikan link ke teman, tambah menu ke basket, bayar masing-masing.</p>
         </div>
         <form method="post" action="{{ url_for('customer.create_group_order', slug=stall.slug) }}" class="shrink-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
           <button type="submit" {% if not stall_open %}disabled{% endif %}
-            class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition {{ 'bg-[#0055D4] hover:opacity-95 text-white' if stall_open else 'bg-[#E5E7EB] text-[#6B7280]' }}">
+            class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition {{ 'bg-[#A67B5B] hover:bg-[#8C6244] text-white' if stall_open else 'bg-[#EAE0D7] text-[#7D6E66]' }}">
             Group Order
           </button>
         </form>
       </div>
       {% if active_group %}
-      <div class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
+      <div class="pt-2.5 border-t border-[#DFCBB9] flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0055D4] block">Sesi Aktif Anda</span>
-          <span class="font-mono text-xs font-extrabold text-[#111827]">{{ active_group.group_code }} &bull; {{ active_group.total_qty }} item</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#8C6244] block">Sesi Aktif Anda</span>
+          <span class="font-mono text-xs font-extrabold text-[#2C221E]">{{ active_group.group_code }} &bull; {{ active_group.total_qty }} item</span>
         </div>
         <a href="{{ url_for('customer.group_order_page', group_code=active_group.group_code) }}"
-          class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#0055D4] text-[#0055D4] text-[11px] font-bold flex items-center shrink-0 hover:bg-[#EFF6FF] transition">
+          class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#A67B5B] text-[#8C6244] text-[11px] font-bold flex items-center shrink-0 hover:bg-[#FAF7F4] transition">
           Buka Sesi
         </a>
       </div>
@@ -71,7 +71,7 @@
     </section>
 
     <!-- Clean Underline Filter Switch -->
-    <div class="flex items-center gap-5 border-b border-[#E5E7EB]">
+    <div class="flex items-center gap-5 border-b border-[#EAE0D7]">
       <a href="{{ url_for('customer.stall_detail', slug=stall.slug, rec='all') }}"
          class="cc-underline-tab {{ 'is-active' if rec_filter == 'all' else '' }}">
         {{ t('filter_all') }}
@@ -82,16 +82,16 @@
       </a>
     </div>
 
-    <!-- Menu List Grouped by Category -->
+    <!-- Menu List Grouped by Category (Tombol + Tetap Ada, Warna #A67B5B) -->
     <div class="space-y-6">
       {% for cat_name, items in grouped_menus.items() %}
       <section class="space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="font-display text-sm font-extrabold text-[#111827]">{{ cat_name }}</h2>
-          <span class="text-[11px] font-semibold text-[#6B7280]">{{ items|length }} menu</span>
+          <h2 class="font-display text-sm font-extrabold text-[#2C221E]">{{ cat_name }}</h2>
+          <span class="text-[11px] font-semibold text-[#7D6E66]">{{ items|length }} menu</span>
         </div>
 
-        <div class="divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB]">
+        <div class="divide-y divide-[#EAE0D7] border-t border-b border-[#EAE0D7]">
           {% for menu in items %}
           {% set orderable = menu.is_orderable() and stall_open %}
           <article class="py-3.5 flex items-center gap-3.5 {{ 'opacity-60' if not orderable else '' }}">
@@ -108,23 +108,23 @@
               }|tojson }})'
               {% else %}disabled{% endif %}
               class="flex-1 min-w-0 flex items-start gap-3 text-left group">
-              <div class="relative w-20 h-20 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] overflow-hidden shrink-0">
+              <div class="relative w-20 h-20 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] overflow-hidden shrink-0">
                 <img src="{{ menu.image_url }}" alt="{{ menu.name }}" width="80" height="80" loading="lazy" class="card-img" />
                 {% if not orderable %}
-                  <div class="absolute inset-0 bg-[#111827]/70 flex items-center justify-center">
-                    <span class="px-1.5 py-0.5 rounded bg-white text-[#111827] text-[9px] font-extrabold">{{ t('out_of_stock') }}</span>
+                  <div class="absolute inset-0 bg-[#2C221E]/70 flex items-center justify-center">
+                    <span class="px-1.5 py-0.5 rounded bg-white text-[#2C221E] text-[9px] font-extrabold">{{ t('out_of_stock') }}</span>
                   </div>
                 {% endif %}
               </div>
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 class="font-display font-bold text-xs text-[#111827] group-hover:text-[#0055D4] line-clamp-2 leading-snug">{{ menu.name }}</h3>
+                  <h3 class="font-display font-bold text-xs text-[#2C221E] group-hover:text-[#8C6244] line-clamp-2 leading-snug">{{ menu.name }}</h3>
                   {% if menu.is_healthy %}
-                    <span class="px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#0055D4] text-[9px] font-bold">Sehat</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#F5EDE6] border border-[#DFCBB9] text-[#8C6244] text-[9px] font-bold">Sehat</span>
                   {% endif %}
                 </div>
-                <p class="text-[11px] text-[#6B7280] line-clamp-2 leading-snug">{{ menu.description }}</p>
-                <p class="font-display text-xs font-extrabold text-[#111827] pt-0.5">{{ menu.price|rupiah }}</p>
+                <p class="text-[11px] text-[#7D6E66] line-clamp-2 leading-snug">{{ menu.description }}</p>
+                <p class="font-display text-xs font-extrabold text-[#2C221E] pt-0.5">{{ menu.price|rupiah }}</p>
               </div>
             </button>
 
@@ -133,11 +133,11 @@
                 <button type="button"
                   onclick="quickAddToCart({{ menu.id }}, '{{ menu.variant_list()[0] if menu.variant_list() else '' }}')"
                   aria-label="Tambah {{ menu.name }}"
-                  class="w-10 h-10 rounded-xl bg-[#0055D4] hover:opacity-95 text-white text-base font-bold flex items-center justify-center transition">
+                  class="w-10 h-10 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-base font-bold flex items-center justify-center transition">
                   +
                 </button>
               {% else %}
-                <span class="text-[10px] font-bold text-[#B91C1C]">{{ t('out_of_stock') }}</span>
+                <span class="text-[10px] font-bold text-[#7D6E66]">{{ t('out_of_stock') }}</span>
               {% endif %}
             </div>
           </article>
@@ -146,7 +146,7 @@
       </section>
       {% else %}
       <div class="cc-surface p-8 text-center space-y-3">
-        <h3 class="font-bold text-sm text-[#111827]">{{ t('no_results_title') }}</h3>
+        <h3 class="font-bold text-sm text-[#2C221E]">{{ t('no_results_title') }}</h3>
         <a href="{{ url_for('customer.stall_detail', slug=stall.slug) }}" class="cc-btn-primary text-xs">{{ t('reset_filter') }}</a>
       </div>
       {% endfor %}
@@ -156,20 +156,20 @@
     {% if reviews %}
     <section class="pt-2 space-y-2.5">
       <div class="flex items-center justify-between">
-        <h2 class="font-display text-sm font-extrabold text-[#111827]">Ulasan Pelanggan</h2>
-        <span class="text-xs font-bold text-[#111827]">&#9733; {{ "%.1f"|format(stall.rating) }} ({{ stall.review_count }})</span>
+        <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Ulasan Pelanggan</h2>
+        <span class="text-xs font-bold text-[#2C221E]">&#9733; {{ "%.1f"|format(stall.rating) }} ({{ stall.review_count }})</span>
       </div>
-      <div class="divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB]">
+      <div class="divide-y divide-[#EAE0D7] border-t border-b border-[#EAE0D7]">
         {% for rev in reviews %}
         <div class="py-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-xs text-[#111827]">{{ rev.customer.name }}</span>
-            <span class="text-[#0055D4] text-xs font-bold">{% for _ in range(rev.rating) %}&#9733;{% endfor %}</span>
+            <span class="font-bold text-xs text-[#2C221E]">{{ rev.customer.name }}</span>
+            <span class="text-[#A67B5B] text-xs font-bold">{% for _ in range(rev.rating) %}&#9733;{% endfor %}</span>
           </div>
           {% if rev.comment %}
-            <p class="text-xs text-[#6B7280] leading-relaxed">{{ rev.comment }}</p>
+            <p class="text-xs text-[#7D6E66] leading-relaxed">{{ rev.comment }}</p>
           {% endif %}
-          <span class="block text-[10px] text-[#6B7280]">{{ rev.created_at.strftime('%d %b %Y, %H:%M') if rev.created_at else '' }}</span>
+          <span class="block text-[10px] text-[#7D6E66]">{{ rev.created_at.strftime('%d %b %Y, %H:%M') if rev.created_at else '' }}</span>
         </div>
         {% endfor %}
       </div>
@@ -178,14 +178,14 @@
   </div>
 </div>
 
-<!-- Floating Cart Bar -->
+<!-- Floating Basket Bar (1 Warna Solid Warm Latte #A67B5B) -->
 <div id="floating-cart-bar" class="{{ '' if totals.total_qty > 0 else 'hidden' }} bottom-nav-shell fixed bottom-[76px] z-30 px-4 pointer-events-none">
-  <a href="{{ url_for('customer.cart_page') }}" class="pointer-events-auto min-h-[48px] flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#111827] hover:opacity-95 text-white transition">
+  <a href="{{ url_for('customer.cart_page') }}" class="pointer-events-auto cc-floating-bar">
     <div class="flex items-center gap-2.5 min-w-0">
-      <span data-cart-count class="w-6 h-6 rounded-full bg-[#DC2626] flex items-center justify-center font-extrabold text-xs shrink-0">{{ totals.total_qty }}</span>
-      <span data-floating-stall class="text-xs font-bold truncate">{{ cart.stall_name or stall.name }}</span>
+      <span data-cart-count class="cc-floating-qty">{{ totals.total_qty }}</span>
+      <span data-floating-stall class="text-xs font-bold text-white truncate">{{ cart.stall_name or stall.name }}</span>
     </div>
-    <span data-cart-subtotal class="font-display font-extrabold text-xs shrink-0">{{ totals.subtotal|rupiah }}</span>
+    <span data-cart-subtotal class="font-display font-extrabold text-xs text-white shrink-0">{{ totals.subtotal|rupiah }}</span>
   </a>
 </div>
 {% endblock %}
