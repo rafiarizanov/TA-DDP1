@@ -7,46 +7,46 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
-<body class="bg-[#FAF7F4] min-h-screen flex flex-col justify-between text-[#2C221E]">
-  <header class="bg-[#F5EDE6] border-b border-[#DFCBB9]">
+<body class="bg-[#F7F7F7] min-h-screen flex flex-col justify-between text-[#191919]">
+  <header class="bg-[#FFF0ED] border-b border-[#FFD2C9]">
     <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-white border-2 border-[#A67B5B] flex items-center justify-center font-black text-sm text-[#2C221E] shrink-0">
+        <div class="w-10 h-10 rounded-full bg-white border-2 border-[#FF3008] flex items-center justify-center font-black text-sm text-[#191919] shrink-0">
           UI
         </div>
         <div class="leading-tight">
-          <span class="font-display font-extrabold text-base text-[#2C221E] block">SSO Universitas Indonesia</span>
-          <span class="text-xs font-semibold text-[#7D6E66]">Central Authentication Service (CAS) &bull; Localhost Simulator</span>
+          <span class="font-display font-extrabold text-base text-[#191919] block">SSO Universitas Indonesia</span>
+          <span class="text-xs font-semibold text-[#606060]">Central Authentication Service (CAS) &bull; Localhost Simulator</span>
         </div>
       </div>
-      <a href="{{ url_for('auth.login') }}" class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#FAF7F4] text-xs font-bold text-[#2C221E] border border-[#EAE0D7] inline-flex items-center shrink-0">
-        &larr; <span class="ml-1 font-display font-extrabold"><span style="color:#2C221E">Can</span><span style="color:#A67B5B">Chill</span></span>
+      <a href="{{ url_for('auth.login') }}" class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#F7F7F7] text-xs font-bold text-[#191919] border border-[#EBEBEB] inline-flex items-center shrink-0">
+        &lsaquo; <span class="ml-1 font-display font-extrabold"><span style="color:#191919">Can</span><span style="color:#FF3008">Chill</span></span>
       </a>
     </div>
   </header>
 
   <main class="flex-1 flex items-center justify-center px-4 py-8">
     <div class="max-w-lg w-full space-y-5">
-      <div class="bg-[#F5EDE6] border border-[#DFCBB9] rounded-2xl px-4 py-3 text-xs text-[#2C221E]">
+      <div class="bg-[#FFF0ED] border border-[#FFD2C9] rounded-2xl px-4 py-3 text-xs text-[#191919]">
         <strong>Mode Simulasi Localhost:</strong> Tiruan portal <code>sso.ui.ac.id/cas2</code> untuk menguji alur CAS ticket dan atribut (<code>nama</code>, <code>npm</code>, <code>kd_org</code>).
       </div>
 
-      <div class="bg-white rounded-2xl border border-[#EAE0D7] overflow-hidden">
-        <div class="bg-[#F5EDE6] px-6 py-4 border-b border-[#DFCBB9] flex items-center justify-between gap-2">
+      <div class="bg-white rounded-2xl border border-[#EBEBEB] overflow-hidden">
+        <div class="bg-[#FFF0ED] px-6 py-4 border-b border-[#FFD2C9] flex items-center justify-between gap-2">
           <div>
-            <h1 class="font-display font-extrabold text-lg text-[#2C221E]">Single Sign-On UI</h1>
-            <p class="text-xs text-[#7D6E66]">
+            <h1 class="font-display font-extrabold text-lg text-[#191919]">Single Sign-On UI</h1>
+            <p class="text-xs text-[#606060]">
               Layanan tujuan:
-              <strong class="font-display font-extrabold"><span style="color:#2C221E">Can</span><span style="color:#A67B5B">Chill</span></strong>
+              <strong class="font-display font-extrabold"><span style="color:#191919">Can</span><span style="color:#FF3008">Chill</span></strong>
               &bull; Kantin Fasilkom UI
             </p>
           </div>
-          <span class="px-2.5 py-1 rounded-md bg-[#A67B5B] text-white text-[11px] font-extrabold shrink-0">CAS v2</span>
+          <span class="px-2.5 py-1 rounded-md bg-[#FF3008] text-white text-[11px] font-extrabold shrink-0">CAS v2</span>
         </div>
 
         <div class="p-6 space-y-6">
           <div>
-            <p class="text-xs font-bold text-[#7D6E66] mb-2.5">Login Instan Akun Mahasiswa UI Dummy</p>
+            <p class="text-xs font-bold text-[#606060] mb-2.5">Login Instan Akun Mahasiswa UI Dummy</p>
             <div class="space-y-2">
               {% for u in dummy_users %}
               <form method="post" action="{{ url_for('auth.mock_sso_ui') }}">
@@ -56,12 +56,12 @@
                 <input type="hidden" name="npm" value="{{ u.npm }}" />
                 <input type="hidden" name="kd_org" value="{{ u.kd_org }}" />
                 <button type="submit"
-                  class="w-full min-h-[48px] text-left px-4 py-3 rounded-xl border border-[#EAE0D7] bg-[#FAF7F4] hover:bg-[#F5EDE6] hover:border-[#A67B5B] transition flex items-center justify-between gap-3">
+                  class="w-full min-h-[48px] text-left px-4 py-3 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] hover:bg-[#FFF0ED] hover:border-[#FF3008] transition flex items-center justify-between gap-3">
                   <div>
-                    <span class="font-extrabold text-sm text-[#2C221E] block">{{ u.nama }}</span>
-                    <span class="text-xs text-[#7D6E66]">NPM: <strong class="text-[#2C221E]">{{ u.npm }}</strong> &bull; {{ u.kd_org }}</span>
+                    <span class="font-extrabold text-sm text-[#191919] block">{{ u.nama }}</span>
+                    <span class="text-xs text-[#606060]">NPM: <strong class="text-[#191919]">{{ u.npm }}</strong> &bull; {{ u.kd_org }}</span>
                   </div>
-                  <span class="px-3 py-1.5 rounded-lg bg-[#A67B5B] text-white text-xs font-bold shrink-0">
+                  <span class="px-3 py-1.5 rounded-lg bg-[#FF3008] text-white text-xs font-bold shrink-0">
                     Masuk
                   </span>
                 </button>
@@ -70,27 +70,27 @@
             </div>
           </div>
 
-          <div class="pt-4 border-t border-[#EAE0D7]">
-            <p class="text-xs font-bold text-[#7D6E66] mb-3">Atau Uji Data Mahasiswa UI Kustom</p>
+          <div class="pt-4 border-t border-[#EBEBEB]">
+            <p class="text-xs font-bold text-[#606060] mb-3">Atau Uji Data Mahasiswa UI Kustom</p>
             <form method="post" action="{{ url_for('auth.mock_sso_ui') }}" class="space-y-3">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="sso-username" class="block text-xs font-bold text-[#2C221E] mb-1">Username UI</label>
+                  <label for="sso-username" class="block text-xs font-bold text-[#191919] mb-1">Username UI</label>
                   <input id="sso-username" name="username" type="text" required value="rafi.farras" class="cc-input" />
                 </div>
                 <div>
-                  <label for="sso-npm" class="block text-xs font-bold text-[#2C221E] mb-1">NPM</label>
+                  <label for="sso-npm" class="block text-xs font-bold text-[#191919] mb-1">NPM</label>
                   <input id="sso-npm" name="npm" type="text" required value="2206088899" class="cc-input" />
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="sso-nama" class="block text-xs font-bold text-[#2C221E] mb-1">Nama Lengkap</label>
+                  <label for="sso-nama" class="block text-xs font-bold text-[#191919] mb-1">Nama Lengkap</label>
                   <input id="sso-nama" name="nama" type="text" required value="Rafi Farras" class="cc-input" />
                 </div>
                 <div>
-                  <label for="sso-org" class="block text-xs font-bold text-[#2C221E] mb-1">Kode Org / Fakultas (kd_org)</label>
+                  <label for="sso-org" class="block text-xs font-bold text-[#191919] mb-1">Kode Org / Fakultas (kd_org)</label>
                   <input id="sso-org" name="kd_org" type="text" required value="01.00.12.01 (Fasilkom UI)" class="cc-input" />
                 </div>
               </div>
@@ -104,7 +104,7 @@
     </div>
   </main>
 
-  <footer class="text-center py-4 text-xs text-[#7D6E66]">
+  <footer class="text-center py-4 text-xs text-[#606060]">
     Simulasi SSO UI &bull; Untuk Pengujian Lokal CanChill
   </footer>
 </body>

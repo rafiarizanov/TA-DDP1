@@ -5,17 +5,17 @@
 <div class="px-4 py-5 space-y-4 bg-white">
 
   <div class="flex items-center justify-between gap-2">
-    <a href="{{ url_for('customer.order_history') }}" class="text-xs font-bold text-[#8C6244] hover:underline">&larr; {{ t('all_order_history') }}</a>
-    <span class="text-xs font-mono font-bold text-[#7D6E66]">{{ order.order_code }}</span>
+    <a href="{{ url_for('customer.order_history') }}" class="text-xs font-bold text-[#EB1700] hover:underline">&lsaquo; {{ t('all_order_history') }}</a>
+    <span class="text-xs font-mono font-bold text-[#606060]">{{ order.order_code }}</span>
   </div>
 
   <!-- Solid Warm Latte Queue Code Hero Card -->
-  <section class="rounded-2xl bg-[#A67B5B] p-5 text-white text-center space-y-3">
+  <section class="rounded-2xl bg-[#FF3008] p-5 text-white text-center space-y-3">
     <span class="text-[11px] font-bold uppercase tracking-wider text-white/90 block">{{ t('queue_code_title') }}</span>
     <div class="text-5xl font-black tracking-tight font-mono text-white leading-none">{{ order.queue_code }}</div>
     <p class="text-xs text-white/95 leading-relaxed">{{ t('queue_code_hint') }}</p>
     <div class="flex items-center justify-center flex-wrap gap-1.5 pt-1">
-      <span class="px-2.5 py-1 rounded-md bg-white text-[#8C6244] text-[10px] font-extrabold">{{ order.payment_status }}</span>
+      <span class="px-2.5 py-1 rounded-md bg-white text-[#EB1700] text-[10px] font-extrabold">{{ order.payment_status }}</span>
       {% if order.order_time_type == 'PREORDER' %}
         <span class="px-2.5 py-1 rounded-md bg-white/20 text-white text-[10px] font-extrabold">PRE-ORDER &bull; {{ order.scheduled_time }} WIB</span>
       {% else %}
@@ -29,17 +29,17 @@
 
   <!-- Pickup QR Code Card (Active Orders) -->
   {% if order.order_status not in ['Selesai', 'Dibatalkan'] %}
-  <section class="cc-card p-5 text-center space-y-3 {{ 'border-[#A67B5B]' if order.order_status == 'Ready Diambil' else '' }}">
+  <section class="cc-card p-5 text-center space-y-3 {{ 'border-[#FF3008]' if order.order_status == 'Ready Diambil' else '' }}">
     <div>
-      <span class="inline-block px-2.5 py-0.5 rounded-md {{ 'bg-[#A67B5B] text-white' if order.order_status == 'Ready Diambil' else 'bg-[#F5EDE6] text-[#8C6244]' }} text-[10px] font-extrabold uppercase tracking-wider">
+      <span class="inline-block px-2.5 py-0.5 rounded-md {{ 'bg-[#FF3008] text-white' if order.order_status == 'Ready Diambil' else 'bg-[#FFF0ED] text-[#EB1700]' }} text-[10px] font-extrabold uppercase tracking-wider">
         QR Pengambilan Makanan
       </span>
-      <p class="text-xs text-[#7D6E66] mt-1.5">Tunjukkan QR ini ke penjual di konter saat mengambil pesanan agar terverifikasi otomatis.</p>
+      <p class="text-xs text-[#606060] mt-1.5">Tunjukkan QR ini ke penjual di konter saat mengambil pesanan agar terverifikasi otomatis.</p>
     </div>
-    <div class="inline-block p-3 bg-white rounded-2xl border border-[#DFCBB9]">
+    <div class="inline-block p-3 bg-white rounded-2xl border border-[#FFD2C9]">
       <img src="{{ url_for('customer.order_pickup_qr', order_code=order.order_code) }}" alt="QR Pengambilan {{ order.queue_code }}" width="176" height="176" class="w-44 h-44 mx-auto rounded-lg" />
     </div>
-    <p class="text-xs font-mono font-bold text-[#7D6E66]">{{ order.queue_code }} &bull; {{ order.order_code }}</p>
+    <p class="text-xs font-mono font-bold text-[#606060]">{{ order.queue_code }} &bull; {{ order.order_code }}</p>
   </section>
   {% endif %}
 
@@ -47,23 +47,23 @@
   <section class="cc-card p-4 space-y-4">
     <div>
       <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-[#A67B5B] pulse-dot"></span>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C6244]">{{ t('live_tracking') }}</span>
+        <span class="w-2 h-2 rounded-full bg-[#FF3008] pulse-dot"></span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#EB1700]">{{ t('live_tracking') }}</span>
       </div>
-      <h1 id="live-status-text" class="font-display text-lg font-extrabold text-[#2C221E] mt-0.5">{{ t_status(order.order_status) }}</h1>
-      <p class="text-xs text-[#7D6E66]">{{ t('last_updated') }} <span id="live-updated-at">{{ order.updated_at.strftime('%H:%M:%S') if order.updated_at else '-' }}</span> WIB</p>
+      <h1 id="live-status-text" class="font-display text-lg font-extrabold text-[#191919] mt-0.5">{{ t_status(order.order_status) }}</h1>
+      <p class="text-xs text-[#606060]">{{ t('last_updated') }} <span id="live-updated-at">{{ order.updated_at.strftime('%H:%M:%S') if order.updated_at else '-' }}</span> WIB</p>
     </div>
 
     {% if order.order_status == 'Dibatalkan' %}
-      <div class="p-3.5 rounded-xl bg-[#F5EDE6] border border-[#DFCBB9] text-[#2C221E] text-xs font-bold">
+      <div class="p-3.5 rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] text-[#191919] text-xs font-bold">
         {{ t('order_cancelled_msg') }}
       </div>
     {% else %}
       {% set current_idx = statuses.index(order.order_status) if order.order_status in statuses else 0 %}
       {% set pct_map = {0: 15, 1: 45, 2: 75, 3: 100} %}
 
-      <div class="w-full h-2 rounded-full bg-[#FAF7F4] border border-[#EAE0D7] overflow-hidden">
-        <div id="tracking-progress-bar" class="h-full bg-[#A67B5B] rounded-full transition-all duration-500" style="width: {{ pct_map.get(current_idx, 15) }}%"></div>
+      <div class="w-full h-2 rounded-full bg-[#F7F7F7] border border-[#EBEBEB] overflow-hidden">
+        <div id="tracking-progress-bar" class="h-full bg-[#FF3008] rounded-full transition-all duration-500" style="width: {{ pct_map.get(current_idx, 15) }}%"></div>
       </div>
 
       <div id="tracking-stepper" class="grid grid-cols-2 gap-2.5">
@@ -77,15 +77,15 @@
           {% set idx = loop.index0 %}
           <div data-step-index="{{ idx }}"
                class="step-card p-3 rounded-xl border transition-all
-               {{ 'border-[#A67B5B] bg-[#F5EDE6]' if idx <= current_idx else 'border-[#EAE0D7] bg-[#FAF7F4]' }}">
+               {{ 'border-[#FF3008] bg-[#FFF0ED]' if idx <= current_idx else 'border-[#EBEBEB] bg-[#F7F7F7]' }}">
             <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] font-extrabold text-[#7D6E66]">0{{ idx + 1 }}</span>
-              <span class="step-badge text-[10px] font-bold px-2 py-0.5 rounded-md {{ 'bg-[#A67B5B] text-white' if idx <= current_idx else 'bg-white border border-[#EAE0D7] text-[#7D6E66]' }}">
+              <span class="text-[10px] font-extrabold text-[#606060]">0{{ idx + 1 }}</span>
+              <span class="step-badge text-[10px] font-bold px-2 py-0.5 rounded-md {{ 'bg-[#FF3008] text-white' if idx <= current_idx else 'bg-white border border-[#EBEBEB] text-[#606060]' }}">
                 {{ t('step_status_done') if idx < current_idx or (idx == 3 and current_idx == 3) else (t('step_status_active') if idx == current_idx else t('step_status_wait')) }}
               </span>
             </div>
-            <p class="font-bold text-xs text-[#2C221E] leading-snug">{{ t_status(st) }}</p>
-            <p class="text-[11px] text-[#7D6E66] mt-0.5 leading-snug">{{ step_descs[idx] }}</p>
+            <p class="font-bold text-xs text-[#191919] leading-snug">{{ t_status(st) }}</p>
+            <p class="text-[11px] text-[#606060] mt-0.5 leading-snug">{{ step_descs[idx] }}</p>
           </div>
         {% endfor %}
       </div>
@@ -96,19 +96,19 @@
   {% if order.is_group_order and group_members %}
   <section class="cc-card p-4 space-y-3">
     <div class="flex items-center justify-between">
-      <h2 class="font-display font-extrabold text-sm text-[#2C221E]">{{ t('group_split_title') }}</h2>
-      <span class="px-2 py-0.5 rounded-md bg-[#A67B5B] text-white text-[10px] font-bold">Group Order</span>
+      <h2 class="font-display font-extrabold text-sm text-[#191919]">{{ t('group_split_title') }}</h2>
+      <span class="px-2 py-0.5 rounded-md bg-[#FF3008] text-white text-[10px] font-bold">Group Order</span>
     </div>
-    <div class="divide-y divide-[#EAE0D7] border-t border-b border-[#EAE0D7]">
+    <div class="divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB]">
       {% for gm in group_members %}
       <div class="py-2.5 flex items-center justify-between gap-2">
         <div>
-          <span class="font-bold text-xs text-[#2C221E] block">{{ gm.member_name }}</span>
-          <span class="text-[11px] text-[#7D6E66]">{{ gm.payment_method }} ({{ gm.payment_channel }})</span>
+          <span class="font-bold text-xs text-[#191919] block">{{ gm.member_name }}</span>
+          <span class="text-[11px] text-[#606060]">{{ gm.payment_method }} ({{ gm.payment_channel }})</span>
         </div>
         <div class="text-right">
-          <span class="font-display font-extrabold text-xs text-[#2C221E] block">{{ gm.member_total|rupiah }}</span>
-          <span class="inline-block px-2 py-0.5 rounded-md bg-[#F5EDE6] text-[#8C6244] text-[10px] font-bold">{{ gm.status }}</span>
+          <span class="font-display font-extrabold text-xs text-[#191919] block">{{ gm.member_total|rupiah }}</span>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-[#FFF0ED] text-[#EB1700] text-[10px] font-bold">{{ gm.status }}</span>
         </div>
       </div>
       {% endfor %}
@@ -118,60 +118,60 @@
 
   <!-- Order Receipt -->
   <section class="cc-card p-4 space-y-4">
-    <div class="flex items-start justify-between border-b border-[#EAE0D7] pb-3 gap-2">
+    <div class="flex items-start justify-between border-b border-[#EBEBEB] pb-3 gap-2">
       <div>
-        <span class="text-[11px] text-[#7D6E66] block">{{ t('kantin_stall') }}</span>
-        <a href="{{ url_for('customer.stall_detail', slug=order.stall.slug) }}" class="font-display font-extrabold text-sm text-[#2C221E] hover:text-[#8C6244]">
+        <span class="text-[11px] text-[#606060] block">{{ t('kantin_stall') }}</span>
+        <a href="{{ url_for('customer.stall_detail', slug=order.stall.slug) }}" class="font-display font-extrabold text-sm text-[#191919] hover:text-[#EB1700]">
           {{ order.stall.name }}
         </a>
       </div>
       <div class="text-right">
-        <span class="text-[11px] text-[#7D6E66] block">{{ t('payment_method_label') }}</span>
-        <span class="font-bold text-xs text-[#2C221E]">{{ order.payment_method }}</span>
+        <span class="text-[11px] text-[#606060] block">{{ t('payment_method_label') }}</span>
+        <span class="font-bold text-xs text-[#191919]">{{ order.payment_method }}</span>
       </div>
     </div>
 
-    <div class="bg-[#FAF7F4] border border-[#EAE0D7] p-3 rounded-xl space-y-1 text-xs">
-      <span class="text-[11px] text-[#7D6E66] block">{{ t('delivery_or_pickup_loc') }}</span>
-      <span class="font-bold text-[#2C221E] block">{{ order.delivery_location }}</span>
+    <div class="bg-[#F7F7F7] border border-[#EBEBEB] p-3 rounded-xl space-y-1 text-xs">
+      <span class="text-[11px] text-[#606060] block">{{ t('delivery_or_pickup_loc') }}</span>
+      <span class="font-bold text-[#191919] block">{{ order.delivery_location }}</span>
       {% if order.delivery_note %}
-        <span class="block text-xs text-[#7D6E66]">{{ t('landmark') }} {{ order.delivery_note }}</span>
+        <span class="block text-xs text-[#606060]">{{ t('landmark') }} {{ order.delivery_note }}</span>
       {% endif %}
-      <span class="block text-xs text-[#7D6E66] pt-1">WA: <strong class="text-[#2C221E]">{{ order.customer_whatsapp }}</strong></span>
+      <span class="block text-xs text-[#606060] pt-1">WA: <strong class="text-[#191919]">{{ order.customer_whatsapp }}</strong></span>
     </div>
 
-    <div class="divide-y divide-[#EAE0D7]">
+    <div class="divide-y divide-[#EBEBEB]">
       {% for item in order.items %}
       <div class="py-2.5 flex justify-between gap-2 text-xs">
         <div>
-          <span class="font-bold text-[#2C221E]">{{ item.quantity }}x {{ item.menu_name }}</span>
+          <span class="font-bold text-[#191919]">{{ item.quantity }}x {{ item.menu_name }}</span>
           {% if item.member_name %}
-            <span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-[#F5EDE6] text-[#8C6244] text-[10px] font-bold">{{ item.member_name }}</span>
+            <span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-[#FFF0ED] text-[#EB1700] text-[10px] font-bold">{{ item.member_name }}</span>
           {% endif %}
           {% if item.variant %}
-            <span class="block text-[11px] text-[#7D6E66]">{{ item.variant }}</span>
+            <span class="block text-[11px] text-[#606060]">{{ item.variant }}</span>
           {% endif %}
           {% if item.note %}
-            <span class="block text-[11px] text-[#7D6E66] italic">"{{ item.note }}"</span>
+            <span class="block text-[11px] text-[#606060] italic">"{{ item.note }}"</span>
           {% endif %}
         </div>
-        <span class="font-bold text-[#2C221E] shrink-0">{{ item.subtotal|rupiah }}</span>
+        <span class="font-bold text-[#191919] shrink-0">{{ item.subtotal|rupiah }}</span>
       </div>
       {% endfor %}
     </div>
 
-    <div class="pt-3 border-t border-[#EAE0D7] space-y-1 text-xs">
-      <div class="flex justify-between text-[#7D6E66]">
+    <div class="pt-3 border-t border-[#EBEBEB] space-y-1 text-xs">
+      <div class="flex justify-between text-[#606060]">
         <span>{{ t('menu_subtotal') }}</span>
-        <span class="text-[#2C221E] font-semibold">{{ order.subtotal|rupiah }}</span>
+        <span class="text-[#191919] font-semibold">{{ order.subtotal|rupiah }}</span>
       </div>
-      <div class="flex justify-between text-[#7D6E66]">
+      <div class="flex justify-between text-[#606060]">
         <span>{{ t('delivery_fee') }}</span>
-        <span class="text-[#2C221E] font-semibold">{{ 'Rp 0' if order.delivery_fee == 0 else order.delivery_fee|rupiah }}</span>
+        <span class="text-[#191919] font-semibold">{{ 'Rp 0' if order.delivery_fee == 0 else order.delivery_fee|rupiah }}</span>
       </div>
-      <div class="pt-2 border-t border-[#EAE0D7] flex justify-between font-display font-extrabold text-sm text-[#2C221E]">
+      <div class="pt-2 border-t border-[#EBEBEB] flex justify-between font-display font-extrabold text-sm text-[#191919]">
         <span>{{ t('total_paid') }}</span>
-        <span class="text-[#8C6244]">{{ order.total_amount|rupiah }}</span>
+        <span class="text-[#EB1700]">{{ order.total_amount|rupiah }}</span>
       </div>
     </div>
   </section>
@@ -198,18 +198,18 @@
   <section class="cc-card p-4 space-y-3.5">
     {% if order.review %}
       <div class="flex items-center justify-between">
-        <h2 class="font-display font-extrabold text-sm text-[#2C221E]">Ulasan Anda</h2>
-        <span class="px-2.5 py-0.5 rounded-md bg-[#F5EDE6] text-[#8C6244] text-xs font-extrabold">
+        <h2 class="font-display font-extrabold text-sm text-[#191919]">Ulasan Anda</h2>
+        <span class="px-2.5 py-0.5 rounded-md bg-[#FFF0ED] text-[#EB1700] text-xs font-extrabold">
           {% for _ in range(order.review.rating) %}&#9733;{% endfor %} {{ order.review.rating }}/5
         </span>
       </div>
       {% if order.review.comment %}
-        <p class="text-xs text-[#7D6E66] leading-relaxed">"{{ order.review.comment }}"</p>
+        <p class="text-xs text-[#606060] leading-relaxed">"{{ order.review.comment }}"</p>
       {% endif %}
     {% else %}
       <div>
-        <h2 class="font-display font-extrabold text-sm text-[#2C221E]">Beri Rating &amp; Ulasan</h2>
-        <p class="text-xs text-[#7D6E66] mt-0.5">Bagaimana pengalaman memesan di {{ order.stall.name }}?</p>
+        <h2 class="font-display font-extrabold text-sm text-[#191919]">Beri Rating &amp; Ulasan</h2>
+        <p class="text-xs text-[#606060] mt-0.5">Bagaimana pengalaman memesan di {{ order.stall.name }}?</p>
       </div>
       <form method="post" action="{{ url_for('customer.submit_review', order_code=order.order_code) }}" class="space-y-3">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -217,7 +217,7 @@
           {% for val in [1, 2, 3, 4, 5] %}
           <label class="cursor-pointer">
             <input type="radio" name="rating" value="{{ val }}" {{ 'checked' if val == 5 else '' }} class="sr-only" onchange="highlightStars({{ val }})" />
-            <span data-star="{{ val }}" class="star-btn text-3xl text-[#A67B5B] transition inline-block">&#9733;</span>
+            <span data-star="{{ val }}" class="star-btn text-3xl text-[#FF3008] transition inline-block">&#9733;</span>
           </label>
           {% endfor %}
         </div>
@@ -273,16 +273,16 @@
         const idx = parseInt(card.getAttribute('data-step-index'), 10);
         const badge = card.querySelector('.step-badge');
         if (idx <= stepIdx) {
-          card.classList.remove('border-[#EAE0D7]', 'bg-[#FAF7F4]');
-          card.classList.add('border-[#A67B5B]', 'bg-[#F5EDE6]');
-          badge.classList.remove('bg-white', 'border', 'border-[#EAE0D7]', 'text-[#7D6E66]');
-          badge.classList.add('bg-[#A67B5B]', 'text-white');
+          card.classList.remove('border-[#EBEBEB]', 'bg-[#F7F7F7]');
+          card.classList.add('border-[#FF3008]', 'bg-[#FFF0ED]');
+          badge.classList.remove('bg-white', 'border', 'border-[#EBEBEB]', 'text-[#606060]');
+          badge.classList.add('bg-[#FF3008]', 'text-white');
           badge.textContent = (idx < stepIdx || stepIdx === 3) ? i18n('step_done', 'Selesai') : i18n('step_active', 'Aktif');
         } else {
-          card.classList.add('border-[#EAE0D7]', 'bg-[#FAF7F4]');
-          card.classList.remove('border-[#A67B5B]', 'bg-[#F5EDE6]');
-          badge.classList.add('bg-white', 'border', 'border-[#EAE0D7]', 'text-[#7D6E66]');
-          badge.classList.remove('bg-[#A67B5B]', 'text-white');
+          card.classList.add('border-[#EBEBEB]', 'bg-[#F7F7F7]');
+          card.classList.remove('border-[#FF3008]', 'bg-[#FFF0ED]');
+          badge.classList.add('bg-white', 'border', 'border-[#EBEBEB]', 'text-[#606060]');
+          badge.classList.remove('bg-[#FF3008]', 'text-white');
           badge.textContent = i18n('step_wait', 'Menunggu');
         }
       });
@@ -297,11 +297,11 @@
     document.querySelectorAll('.star-btn').forEach(el => {
       const s = parseInt(el.getAttribute('data-star'), 10);
       if (s <= val) {
-        el.classList.remove('text-[#EAE0D7]');
-        el.classList.add('text-[#A67B5B]');
+        el.classList.remove('text-[#EBEBEB]');
+        el.classList.add('text-[#FF3008]');
       } else {
-        el.classList.remove('text-[#A67B5B]');
-        el.classList.add('text-[#EAE0D7]');
+        el.classList.remove('text-[#FF3008]');
+        el.classList.add('text-[#EBEBEB]');
       }
     });
   }

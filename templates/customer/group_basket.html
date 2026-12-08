@@ -7,44 +7,44 @@
   <!-- Top Bar -->
   <div class="flex items-center justify-between gap-2">
     <a href="{{ url_for('customer.group_order_page', group_code=group.group_code) }}"
-       class="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#EAE0D7] bg-white text-xs font-bold text-[#2C221E] hover:bg-[#FAF7F4] transition">
-      <span aria-hidden="true">&larr;</span>
+       class="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#EBEBEB] bg-white text-xs font-bold text-[#191919] hover:bg-[#F7F7F7] transition">
+      <span aria-hidden="true">&lsaquo;</span>
       <span>Pilih Menu</span>
     </a>
     <button type="button" onclick="copyBasketShareLink()"
-       class="min-h-[44px] px-3.5 rounded-xl bg-[#F5EDE6] border border-[#DFCBB9] text-[#8C6244] text-xs font-bold hover:opacity-90 transition">
+       class="min-h-[44px] px-3.5 rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700] text-xs font-bold hover:opacity-90 transition">
       Copy Link Grup
     </button>
   </div>
 
   <!-- Header Summary -->
-  <section class="rounded-2xl border border-[#EAE0D7] bg-white p-4 space-y-2">
+  <section class="rounded-2xl border border-[#EBEBEB] bg-white p-4 space-y-2">
     <div class="flex items-start justify-between gap-2">
       <div>
-        <span class="font-mono text-[11px] font-bold text-[#8C6244]">GROUP BASKET &bull; {{ group.group_code }}</span>
-        <h1 class="font-display text-lg font-extrabold text-[#2C221E] mt-0.5">{{ stall.name }}</h1>
+        <span class="font-mono text-[11px] font-bold text-[#EB1700]">GROUP BASKET &bull; {{ group.group_code }}</span>
+        <h1 class="font-display text-lg font-extrabold text-[#191919] mt-0.5">{{ stall.name }}</h1>
       </div>
-      <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold {{ 'bg-[#2C221E] text-white' if group.status == 'submitted' else 'bg-[#FAF7F4] text-[#2C221E] border border-[#EAE0D7]' }}">
+      <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold {{ 'bg-[#191919] text-white' if group.status == 'submitted' else 'bg-[#F7F7F7] text-[#191919] border border-[#EBEBEB]' }}">
         {{ 'Terkirim' if group.status == 'submitted' else 'Split Payment' }}
       </span>
     </div>
     <input id="basket-share-url" type="hidden" value="{{ share_url }}" />
-    <p class="text-xs text-[#7D6E66]">
-      Setiap anggota membayar item miliknya sendiri. Pesanan baru masuk ke merchant setelah Host klik <strong class="text-[#2C221E]">Pesan Sekarang</strong>.
+    <p class="text-xs text-[#606060]">
+      Setiap anggota membayar item miliknya sendiri. Pesanan baru masuk ke merchant setelah Host klik <strong class="text-[#191919]">Pesan Sekarang</strong>.
     </p>
   </section>
 
   {% if group.status == 'submitted' and group.order %}
-  <section class="rounded-2xl border border-[#DFCBB9] bg-[#F5EDE6] p-4 space-y-2.5">
-    <h2 class="font-display text-sm font-extrabold text-[#8C6244]">Group Order Telah Masuk ke Merchant</h2>
-    <p class="text-xs text-[#2C221E]">
+  <section class="rounded-2xl border border-[#FFD2C9] bg-[#FFF0ED] p-4 space-y-2.5">
+    <h2 class="font-display text-sm font-extrabold text-[#EB1700]">Group Order Telah Masuk ke Merchant</h2>
+    <p class="text-xs text-[#191919]">
       Kode Antrean: <strong class="font-mono">{{ group.order.queue_code }}</strong> &bull;
       Kode Pesanan: <strong class="font-mono">{{ group.order.order_code }}</strong>
     </p>
-    <p class="text-xs text-[#2C221E]">Status Saat Ini: <strong class="text-[#8C6244]">{{ group.order.order_status }}</strong></p>
+    <p class="text-xs text-[#191919]">Status Saat Ini: <strong class="text-[#EB1700]">{{ group.order.order_status }}</strong></p>
     {% if is_host %}
     <a href="{{ url_for('customer.order_tracking', order_code=group.order.order_code) }}"
-       class="min-h-[44px] w-full rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold flex items-center justify-center">
+       class="min-h-[44px] w-full rounded-xl bg-[#FF3008] hover:bg-[#EB1700] text-white text-xs font-bold flex items-center justify-center">
       Buka Pelacakan Pesanan &amp; QR Ambil
     </a>
     {% endif %}
@@ -53,11 +53,11 @@
 
   <!-- Empty Basket State -->
   {% if group.total_qty == 0 %}
-  <section class="rounded-2xl border border-[#EAE0D7] bg-[#FAF7F4] p-8 text-center space-y-3">
-    <h2 class="font-display text-base font-extrabold text-[#2C221E]">Basket Grup Masih Kosong</h2>
-    <p class="text-xs text-[#7D6E66]">Bagikan link grup dan pilih menu dari {{ stall.name }} terlebih dahulu.</p>
+  <section class="rounded-2xl border border-[#EBEBEB] bg-[#F7F7F7] p-8 text-center space-y-3">
+    <h2 class="font-display text-base font-extrabold text-[#191919]">Basket Grup Masih Kosong</h2>
+    <p class="text-xs text-[#606060]">Bagikan link grup dan pilih menu dari {{ stall.name }} terlebih dahulu.</p>
     <a href="{{ url_for('customer.group_order_page', group_code=group.group_code) }}"
-       class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold">
+       class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#FF3008] hover:bg-[#EB1700] text-white text-xs font-bold">
       Pilih Menu {{ stall.name }}
     </a>
   </section>
@@ -67,32 +67,32 @@
   <section class="space-y-3" aria-label="Daftar Pesanan Per Anggota">
     {% for m in basket_members %}
     {% set is_me = current_member and m.id == current_member.id %}
-    <div class="rounded-2xl border {{ 'border-[#A67B5B]' if is_me else 'border-[#EAE0D7]' }} bg-white overflow-hidden">
+    <div class="rounded-2xl border {{ 'border-[#FF3008]' if is_me else 'border-[#EBEBEB]' }} bg-white overflow-hidden">
       <!-- Member Header -->
-      <div class="px-4 py-3 bg-[#FAF7F4] border-b border-[#EAE0D7] flex items-center justify-between gap-2">
+      <div class="px-4 py-3 bg-[#F7F7F7] border-b border-[#EBEBEB] flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="w-7 h-7 rounded-full {{ 'bg-[#2C221E]' if m.is_host else 'bg-[#A67B5B]' }} text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+          <span class="w-7 h-7 rounded-full {{ 'bg-[#191919]' if m.is_host else 'bg-[#FF3008]' }} text-white text-xs font-extrabold flex items-center justify-center shrink-0">
             {{ m.member_name[0]|upper }}
           </span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-bold text-xs text-[#2C221E] truncate">{{ m.member_name }}</span>
+              <span class="font-bold text-xs text-[#191919] truncate">{{ m.member_name }}</span>
               {% if m.is_host %}
-                <span class="px-1.5 py-0.5 rounded bg-[#2C221E] text-white text-[10px] font-bold">Host</span>
+                <span class="px-1.5 py-0.5 rounded bg-[#191919] text-white text-[10px] font-bold">Host</span>
               {% endif %}
               {% if is_me %}
-                <span class="px-1.5 py-0.5 rounded bg-[#F5EDE6] text-[#8C6244] text-[10px] font-bold">Anda</span>
+                <span class="px-1.5 py-0.5 rounded bg-[#FFF0ED] text-[#EB1700] text-[10px] font-bold">Anda</span>
               {% endif %}
             </div>
           </div>
         </div>
 
         {% if m.is_paid %}
-          <span class="px-2.5 py-1 rounded-lg bg-[#F5EDE6] border border-[#DFCBB9] text-[#8C6244] text-[10px] font-extrabold shrink-0">
+          <span class="px-2.5 py-1 rounded-lg bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700] text-[10px] font-extrabold shrink-0">
             &#10003; Sudah Bayar (Paid)
           </span>
         {% else %}
-          <span class="px-2.5 py-1 rounded-lg bg-white border border-[#DFCBB9] text-[#7D6E66] text-[10px] font-extrabold shrink-0">
+          <span class="px-2.5 py-1 rounded-lg bg-white border border-[#FFD2C9] text-[#606060] text-[10px] font-extrabold shrink-0">
             Belum Bayar
           </span>
         {% endif %}
@@ -100,36 +100,36 @@
 
       <!-- Member Items -->
       {% if m.items %}
-      <div class="divide-y divide-[#EAE0D7]">
+      <div class="divide-y divide-[#EBEBEB]">
         {% for item in m.items %}
         <div class="p-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0 flex-1">
-            <p class="font-bold text-xs text-[#2C221E]">{{ item.quantity }}x {{ item.menu_name }}</p>
+            <p class="font-bold text-xs text-[#191919]">{{ item.quantity }}x {{ item.menu_name }}</p>
             {% if item.variant %}
-              <p class="text-[11px] text-[#8C6244] font-semibold">{{ item.variant }}</p>
+              <p class="text-[11px] text-[#EB1700] font-semibold">{{ item.variant }}</p>
             {% endif %}
             {% if item.note %}
-              <p class="text-[11px] text-[#7D6E66] italic">"{{ item.note }}"</p>
+              <p class="text-[11px] text-[#606060] italic">"{{ item.note }}"</p>
             {% endif %}
-            <p class="text-[11px] text-[#7D6E66] mt-0.5">{{ item.unit_price|rupiah }} / porsi</p>
+            <p class="text-[11px] text-[#606060] mt-0.5">{{ item.unit_price|rupiah }} / porsi</p>
           </div>
 
           <div class="text-right shrink-0 space-y-1.5">
-            <p class="font-display text-xs font-extrabold text-[#2C221E]">{{ item.subtotal|rupiah }}</p>
+            <p class="font-display text-xs font-extrabold text-[#191919]">{{ item.subtotal|rupiah }}</p>
             {% if is_me and not m.is_paid and group.status == 'open' %}
-            <div class="inline-flex items-center gap-1 bg-[#FAF7F4] border border-[#EAE0D7] rounded-lg p-0.5">
+            <div class="inline-flex items-center gap-1 bg-[#F7F7F7] border border-[#EBEBEB] rounded-lg p-0.5">
               <form method="post" action="{{ url_for('customer.group_update_item', group_code=group.group_code, item_id=item.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                 <input type="hidden" name="quantity" value="{{ item.quantity - 1 }}" />
                 <button type="submit" aria-label="Kurangi {{ item.menu_name }}"
-                  class="w-7 h-7 rounded-md bg-white border border-[#EAE0D7] text-xs font-bold text-[#2C221E]">-</button>
+                  class="w-7 h-7 rounded-md bg-white border border-[#EBEBEB] text-xs font-bold text-[#191919]">-</button>
               </form>
-              <span class="w-5 text-center text-xs font-extrabold text-[#2C221E]">{{ item.quantity }}</span>
+              <span class="w-5 text-center text-xs font-extrabold text-[#191919]">{{ item.quantity }}</span>
               <form method="post" action="{{ url_for('customer.group_update_item', group_code=group.group_code, item_id=item.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                 <input type="hidden" name="quantity" value="{{ item.quantity + 1 }}" />
                 <button type="submit" aria-label="Tambah {{ item.menu_name }}"
-                  class="w-7 h-7 rounded-md bg-white border border-[#EAE0D7] text-xs font-bold text-[#8C6244]">+</button>
+                  class="w-7 h-7 rounded-md bg-white border border-[#EBEBEB] text-xs font-bold text-[#EB1700]">+</button>
               </form>
             </div>
             {% endif %}
@@ -138,10 +138,10 @@
         {% endfor %}
       </div>
       {% else %}
-      <div class="p-3.5 text-xs text-[#7D6E66] flex items-center justify-between gap-2">
+      <div class="p-3.5 text-xs text-[#606060] flex items-center justify-between gap-2">
         <span>Belum memilih menu.</span>
         {% if is_me and group.status == 'open' %}
-        <a href="{{ url_for('customer.group_order_page', group_code=group.group_code) }}" class="font-bold text-[#8C6244] hover:underline">
+        <a href="{{ url_for('customer.group_order_page', group_code=group.group_code) }}" class="font-bold text-[#EB1700] hover:underline">
           + Tambah Menu
         </a>
         {% endif %}
@@ -149,23 +149,23 @@
       {% endif %}
 
       <!-- Member Subtotal & Personal Payment Action -->
-      <div class="px-4 py-3 bg-[#FAF7F4] border-t border-[#EAE0D7] space-y-2.5">
+      <div class="px-4 py-3 bg-[#F7F7F7] border-t border-[#EBEBEB] space-y-2.5">
         <div class="flex items-center justify-between text-xs">
-          <span class="font-semibold text-[#7D6E66]">Subtotal {{ m.member_name }}</span>
-          <span class="font-display font-extrabold text-sm text-[#2C221E]">{{ m.subtotal|rupiah }}</span>
+          <span class="font-semibold text-[#606060]">Subtotal {{ m.member_name }}</span>
+          <span class="font-display font-extrabold text-sm text-[#191919]">{{ m.subtotal|rupiah }}</span>
         </div>
 
         {% if m.is_paid %}
-        <p class="text-[11px] font-semibold text-[#8C6244]">
+        <p class="text-[11px] font-semibold text-[#EB1700]">
           Lunas dibayar ({{ m.payment_method }}{% if m.payment_channel %} - {{ m.payment_channel }}{% endif %}) sebesar {{ m.paid_amount|rupiah }}.
         </p>
         {% elif is_me and group.status == 'open' and m.subtotal > 0 %}
         <button type="button" onclick="openPayModal()"
-          class="w-full min-h-[44px] rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-bold transition">
+          class="w-full min-h-[44px] rounded-xl bg-[#FF3008] hover:bg-[#EB1700] text-white text-xs font-bold transition">
           Bayar Pesanan Saya ({{ m.subtotal|rupiah }})
         </button>
         {% elif is_me and group.status == 'open' and m.subtotal == 0 %}
-        <p class="text-[11px] text-[#7D6E66]">Tambahkan minimal 1 menu terlebih dahulu untuk membayar pesanan Anda.</p>
+        <p class="text-[11px] text-[#606060]">Tambahkan minimal 1 menu terlebih dahulu untuk membayar pesanan Anda.</p>
         {% endif %}
       </div>
     </div>
@@ -173,39 +173,39 @@
   </section>
 
   <!-- Grand Total Summary -->
-  <section class="rounded-2xl border border-[#EAE0D7] bg-white p-4 space-y-2">
-    <div class="flex items-center justify-between text-xs text-[#7D6E66]">
+  <section class="rounded-2xl border border-[#EBEBEB] bg-white p-4 space-y-2">
+    <div class="flex items-center justify-between text-xs text-[#606060]">
       <span>Total Item Grup</span>
-      <span class="font-bold text-[#2C221E]">{{ group.total_qty }} item</span>
+      <span class="font-bold text-[#191919]">{{ group.total_qty }} item</span>
     </div>
-    <div class="flex items-center justify-between text-xs text-[#7D6E66]">
+    <div class="flex items-center justify-between text-xs text-[#606060]">
       <span>Status Pembayaran Anggota</span>
-      <span class="font-bold text-[#2C221E]">
+      <span class="font-bold text-[#191919]">
         {{ group.active_members|selectattr('is_paid')|list|length }} / {{ group.active_members|length }} Paid
       </span>
     </div>
-    <div class="pt-2.5 border-t border-[#EAE0D7] flex items-center justify-between">
-      <span class="font-display font-extrabold text-sm text-[#2C221E]">Subtotal Akhir Grup</span>
-      <span class="font-display font-extrabold text-lg text-[#8C6244]">{{ group.grand_subtotal|rupiah }}</span>
+    <div class="pt-2.5 border-t border-[#EBEBEB] flex items-center justify-between">
+      <span class="font-display font-extrabold text-sm text-[#191919]">Subtotal Akhir Grup</span>
+      <span class="font-display font-extrabold text-lg text-[#EB1700]">{{ group.grand_subtotal|rupiah }}</span>
     </div>
   </section>
 
   <!-- Host-Only Final Submission Panel -->
   {% if group.status == 'open' %}
     {% if is_host %}
-    <section class="rounded-2xl border-2 {{ 'border-[#A67B5B]' if can_submit else 'border-[#EAE0D7]' }} bg-white p-4 space-y-3.5">
+    <section class="rounded-2xl border-2 {{ 'border-[#FF3008]' if can_submit else 'border-[#EBEBEB]' }} bg-white p-4 space-y-3.5">
       <div>
-        <span class="text-[10px] font-bold uppercase tracking-wider text-[#8C6244]">Kontrol Khusus Host</span>
-        <h2 class="font-display text-sm font-extrabold text-[#2C221E] mt-0.5">Kirim Pesanan ke {{ stall.name }}</h2>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#EB1700]">Kontrol Khusus Host</span>
+        <h2 class="font-display text-sm font-extrabold text-[#191919] mt-0.5">Kirim Pesanan ke {{ stall.name }}</h2>
       </div>
 
       <!-- Submission Readiness Checklist -->
       <ul class="space-y-1.5 text-xs">
-        <li class="flex items-center gap-2 {{ 'text-[#8C6244]' if host_member and host_member.is_paid else 'text-[#7D6E66]' }}">
+        <li class="flex items-center gap-2 {{ 'text-[#EB1700]' if host_member and host_member.is_paid else 'text-[#606060]' }}">
           <span class="font-extrabold">{{ '&#10003;'|safe if host_member and host_member.is_paid else '&#9675;'|safe }}</span>
           <span class="font-semibold">Host sudah membayar pesanannya</span>
         </li>
-        <li class="flex items-center gap-2 {{ 'text-[#8C6244]' if group.total_qty > 0 and not unpaid_names else 'text-[#7D6E66]' }}">
+        <li class="flex items-center gap-2 {{ 'text-[#EB1700]' if group.total_qty > 0 and not unpaid_names else 'text-[#606060]' }}">
           <span class="font-extrabold">{{ '&#10003;'|safe if group.total_qty > 0 and not unpaid_names else '&#9675;'|safe }}</span>
           <span class="font-semibold">
             {% if group.total_qty == 0 %}
@@ -219,13 +219,13 @@
         </li>
       </ul>
 
-      <form method="post" action="{{ url_for('customer.group_submit_order', group_code=group.group_code) }}" class="space-y-3 pt-2 border-t border-[#EAE0D7]">
+      <form method="post" action="{{ url_for('customer.group_submit_order', group_code=group.group_code) }}" class="space-y-3 pt-2 border-t border-[#EBEBEB]">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
         <div>
-          <label for="host-fulfillment" class="block text-xs font-bold text-[#2C221E] mb-1">Opsi Layanan</label>
+          <label for="host-fulfillment" class="block text-xs font-bold text-[#191919] mb-1">Opsi Layanan</label>
           <select id="host-fulfillment" name="service_type" onchange="toggleDeliveryFields(this.value)"
-            class="w-full min-h-[44px] px-3 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-semibold text-[#2C221E]">
+            class="w-full min-h-[44px] px-3 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] text-xs font-semibold text-[#191919]">
             {% for svc in available_services %}
             <option value="{{ svc.code }}">
               {{ svc.label }} ({{ '+Rp 2.000' if svc.code == 'delivery' else 'Rp 0' }})
@@ -236,40 +236,40 @@
 
         <div id="host-delivery-fields" class="hidden grid grid-cols-2 gap-2">
           <div>
-            <label for="delivery-floor" class="block text-xs font-bold text-[#2C221E] mb-1">Lantai</label>
+            <label for="delivery-floor" class="block text-xs font-bold text-[#191919] mb-1">Lantai</label>
             <input id="delivery-floor" name="delivery_floor" type="text" placeholder="Contoh: Lantai 2"
-              class="w-full min-h-[44px] px-3 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-medium text-[#2C221E]" />
+              class="w-full min-h-[44px] px-3 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] text-xs font-medium text-[#191919]" />
           </div>
           <div>
-            <label for="delivery-room" class="block text-xs font-bold text-[#2C221E] mb-1">Ruang</label>
+            <label for="delivery-room" class="block text-xs font-bold text-[#191919] mb-1">Ruang</label>
             <input id="delivery-room" name="delivery_room" type="text" placeholder="Contoh: R. 2301"
-              class="w-full min-h-[44px] px-3 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-medium text-[#2C221E]" />
+              class="w-full min-h-[44px] px-3 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] text-xs font-medium text-[#191919]" />
           </div>
         </div>
 
         <div>
-          <label for="host-wa" class="block text-xs font-bold text-[#2C221E] mb-1">Nomor WhatsApp Host</label>
+          <label for="host-wa" class="block text-xs font-bold text-[#191919] mb-1">Nomor WhatsApp Host</label>
           <input id="host-wa" name="customer_whatsapp" type="text" required value="{{ user.whatsapp or '' }}" placeholder="0812xxxxxxxx"
-            class="w-full min-h-[44px] px-3 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-medium text-[#2C221E]" />
+            class="w-full min-h-[44px] px-3 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] text-xs font-medium text-[#191919]" />
         </div>
 
         <div>
-          <label for="host-note" class="block text-xs font-bold text-[#2C221E] mb-1">Catatan Grup (Opsional)</label>
+          <label for="host-note" class="block text-xs font-bold text-[#191919] mb-1">Catatan Grup (Opsional)</label>
           <input id="host-note" name="delivery_note" type="text" maxlength="255" placeholder="Contoh: jadikan satu kantong besar"
-            class="w-full min-h-[44px] px-3 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-medium text-[#2C221E]" />
+            class="w-full min-h-[44px] px-3 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] text-xs font-medium text-[#191919]" />
         </div>
 
         <button type="submit" {% if not can_submit %}disabled aria-disabled="true"{% endif %}
-          class="w-full min-h-[48px] px-4 rounded-xl text-xs font-extrabold transition {{ 'bg-[#A67B5B] hover:bg-[#8C6244] text-white' if can_submit else 'bg-[#EAE0D7] text-[#7D6E66]' }}">
+          class="w-full min-h-[48px] px-4 rounded-xl text-xs font-extrabold transition {{ 'bg-[#FF3008] hover:bg-[#EB1700] text-white' if can_submit else 'bg-[#EBEBEB] text-[#606060]' }}">
           Pesan Sekarang (Submit ke Merchant)
         </button>
       </form>
     </section>
     {% else %}
-    <section class="rounded-2xl border border-[#EAE0D7] bg-[#FAF7F4] p-4 space-y-1.5">
-      <h2 class="font-display text-xs font-extrabold text-[#2C221E]">Menunggu Konfirmasi Akhir Host</h2>
-      <p class="text-xs text-[#7D6E66] leading-relaxed">
-        Tombol <strong>Pesan Sekarang (Submit ke Merchant)</strong> hanya tersedia di layar Host (<strong class="text-[#2C221E]">{{ group.host.name }}</strong>) setelah Host dan seluruh anggota di basket berstatus Paid.
+    <section class="rounded-2xl border border-[#EBEBEB] bg-[#F7F7F7] p-4 space-y-1.5">
+      <h2 class="font-display text-xs font-extrabold text-[#191919]">Menunggu Konfirmasi Akhir Host</h2>
+      <p class="text-xs text-[#606060] leading-relaxed">
+        Tombol <strong>Pesan Sekarang (Submit ke Merchant)</strong> hanya tersedia di layar Host (<strong class="text-[#191919]">{{ group.host.name }}</strong>) setelah Host dan seluruh anggota di basket berstatus Paid.
       </p>
     </section>
     {% endif %}
@@ -279,43 +279,43 @@
 <!-- Split Payment Modal (Personal Member Only) -->
 {% if current_member and not current_member.is_paid and current_member.subtotal > 0 and group.status == 'open' %}
 <div id="pay-my-order-modal" role="dialog" aria-modal="true" aria-labelledby="pay-modal-title"
-     class="hidden fixed inset-0 z-50 bg-[#2C221E]/50 flex items-end justify-center">
-  <div class="bg-white w-full max-w-[440px] rounded-t-3xl border-t border-[#EAE0D7] p-5 space-y-4">
+     class="hidden fixed inset-0 z-50 bg-[#191919]/50 flex items-end justify-center">
+  <div class="bg-white w-full max-w-[440px] rounded-t-3xl border-t border-[#EBEBEB] p-5 space-y-4">
     <div class="flex items-center justify-between">
       <div>
-        <h3 id="pay-modal-title" class="font-display text-base font-extrabold text-[#2C221E]">Bayar Pesanan Saya</h3>
-        <p class="text-xs text-[#7D6E66]">Hanya membayar item milik <strong class="text-[#2C221E]">{{ current_member.member_name }}</strong></p>
+        <h3 id="pay-modal-title" class="font-display text-base font-extrabold text-[#191919]">Bayar Pesanan Saya</h3>
+        <p class="text-xs text-[#606060]">Hanya membayar item milik <strong class="text-[#191919]">{{ current_member.member_name }}</strong></p>
       </div>
       <button type="button" onclick="closePayModal()" aria-label="Tutup modal pembayaran"
-        class="w-11 h-11 rounded-full bg-[#FAF7F4] border border-[#EAE0D7] font-bold text-lg text-[#2C221E]">&times;</button>
+        class="w-11 h-11 rounded-full bg-[#F7F7F7] border border-[#EBEBEB] font-bold text-lg text-[#191919]">&times;</button>
     </div>
 
-    <div class="rounded-2xl bg-[#FAF7F4] border border-[#EAE0D7] p-3.5 flex items-center justify-between">
-      <span class="text-xs font-bold text-[#7D6E66]">Total Tagihan Anda</span>
-      <span class="font-display text-lg font-extrabold text-[#8C6244]">{{ current_member.subtotal|rupiah }}</span>
+    <div class="rounded-2xl bg-[#F7F7F7] border border-[#EBEBEB] p-3.5 flex items-center justify-between">
+      <span class="text-xs font-bold text-[#606060]">Total Tagihan Anda</span>
+      <span class="font-display text-lg font-extrabold text-[#EB1700]">{{ current_member.subtotal|rupiah }}</span>
     </div>
 
     <form method="post" action="{{ url_for('customer.group_pay_my_order', group_code=group.group_code) }}" class="space-y-3">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
       <div class="space-y-2">
-        <span class="block text-xs font-bold text-[#2C221E]">Pilih Metode Pembayaran</span>
+        <span class="block text-xs font-bold text-[#191919]">Pilih Metode Pembayaran</span>
         <div class="grid grid-cols-2 gap-2">
-          <label class="min-h-[44px] flex items-center gap-2 px-3 rounded-xl border border-[#EAE0D7] bg-[#FAF7F4] cursor-pointer">
-            <input type="radio" name="payment_method" value="QRIS" checked onchange="toggleEwalletChannel(false)" class="accent-[#A67B5B]" />
-            <span class="text-xs font-bold text-[#2C221E]">QRIS</span>
+          <label class="min-h-[44px] flex items-center gap-2 px-3 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] cursor-pointer">
+            <input type="radio" name="payment_method" value="QRIS" checked onchange="toggleEwalletChannel(false)" class="accent-[#FF3008]" />
+            <span class="text-xs font-bold text-[#191919]">QRIS</span>
           </label>
-          <label class="min-h-[44px] flex items-center gap-2 px-3 rounded-xl border border-[#EAE0D7] bg-[#FAF7F4] cursor-pointer">
-            <input type="radio" name="payment_method" value="E-Wallet" onchange="toggleEwalletChannel(true)" class="accent-[#A67B5B]" />
-            <span class="text-xs font-bold text-[#2C221E]">E-Wallet</span>
+          <label class="min-h-[44px] flex items-center gap-2 px-3 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] cursor-pointer">
+            <input type="radio" name="payment_method" value="E-Wallet" onchange="toggleEwalletChannel(true)" class="accent-[#FF3008]" />
+            <span class="text-xs font-bold text-[#191919]">E-Wallet</span>
           </label>
         </div>
       </div>
 
       <div id="ewallet-channel-wrap" class="hidden">
-        <label for="pay-channel" class="block text-xs font-bold text-[#2C221E] mb-1">Provider E-Wallet</label>
+        <label for="pay-channel" class="block text-xs font-bold text-[#191919] mb-1">Provider E-Wallet</label>
         <select id="pay-channel" name="payment_channel"
-          class="w-full min-h-[44px] px-3 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-semibold text-[#2C221E]">
+          class="w-full min-h-[44px] px-3 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] text-xs font-semibold text-[#191919]">
           <option value="GoPay">GoPay</option>
           <option value="OVO">OVO</option>
           <option value="DANA">DANA</option>
@@ -324,7 +324,7 @@
       </div>
 
       <button type="submit"
-        class="w-full min-h-[48px] rounded-xl bg-[#A67B5B] hover:bg-[#8C6244] text-white text-xs font-extrabold transition">
+        class="w-full min-h-[48px] rounded-xl bg-[#FF3008] hover:bg-[#EB1700] text-white text-xs font-extrabold transition">
         Konfirmasi Bayar {{ current_member.subtotal|rupiah }}
       </button>
     </form>

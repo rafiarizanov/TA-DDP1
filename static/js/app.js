@@ -69,10 +69,10 @@ function showToast(message, type = 'success') {
   if (!container) return;
 
   const colors = {
-    success: 'bg-[#2C221E] text-white border border-[#8C6244]',
-    danger: 'bg-[#8C6244] text-white',
-    warning: 'bg-[#A67B5B] text-white',
-    info: 'bg-[#A67B5B] text-white',
+    success: 'bg-[#191919] text-white border border-[#EB1700]',
+    danger: 'bg-[#EB1700] text-white',
+    warning: 'bg-[#FF3008] text-white',
+    info: 'bg-[#FF3008] text-white',
   };
 
   const toast = document.createElement('div');
@@ -174,9 +174,15 @@ function openMenuModal(menuObj) {
   document.getElementById('modal-menu-name').textContent = menuObj.name;
   document.getElementById('modal-menu-desc').textContent = menuObj.description;
   document.getElementById('modal-menu-price').textContent = formatRupiah(menuObj.price);
-  document.getElementById('modal-menu-stock').textContent = `${i18n('stock_available', 'Stok tersedia:')} ${menuObj.stock}`;
+  document.getElementById('modal-menu-stock').textContent = `${menuObj.stock} porsi`;
+  const ratingEl = document.getElementById('modal-menu-rating');
+  if (ratingEl) ratingEl.textContent = menuObj.rating || '4.8';
+  const timeEl = document.getElementById('modal-menu-time');
+  if (timeEl) timeEl.textContent = menuObj.delivery_time || '10-15 mnt';
   document.getElementById('modal-menu-qty').textContent = '1';
   document.getElementById('modal-menu-note').value = '';
+
+  syncModalWishIcon();
 
   const memberInput = document.getElementById('modal-member-name');
   if (memberInput) {
@@ -192,10 +198,10 @@ function openMenuModal(menuObj) {
     variantsWrap.classList.remove('hidden');
     variants.forEach((v, idx) => {
       const label = document.createElement('label');
-      label.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#DFCBB9] bg-[#FAF7F4] cursor-pointer hover:border-[#A67B5B] transition';
+      label.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] cursor-pointer hover:border-[#FF3008] transition';
       label.innerHTML = `
-        <span class="text-xs font-semibold text-[#2C221E]">${v}</span>
-        <input type="radio" name="modal_variant" value="${v}" ${idx === 0 ? 'checked' : ''} class="w-4 h-4 accent-[#A67B5B]">
+        <span class="text-xs font-semibold text-[#191919]">${v}</span>
+        <input type="radio" name="modal_variant" value="${v}" ${idx === 0 ? 'checked' : ''} class="w-4 h-4 accent-[#FF3008]">
       `;
       variantsList.appendChild(label);
     });
@@ -205,6 +211,35 @@ function openMenuModal(menuObj) {
 
   updateModalTotalBtn();
   modal.classList.remove('hidden');
+}
+
+function syncModalWishIcon() {
+  const btn = document.getElementById('modal-wish-btn');
+  if (!btn || !activeModalMenu) return;
+  try {
+    const list = JSON.parse(localStorage.getItem('canchill_wishlist_v1') || '[]');
+    const saved = list.some(x => Number(x.id) === Number(activeModalMenu.id));
+    const svg = btn.querySelector('svg');
+    btn.classList.toggle('text-[#FF3008]', saved);
+    btn.classList.toggle('text-[#606060]', !saved);
+    if (svg) svg.setAttribute('fill', saved ? 'currentColor' : 'none');
+  } catch (e) {}
+}
+
+function toggleActiveModalWishlist() {
+  if (!activeModalMenu) return;
+  if (typeof toggleWishlistItem === 'function') {
+    toggleWishlistItem({
+      id: activeModalMenu.id,
+      name: activeModalMenu.name,
+      price: activeModalMenu.price,
+      price_fmt: formatRupiah(activeModalMenu.price),
+      stall: activeModalMenu.stall || 'Kantin Fasilkom UI',
+      slug: activeModalMenu.slug || '',
+      img: activeModalMenu.image_url,
+    });
+    syncModalWishIcon();
+  }
 }
 
 function closeMenuModal() {

@@ -7,20 +7,20 @@
     <!-- Pure Warm Latte Typography Logo -->
     <div class="text-center space-y-1.5">
       <div class="font-display text-3xl font-extrabold tracking-tight">
-        <span style="color:#2C221E">Can</span><span style="color:#A67B5B">Chill</span>
+        <span style="color:#191919">Can</span><span style="color:#FF3008">Chill</span>
       </div>
-      <h1 class="font-display text-lg font-extrabold text-[#2C221E] pt-1">{{ t('login_title') }}</h1>
-      <p class="text-xs text-[#7D6E66]">{{ t('login_sub') }}</p>
+      <h1 class="font-display text-lg font-extrabold text-[#191919] pt-1">{{ t('login_title') }}</h1>
+      <p class="text-xs text-[#606060]">{{ t('login_sub') }}</p>
     </div>
 
     <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" class="space-y-3.5">
       <div>
-        <label for="login-email" class="block text-xs font-bold text-[#2C221E] mb-1.5">{{ t('email') }}</label>
+        <label for="login-email" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('email') }}</label>
         <input id="login-email" name="email" type="email" required value="{{ email|default('') }}" placeholder="nama@ui.ac.id" class="cc-input" />
       </div>
 
       <div>
-        <label for="login-password" class="block text-xs font-bold text-[#2C221E] mb-1.5">{{ t('password') }}</label>
+        <label for="login-password" class="block text-xs font-bold text-[#191919] mb-1.5">{{ t('password') }}</label>
         <input id="login-password" name="password" type="password" required placeholder="{{ t('password_placeholder') }}" class="cc-input" />
       </div>
 
@@ -30,46 +30,46 @@
     </form>
 
     <div class="flex items-center gap-3">
-      <div class="flex-1 h-px bg-[#EAE0D7]"></div>
-      <span class="text-[11px] font-semibold text-[#7D6E66]">{{ t('or_sso') }}</span>
-      <div class="flex-1 h-px bg-[#EAE0D7]"></div>
+      <div class="flex-1 h-px bg-[#EBEBEB]"></div>
+      <span class="text-[11px] font-semibold text-[#606060]">{{ t('or_sso') }}</span>
+      <div class="flex-1 h-px bg-[#EBEBEB]"></div>
     </div>
 
     <div class="space-y-2.5">
       <a href="{{ url_for('auth.mock_sso_ui') }}"
-         class="w-full min-h-[44px] px-4 rounded-xl bg-[#F5EDE6] border border-[#DFCBB9] hover:border-[#A67B5B] text-[#2C221E] font-bold text-xs flex items-center justify-center transition">
+         class="w-full min-h-[44px] px-4 rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] hover:border-[#FF3008] text-[#191919] font-bold text-xs flex items-center justify-center transition">
         {{ t('sso_ui_btn') }} (Simulasi Localhost)
       </a>
       <a href="{{ url_for('auth.login_sso') }}"
-         class="w-full cc-btn-outline text-xs text-[#7D6E66]">
+         class="w-full cc-btn-outline text-xs text-[#606060]">
         CAS SSO UI Resmi (sso.ui.ac.id)
       </a>
     </div>
 
-    <div class="flex items-center justify-between text-xs text-[#7D6E66] pt-1">
-      <span>{{ t('no_account') }} <a href="{{ url_for('auth.signup') }}" class="text-[#8C6244] font-bold hover:underline">{{ t('register_customer') }}</a></span>
-      <a href="{{ url_for('auth.merchant_login') }}" class="text-[#2C221E] font-bold hover:text-[#8C6244]">{{ t('merchant_login_link') }}</a>
+    <div class="flex items-center justify-between text-xs text-[#606060] pt-1">
+      <span>{{ t('no_account') }} <a href="{{ url_for('auth.signup') }}" class="text-[#EB1700] font-bold hover:underline">{{ t('register_customer') }}</a></span>
+      <a href="{{ url_for('auth.merchant_login') }}" class="text-[#191919] font-bold hover:text-[#EB1700]">{{ t('merchant_login_link') }}</a>
     </div>
 
     <!-- Demo Accounts -->
     <section class="cc-surface p-4 space-y-2.5">
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-extrabold text-[#8C6244]">{{ t('demo_accounts') }}</span>
-        <span class="text-[11px] text-[#7D6E66]">Pass: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-[#EAE0D7] text-[#2C221E]">password123</code></span>
+        <span class="text-[11px] font-extrabold text-[#EB1700]">{{ t('demo_accounts') }}</span>
+        <span class="text-[11px] text-[#606060]">Pass: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-[#EBEBEB] text-[#191919]">password123</code></span>
       </div>
 
       <button type="button" onclick="fillLogin('mahasiswa@kantin.com', 'password123')"
-        class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EAE0D7] hover:border-[#A67B5B] text-xs flex items-center justify-between transition">
-        <span class="truncate font-bold text-[#2C221E]">mahasiswa@kantin.com</span>
-        <span class="text-[#8C6244] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
+        class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#FF3008] text-xs flex items-center justify-between transition">
+        <span class="truncate font-bold text-[#191919]">mahasiswa@kantin.com</span>
+        <span class="text-[#EB1700] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
       </button>
 
       <div class="space-y-1.5">
         {% for m in demo_merchants %}
         <button type="button" onclick="fillLogin('{{ m.email }}', '{{ m.password }}')"
-          class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EAE0D7] hover:border-[#A67B5B] text-[11px] flex items-center justify-between transition">
-          <span class="truncate text-[#7D6E66]"><strong class="text-[#2C221E]">{{ m.email }}</strong> &bull; {{ m.stall.name }}</span>
-          <span class="text-[#8C6244] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
+          class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#FF3008] text-[11px] flex items-center justify-between transition">
+          <span class="truncate text-[#606060]"><strong class="text-[#191919]">{{ m.email }}</strong> &bull; {{ m.stall.name }}</span>
+          <span class="text-[#EB1700] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
         </button>
         {% endfor %}
       </div>

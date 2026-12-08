@@ -4,20 +4,26 @@
 {% block content %}
 <div class="bg-white pb-6">
 
-  <!-- Sticky Top Search Bar + Horizontal Scrollable Underline Tabs -->
+  <!-- Sticky Top Back + Search Bar + Horizontal Scrollable Underline Tabs -->
   <div class="cc-underline-tabs-wrap">
-    <div class="px-4 pt-3 pb-1.5">
-      <form id="kantin-search-form" action="/kantin" method="get" class="relative">
+    <div class="px-4 pt-3 pb-1.5 flex items-center gap-2">
+      <a href="/" aria-label="Kembali ke Beranda"
+         class="w-10 h-10 rounded-xl bg-[#F7F7F7] hover:bg-[#FFF0ED] border border-[#EBEBEB] text-[#191919] hover:text-[#FF3008] flex items-center justify-center shrink-0 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <form id="kantin-search-form" action="/kantin" method="get" class="relative flex-1 min-w-0">
         <input type="hidden" id="kantin-category-input" name="category" value="{{ selected_category }}" />
         <label for="kantin-search-input" class="sr-only">Cari menu atau nama merchant</label>
-        <svg class="w-4 h-4 text-[#7D6E66] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-[#606060] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
         </svg>
         <input id="kantin-search-input" name="q" value="{{ search_query }}" type="text" placeholder="Cari menu atau gerai di Kantin Fasilkom..."
           class="cc-input pl-10 pr-16" />
         {% if search_query %}
         <a href="/kantin?category={{ selected_category }}"
-           class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#8C6244]">
+           class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#EB1700]">
           Reset
         </a>
         {% endif %}
@@ -41,15 +47,15 @@
   <div class="px-4 pt-3.5 space-y-4">
 
     <!-- Active Extra Category Notice -->
-    <div id="extra-cat-banner" class="{{ '' if selected_category == 'beef' else 'hidden' }} flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#F5EDE6] border border-[#DFCBB9] text-xs">
-      <span class="font-bold text-[#2C221E]">Menampilkan kategori: <span class="text-[#8C6244] uppercase">{{ selected_category }}</span></span>
-      <a href="/kantin" onclick="return filterKantinCategory(event, 'semua')" class="font-bold text-[#8C6244] hover:underline">Tampilkan Semua</a>
+    <div id="extra-cat-banner" class="{{ '' if selected_category == 'beef' else 'hidden' }} flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] text-xs">
+      <span class="font-bold text-[#191919]">Menampilkan kategori: <span class="text-[#EB1700] uppercase">{{ selected_category }}</span></span>
+      <a href="/kantin" onclick="return filterKantinCategory(event, 'semua')" class="font-bold text-[#EB1700] hover:underline">Tampilkan Semua</a>
     </div>
 
     <!-- Section Header -->
     <div class="flex items-center justify-between">
-      <h1 class="font-display text-base font-extrabold text-[#2C221E]">Daftar Merchant &amp; Menu</h1>
-      <span id="kantin-merchant-count" class="text-[11px] font-bold text-[#7D6E66]">{{ stall_cards|length }} gerai</span>
+      <h1 class="font-display text-base font-extrabold text-[#191919]">Daftar Merchant &amp; Menu</h1>
+      <span id="kantin-merchant-count" class="text-[11px] font-bold text-[#606060]">{{ stall_cards|length }} gerai</span>
     </div>
 
     <!-- Merchant Cards + Horizontal Menu Carousel (Link ke Detail Merchant, Tanpa Tombol +) -->
@@ -64,10 +70,10 @@
                data-search="{{ (stall.name ~ ' ' ~ stall.category)|lower }}">
         <!-- Top Row: Merchant Thumbnail + Name, Rating & Open Hours (Tanpa Jarak), Status & Service Tags -->
         <a href="{{ url_for('customer.stall_detail', slug=stall.slug) }}" class="flex items-start gap-3 group">
-          <div class="relative w-14 h-14 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] overflow-hidden shrink-0">
+          <div class="relative w-14 h-14 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] overflow-hidden shrink-0">
             <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" width="56" height="56" class="w-full h-full object-cover" />
             {% if not stall_open %}
-              <div class="absolute inset-0 bg-[#2C221E]/70 flex items-center justify-center">
+              <div class="absolute inset-0 bg-[#191919]/70 flex items-center justify-center">
                 <span class="text-[9px] font-bold text-white uppercase">Tutup</span>
               </div>
             {% endif %}
@@ -75,14 +81,14 @@
 
           <div class="flex-1 min-w-0 space-y-1">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display text-sm font-extrabold text-[#2C221E] group-hover:text-[#8C6244] truncate transition">
+              <h2 class="font-display text-sm font-extrabold text-[#191919] group-hover:text-[#EB1700] truncate transition">
                 {{ stall.name }}
               </h2>
-              <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold shrink-0 {{ 'bg-[#F5EDE6] border-[#DFCBB9] text-[#2C221E]' if stall_open else 'bg-[#FAF7F4] border-[#EAE0D7] text-[#7D6E66]' }}">
+              <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold shrink-0 {{ 'bg-[#FFF0ED] border-[#FFD2C9] text-[#191919]' if stall_open else 'bg-[#F7F7F7] border-[#EBEBEB] text-[#606060]' }}">
                 {{ 'Buka' if stall_open else 'Tutup' }}
               </span>
             </div>
-            <p class="text-[11px] text-[#7D6E66] truncate">
+            <p class="text-[11px] text-[#606060] truncate">
               &#9733; {{ "%.1f"|format(stall.rating) }} &bull; {{ stall.open_time }}-{{ stall.close_time }}
             </p>
             <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
@@ -92,7 +98,7 @@
                 </span>
               {% endif %}
               {% for svc in stall.supported_services() %}
-                <span class="px-1.5 py-0.5 rounded-md bg-[#FAF7F4] border border-[#EAE0D7] text-[10px] font-semibold text-[#2C221E]">
+                <span class="px-1.5 py-0.5 rounded-md bg-[#F7F7F7] border border-[#EBEBEB] text-[10px] font-semibold text-[#191919]">
                   {{ svc.label }}
                 </span>
               {% endfor %}
@@ -111,18 +117,18 @@
              data-menu-item
              data-cats="{{ entry.cats|join(',') }}"
              data-search="{{ (menu.name ~ ' ' ~ menu.description ~ ' ' ~ stall.name)|lower }}">
-            <div class="relative w-[124px] h-[104px] rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] overflow-hidden">
+            <div class="relative w-[124px] h-[104px] rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] overflow-hidden">
               <img src="{{ menu.image_url }}" alt="{{ menu.name }}" width="124" height="104" loading="lazy" class="w-full h-full object-cover" />
               {% if not orderable %}
-                <div class="absolute inset-0 bg-[#2C221E]/65 flex items-center justify-center">
-                  <span class="px-2 py-0.5 rounded bg-white text-[#2C221E] text-[9px] font-extrabold">{{ 'Tutup' if not stall_open else 'Habis' }}</span>
+                <div class="absolute inset-0 bg-[#191919]/65 flex items-center justify-center">
+                  <span class="px-2 py-0.5 rounded bg-white text-[#191919] text-[9px] font-extrabold">{{ 'Tutup' if not stall_open else 'Habis' }}</span>
                 </div>
               {% endif %}
             </div>
-            <span class="mt-1.5 text-[11px] font-bold text-[#2C221E] line-clamp-2 leading-snug group-hover:text-[#8C6244] transition">
+            <span class="mt-1.5 text-[11px] font-bold text-[#191919] line-clamp-2 leading-snug group-hover:text-[#EB1700] transition">
               {{ menu.name }}
             </span>
-            <span class="mt-1 font-display text-xs font-extrabold text-[#8C6244]">
+            <span class="mt-1 font-display text-xs font-extrabold text-[#EB1700]">
               {{ menu.price|rupiah }}
             </span>
           </a>
@@ -134,25 +140,14 @@
 
     <!-- Empty Filter State -->
     <div id="kantin-empty-state" class="{{ '' if stall_cards|length == 0 else 'hidden' }} cc-surface p-8 text-center space-y-2.5">
-      <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Menu tidak ditemukan</h2>
-      <p class="text-xs text-[#7D6E66]">Coba pilih kategori lain atau hapus kata kunci pencarian.</p>
+      <h2 class="font-display text-sm font-extrabold text-[#191919]">Menu tidak ditemukan</h2>
+      <p class="text-xs text-[#606060]">Coba pilih kategori lain atau hapus kata kunci pencarian.</p>
       <a href="/kantin" onclick="return filterKantinCategory(event, 'semua')" class="cc-btn-primary text-xs">
         Tampilkan Semua Menu
       </a>
     </div>
 
   </div>
-</div>
-
-<!-- Floating Basket Bar (1 Warna Solid Warm Latte #A67B5B) -->
-<div id="floating-cart-bar" class="{{ '' if cart_count > 0 else 'hidden' }} bottom-nav-shell fixed bottom-[76px] z-30 px-4 pointer-events-none">
-  <a href="{{ url_for('customer.cart_page') }}" class="pointer-events-auto cc-floating-bar">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <span data-cart-count class="cc-floating-qty">{{ cart_count }}</span>
-      <span data-floating-stall class="text-xs font-bold text-white truncate">{{ cart_stall_name or 'Lihat Keranjang' }}</span>
-    </div>
-    <span data-cart-subtotal class="font-display font-extrabold text-xs text-white shrink-0">{{ cart_subtotal|rupiah }}</span>
-  </a>
 </div>
 {% endblock %}
 

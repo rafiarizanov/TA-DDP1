@@ -96,16 +96,34 @@ HOME_ROUND_CATEGORIES = [
     },
 ]
 
+EXPLORE_CATEGORIES = [
+    {"name": "Hemat", "slug": "hemat", "desc": "Menu ≤ Rp 15.000", "icon": "tag"},
+    {"name": "Terlaris", "slug": "terlaris", "desc": "Favorit mahasiswa", "icon": "fire"},
+    {"name": "Nasi", "slug": "rice", "desc": "Nasi & lauk kenyang", "icon": "bowl"},
+    {"name": "Ayam", "slug": "chicken", "desc": "Geprek, penyet, bakar", "icon": "drumstick"},
+    {"name": "Mie & Bakso", "slug": "mie-bakso", "desc": "Berkuah & goreng", "icon": "noodle"},
+    {"name": "Minuman", "slug": "minuman", "desc": "Jus & minuman dingin", "icon": "drink"},
+    {"name": "Kopi & Teh", "slug": "kopi-teh", "desc": "Teman nugas & ngoding", "icon": "coffee"},
+    {"name": "Menu Sehat", "slug": "menu-sehat", "desc": "Rendah minyak & segar", "icon": "leaf"},
+    {"name": "Cemilan", "slug": "snack", "desc": "Roti bakar & jajanan", "icon": "snack"},
+    {"name": "Pedas", "slug": "pedas", "desc": "Sambal & level pedas", "icon": "flame"},
+    {"name": "Western", "slug": "western", "desc": "Toast, keju & salad", "icon": "burger"},
+]
+
 KANTIN_TABS = [
     {"name": "Semua", "slug": "semua"},
-    {"name": "Makanan", "slug": "makanan"},
-    {"name": "Minuman", "slug": "minuman"},
-    {"name": "Western", "slug": "western"},
-    {"name": "Rice", "slug": "rice"},
-    {"name": "Chicken", "slug": "chicken"},
+    {"name": "Hemat", "slug": "hemat"},
+    {"name": "Terlaris", "slug": "terlaris"},
+    {"name": "Nasi", "slug": "rice"},
+    {"name": "Ayam", "slug": "chicken"},
     {"name": "Mie & Bakso", "slug": "mie-bakso"},
-    {"name": "Snack", "slug": "snack"},
+    {"name": "Minuman", "slug": "minuman"},
+    {"name": "Kopi & Teh", "slug": "kopi-teh"},
     {"name": "Menu Sehat", "slug": "menu-sehat"},
+    {"name": "Cemilan", "slug": "snack"},
+    {"name": "Pedas", "slug": "pedas"},
+    {"name": "Western", "slug": "western"},
+    {"name": "Makanan", "slug": "makanan"},
 ]
 
 
@@ -114,7 +132,7 @@ def _menu_category_slugs(menu):
     slugs = {"semua"}
     tag = (menu.filter_tag or "").lower()
     cat = (menu.category or "").lower()
-    text = f"{menu.name or ''} {menu.description or ''} {cat} {tag}".lower()
+    text = f"{menu.name or ''} {menu.description or ''} {cat} {tag} {menu.variants or ''}".lower()
 
     is_drink = tag in ("minuman", "kopi & teh") or cat in ("minuman", "kopi", "non-kopi")
     if is_drink:
@@ -122,6 +140,14 @@ def _menu_category_slugs(menu):
     else:
         slugs.add("makanan")
 
+    if (menu.price or 0) <= 15000:
+        slugs.add("hemat")
+    if menu.is_popular:
+        slugs.add("terlaris")
+    if tag == "kopi & teh" or any(k in text for k in ("kopi", "coffee", "latte", "espresso", "teh", "tea", "matcha")):
+        slugs.add("kopi-teh")
+    if any(k in text for k in ("geprek", "penyet", "sambal", "pedas", "level", "rawit", "rica", "balado")):
+        slugs.add("pedas")
     if any(k in text for k in ("toast", "mozzarella", "keju", "salad", "smoothie", "roti bakar", "egg", "lettuce", "western")):
         slugs.add("western")
     if tag == "nasi & lauk" or "nasi" in text or "rice" in text:
@@ -138,6 +164,21 @@ def _menu_category_slugs(menu):
         slugs.add("menu-sehat")
 
     return slugs
+
+
+@customer_bp.route("/categories")
+def all_categories():
+    all_menus = MenuItem.query.all()
+    counts = {}
+    for m in all_menus:
+        for slug in _menu_category_slugs(m):
+            counts[slug] = counts.get(slug, 0) + 1
+
+    enriched = [
+        {**cat, "count": counts.get(cat["slug"], 0)}
+        for cat in EXPLORE_CATEGORIES
+    ]
+    return render_template("customer/categories.html", categories=enriched)
 
 
 def _build_stall_cards(all_stalls, selected_category="semua", search_query=""):

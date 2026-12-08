@@ -4,10 +4,10 @@
 {% block content %}
 <div class="px-4 py-5 space-y-5 bg-white">
 
-  <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EAE0D7]">
+  <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EBEBEB]">
     <div class="min-w-0">
-      <a href="{{ url_for('merchant.dashboard') }}" class="text-xs font-bold text-[#8C6244] hover:underline">&larr; {{ t('back_to_incoming') }}</a>
-      <h1 class="font-display text-lg font-extrabold text-[#2C221E] truncate mt-0.5">Laporan Penjualan</h1>
+      <a href="{{ url_for('merchant.dashboard') }}" class="text-xs font-bold text-[#EB1700] hover:underline">&lsaquo; {{ t('back_to_incoming') }}</a>
+      <h1 class="font-display text-lg font-extrabold text-[#191919] truncate mt-0.5">Laporan Penjualan</h1>
     </div>
     <a href="{{ url_for('merchant.export_analytics_csv', period=period) }}" class="cc-btn-primary text-xs shrink-0">
       Export CSV
@@ -15,7 +15,7 @@
   </div>
 
   <!-- Period Filter Underline Tabs -->
-  <div class="flex items-center gap-5 border-b border-[#EAE0D7]">
+  <div class="flex items-center gap-5 border-b border-[#EBEBEB]">
     <a href="{{ url_for('merchant.analytics', period='today') }}" class="cc-underline-tab {{ 'is-active' if period == 'today' else '' }}">Hari Ini</a>
     <a href="{{ url_for('merchant.analytics', period='week') }}" class="cc-underline-tab {{ 'is-active' if period == 'week' else '' }}">7 Hari</a>
     <a href="{{ url_for('merchant.analytics', period='month') }}" class="cc-underline-tab {{ 'is-active' if period == 'month' else '' }}">30 Hari</a>
@@ -23,7 +23,7 @@
   </div>
 
   <!-- Revenue Summary Card (Solid Warm Latte) -->
-  <section class="rounded-2xl bg-[#A67B5B] p-5 text-white space-y-1.5">
+  <section class="rounded-2xl bg-[#FF3008] p-5 text-white space-y-1.5">
     <span class="text-[11px] font-bold uppercase tracking-wider text-white/90">Total Omzet Menu</span>
     <div class="font-display text-3xl font-extrabold leading-none">{{ total_revenue|rupiah }}</div>
     <p class="text-xs text-white/90">{{ valid_count }} pesanan valid &bull; Rata-rata {{ avg_order|rupiah }}/order</p>
@@ -32,54 +32,54 @@
   <!-- KPI Breakdown -->
   <section class="grid grid-cols-3 gap-2.5">
     <div class="cc-card p-3 text-center">
-      <span class="block text-[11px] font-bold text-[#7D6E66]">Total</span>
-      <span class="font-display text-xl font-extrabold text-[#2C221E]">{{ total_orders }}</span>
+      <span class="block text-[11px] font-bold text-[#606060]">Total</span>
+      <span class="font-display text-xl font-extrabold text-[#191919]">{{ total_orders }}</span>
     </div>
     <div class="cc-card p-3 text-center">
-      <span class="block text-[11px] font-bold text-[#7D6E66]">Selesai</span>
-      <span class="font-display text-xl font-extrabold text-[#8C6244]">{{ done_count }}</span>
+      <span class="block text-[11px] font-bold text-[#606060]">Selesai</span>
+      <span class="font-display text-xl font-extrabold text-[#EB1700]">{{ done_count }}</span>
     </div>
     <div class="cc-card p-3 text-center">
-      <span class="block text-[11px] font-bold text-[#7D6E66]">Batal</span>
-      <span class="font-display text-xl font-extrabold text-[#7D6E66]">{{ cancelled_count }}</span>
+      <span class="block text-[11px] font-bold text-[#606060]">Batal</span>
+      <span class="font-display text-xl font-extrabold text-[#606060]">{{ cancelled_count }}</span>
     </div>
   </section>
 
   <!-- Top 5 Best-Selling Menus -->
   <section class="space-y-2.5">
-    <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Menu Terlaris</h2>
+    <h2 class="font-display text-sm font-extrabold text-[#191919]">Menu Terlaris</h2>
     {% if top_menus %}
-      <div class="divide-y divide-[#EAE0D7] border-t border-b border-[#EAE0D7]">
+      <div class="divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB]">
         {% for m in top_menus %}
         <div class="py-3 flex items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-[#F5EDE6] border border-[#DFCBB9] text-[#8C6244] text-[11px] font-extrabold flex items-center justify-center shrink-0">{{ loop.index }}</span>
+            <span class="w-6 h-6 rounded-lg bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700] text-[11px] font-extrabold flex items-center justify-center shrink-0">{{ loop.index }}</span>
             <div class="min-w-0">
-              <span class="font-bold text-[#2C221E] block truncate">{{ m.name }}</span>
-              <span class="text-[11px] text-[#7D6E66]">{{ m.qty }} porsi terjual</span>
+              <span class="font-bold text-[#191919] block truncate">{{ m.name }}</span>
+              <span class="text-[11px] text-[#606060]">{{ m.qty }} porsi terjual</span>
             </div>
           </div>
-          <span class="font-display font-extrabold text-[#2C221E] shrink-0">{{ m.revenue|rupiah }}</span>
+          <span class="font-display font-extrabold text-[#191919] shrink-0">{{ m.revenue|rupiah }}</span>
         </div>
         {% endfor %}
       </div>
     {% else %}
-      <p class="cc-surface p-6 text-xs text-[#7D6E66] text-center">Belum ada data penjualan pada periode ini.</p>
+      <p class="cc-surface p-6 text-xs text-[#606060] text-center">Belum ada data penjualan pada periode ini.</p>
     {% endif %}
   </section>
 
   <!-- Daily Breakdown -->
   {% if daily_stats %}
   <section class="space-y-2.5">
-    <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Rincian Harian</h2>
-    <div class="divide-y divide-[#EAE0D7] border-t border-b border-[#EAE0D7]">
+    <h2 class="font-display text-sm font-extrabold text-[#191919]">Rincian Harian</h2>
+    <div class="divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB]">
       {% for day, stat in daily_stats %}
       <div class="py-2.5 flex items-center justify-between text-xs">
         <div>
-          <span class="font-bold text-[#2C221E]">{{ day }}</span>
-          <span class="text-[11px] text-[#7D6E66] ml-1.5">{{ stat.orders }} pesanan</span>
+          <span class="font-bold text-[#191919]">{{ day }}</span>
+          <span class="text-[11px] text-[#606060] ml-1.5">{{ stat.orders }} pesanan</span>
         </div>
-        <span class="font-display font-extrabold text-[#8C6244]">{{ stat.revenue|rupiah }}</span>
+        <span class="font-display font-extrabold text-[#EB1700]">{{ stat.revenue|rupiah }}</span>
       </div>
       {% endfor %}
     </div>

@@ -6,30 +6,30 @@
 <div class="px-4 py-5 space-y-5 bg-white">
 
   <!-- Header -->
-  <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EAE0D7]">
+  <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EBEBEB]">
     <div class="min-w-0">
-      <a href="{{ url_for('merchant.dashboard') }}" class="text-xs font-bold text-[#8C6244] hover:underline">&larr; Dashboard Pesanan</a>
-      <h1 class="font-display text-lg font-extrabold text-[#2C221E] mt-0.5">Pengaturan Toko</h1>
+      <a href="{{ url_for('merchant.dashboard') }}" class="text-xs font-bold text-[#EB1700] hover:underline">&lsaquo; Dashboard Pesanan</a>
+      <h1 class="font-display text-lg font-extrabold text-[#191919] mt-0.5">Pengaturan Toko</h1>
     </div>
-    <span class="px-2.5 py-1 rounded-md text-[11px] font-bold {{ 'bg-[#F5EDE6] border border-[#DFCBB9] text-[#8C6244]' if currently_open else 'bg-[#FAF7F4] border border-[#EAE0D7] text-[#7D6E66]' }}">
+    <span class="px-2.5 py-1 rounded-md text-[11px] font-bold {{ 'bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700]' if currently_open else 'bg-[#F7F7F7] border border-[#EBEBEB] text-[#606060]' }}">
       {{ 'Buka' if currently_open else 'Tutup' }}
     </span>
   </div>
 
   <!-- Emergency 1-Click Manual Status Switch -->
-  <section class="rounded-2xl border p-4 flex items-center justify-between gap-3 {{ 'border-[#A67B5B] bg-[#F5EDE6]' if currently_open else 'border-[#DFCBB9] bg-[#FAF7F4]' }}">
+  <section class="rounded-2xl border p-4 flex items-center justify-between gap-3 {{ 'border-[#FF3008] bg-[#FFF0ED]' if currently_open else 'border-[#FFD2C9] bg-[#F7F7F7]' }}">
     <div class="min-w-0">
-      <span class="font-display text-xs font-extrabold block {{ 'text-[#8C6244]' if currently_open else 'text-[#7D6E66]' }}">
+      <span class="font-display text-xs font-extrabold block {{ 'text-[#EB1700]' if currently_open else 'text-[#606060]' }}">
         Tombol Darurat Buka / Tutup Toko
       </span>
-      <p class="text-[11px] text-[#2C221E] mt-0.5">
+      <p class="text-[11px] text-[#191919] mt-0.5">
         Status: <strong>{{ stall.open_status_reason() }}</strong> (WIB sekarang: {{ now_wib }})
       </p>
     </div>
     <form method="post" action="{{ url_for('merchant.toggle_store_status') }}" class="shrink-0">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
       <button type="submit" role="switch" aria-checked="{{ 'true' if stall.is_open_manual else 'false' }}"
-        class="min-h-[44px] px-3.5 rounded-xl font-bold text-xs text-white flex items-center gap-2 transition {{ 'bg-[#A67B5B] hover:bg-[#8C6244]' if stall.is_open_manual else 'bg-[#7D6E66]' }}">
+        class="min-h-[44px] px-3.5 rounded-xl font-bold text-xs text-white flex items-center gap-2 transition {{ 'bg-[#FF3008] hover:bg-[#EB1700]' if stall.is_open_manual else 'bg-[#606060]' }}">
         <span>{{ 'BUKA' if stall.is_open_manual else 'TUTUP' }}</span>
         <span class="w-9 h-5 rounded-full bg-white/30 p-0.5 flex items-center {{ 'justify-end' if stall.is_open_manual else 'justify-start' }}">
           <span class="w-4 h-4 rounded-full bg-white block"></span>
@@ -45,18 +45,18 @@
     <!-- 1. Operational Hours -->
     <section class="cc-card p-4 space-y-3">
       <div>
-        <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Jadwal Operasional (WIB)</h2>
-        <p class="text-xs text-[#7D6E66] mt-0.5">Toko otomatis berstatus Tutup di luar jam buka dan tutup.</p>
+        <h2 class="font-display text-sm font-extrabold text-[#191919]">Jadwal Operasional (WIB)</h2>
+        <p class="text-xs text-[#606060] mt-0.5">Toko otomatis berstatus Tutup di luar jam buka dan tutup.</p>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label for="st-open-time" class="block text-xs font-bold text-[#2C221E] mb-1.5">Jam Buka</label>
+          <label for="st-open-time" class="block text-xs font-bold text-[#191919] mb-1.5">Jam Buka</label>
           <input id="st-open-time" name="open_time" type="time" required value="{{ stall.open_time }}"
             class="cc-input font-mono font-bold text-sm" />
         </div>
         <div>
-          <label for="st-close-time" class="block text-xs font-bold text-[#2C221E] mb-1.5">Jam Tutup</label>
+          <label for="st-close-time" class="block text-xs font-bold text-[#191919] mb-1.5">Jam Tutup</label>
           <input id="st-close-time" name="close_time" type="time" required value="{{ stall.close_time }}"
             class="cc-input font-mono font-bold text-sm" />
         </div>
@@ -66,48 +66,48 @@
     <!-- 2. Service Options Toggle Cards -->
     <section class="cc-card p-4 space-y-3">
       <div>
-        <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Opsi Layanan Tersedia</h2>
-        <p class="text-xs text-[#7D6E66] mt-0.5">Pembeli hanya dapat memilih layanan yang Anda aktifkan di bawah ini.</p>
+        <h2 class="font-display text-sm font-extrabold text-[#191919]">Opsi Layanan Tersedia</h2>
+        <p class="text-xs text-[#606060] mt-0.5">Pembeli hanya dapat memilih layanan yang Anda aktifkan di bawah ini.</p>
       </div>
 
       <div class="space-y-2.5">
         <!-- Dine-in Toggle Card -->
-        <label class="min-h-[64px] p-3.5 rounded-xl border border-[#EAE0D7] bg-[#FAF7F4] flex items-center justify-between gap-3 cursor-pointer has-[:checked]:border-[#A67B5B] has-[:checked]:bg-[#F5EDE6] transition">
+        <label class="min-h-[64px] p-3.5 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] flex items-center justify-between gap-3 cursor-pointer has-[:checked]:border-[#FF3008] has-[:checked]:bg-[#FFF0ED] transition">
           <div class="min-w-0">
-            <span class="font-display text-xs font-extrabold text-[#2C221E] block">Dine-in</span>
-            <span class="text-[11px] text-[#7D6E66] block mt-0.5">Pembeli makan langsung di area Kantin Fasilkom UI (Rp 0)</span>
+            <span class="font-display text-xs font-extrabold text-[#191919] block">Dine-in</span>
+            <span class="text-[11px] text-[#606060] block mt-0.5">Pembeli makan langsung di area Kantin Fasilkom UI (Rp 0)</span>
           </div>
           <span class="relative inline-flex items-center shrink-0">
             <input type="checkbox" name="accept_dine_in" class="sr-only peer" {% if stall.accept_dine_in %}checked{% endif %} />
-            <span class="w-12 h-7 rounded-full bg-[#DFCBB9] peer-checked:bg-[#A67B5B] peer-checked:[&>span]:translate-x-5 transition-colors flex items-center p-1">
+            <span class="w-12 h-7 rounded-full bg-[#FFD2C9] peer-checked:bg-[#FF3008] peer-checked:[&>span]:translate-x-5 transition-colors flex items-center p-1">
               <span class="w-5 h-5 rounded-full bg-white transition-transform block"></span>
             </span>
           </span>
         </label>
 
         <!-- Takeaway Toggle Card -->
-        <label class="min-h-[64px] p-3.5 rounded-xl border border-[#EAE0D7] bg-[#FAF7F4] flex items-center justify-between gap-3 cursor-pointer has-[:checked]:border-[#A67B5B] has-[:checked]:bg-[#F5EDE6] transition">
+        <label class="min-h-[64px] p-3.5 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] flex items-center justify-between gap-3 cursor-pointer has-[:checked]:border-[#FF3008] has-[:checked]:bg-[#FFF0ED] transition">
           <div class="min-w-0">
-            <span class="font-display text-xs font-extrabold text-[#2C221E] block">Takeaway</span>
-            <span class="text-[11px] text-[#7D6E66] block mt-0.5">Pembeli ambil sendiri pesanan bungkus di konter gerai (Rp 0)</span>
+            <span class="font-display text-xs font-extrabold text-[#191919] block">Takeaway</span>
+            <span class="text-[11px] text-[#606060] block mt-0.5">Pembeli ambil sendiri pesanan bungkus di konter gerai (Rp 0)</span>
           </div>
           <span class="relative inline-flex items-center shrink-0">
             <input type="checkbox" name="accept_takeaway" class="sr-only peer" {% if stall.accept_takeaway %}checked{% endif %} />
-            <span class="w-12 h-7 rounded-full bg-[#DFCBB9] peer-checked:bg-[#A67B5B] peer-checked:[&>span]:translate-x-5 transition-colors flex items-center p-1">
+            <span class="w-12 h-7 rounded-full bg-[#FFD2C9] peer-checked:bg-[#FF3008] peer-checked:[&>span]:translate-x-5 transition-colors flex items-center p-1">
               <span class="w-5 h-5 rounded-full bg-white transition-transform block"></span>
             </span>
           </span>
         </label>
 
         <!-- Delivery Kampus Toggle Card -->
-        <label class="min-h-[64px] p-3.5 rounded-xl border border-[#EAE0D7] bg-[#FAF7F4] flex items-center justify-between gap-3 cursor-pointer has-[:checked]:border-[#A67B5B] has-[:checked]:bg-[#F5EDE6] transition">
+        <label class="min-h-[64px] p-3.5 rounded-xl border border-[#EBEBEB] bg-[#F7F7F7] flex items-center justify-between gap-3 cursor-pointer has-[:checked]:border-[#FF3008] has-[:checked]:bg-[#FFF0ED] transition">
           <div class="min-w-0">
-            <span class="font-display text-xs font-extrabold text-[#2C221E] block">Delivery Kampus</span>
-            <span class="text-[11px] text-[#7D6E66] block mt-0.5">Pengantaran ke Gedung Baru Fasilkom UI (+Rp 2.000)</span>
+            <span class="font-display text-xs font-extrabold text-[#191919] block">Delivery Kampus</span>
+            <span class="text-[11px] text-[#606060] block mt-0.5">Pengantaran ke Gedung Baru Fasilkom UI (+Rp 2.000)</span>
           </div>
           <span class="relative inline-flex items-center shrink-0">
             <input type="checkbox" name="accept_delivery" class="sr-only peer" {% if stall.accept_delivery %}checked{% endif %} />
-            <span class="w-12 h-7 rounded-full bg-[#DFCBB9] peer-checked:bg-[#A67B5B] peer-checked:[&>span]:translate-x-5 transition-colors flex items-center p-1">
+            <span class="w-12 h-7 rounded-full bg-[#FFD2C9] peer-checked:bg-[#FF3008] peer-checked:[&>span]:translate-x-5 transition-colors flex items-center p-1">
               <span class="w-5 h-5 rounded-full bg-white transition-transform block"></span>
             </span>
           </span>
@@ -117,34 +117,34 @@
 
     <!-- 3. Store Identity Profile -->
     <section class="cc-card p-4 space-y-3.5">
-      <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Profil Gerai</h2>
+      <h2 class="font-display text-sm font-extrabold text-[#191919]">Profil Gerai</h2>
 
       <div>
-        <label for="st-name" class="block text-xs font-bold text-[#2C221E] mb-1">Nama Gerai</label>
+        <label for="st-name" class="block text-xs font-bold text-[#191919] mb-1">Nama Gerai</label>
         <input id="st-name" name="name" type="text" required value="{{ stall.name }}" class="cc-input" />
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label for="st-cat" class="block text-xs font-bold text-[#2C221E] mb-1">Kategori</label>
+          <label for="st-cat" class="block text-xs font-bold text-[#191919] mb-1">Kategori</label>
           <input id="st-cat" name="category" type="text" value="{{ stall.category }}" class="cc-input" />
         </div>
         <div>
-          <label for="st-eta" class="block text-xs font-bold text-[#2C221E] mb-1">Estimasi Siap</label>
+          <label for="st-eta" class="block text-xs font-bold text-[#191919] mb-1">Estimasi Siap</label>
           <input id="st-eta" name="delivery_time" type="text" value="{{ stall.delivery_time }}" placeholder="10-15 mnt" class="cc-input" />
         </div>
       </div>
 
       <div>
-        <label for="st-desc" class="block text-xs font-bold text-[#2C221E] mb-1">Deskripsi Singkat</label>
+        <label for="st-desc" class="block text-xs font-bold text-[#191919] mb-1">Deskripsi Singkat</label>
         <textarea id="st-desc" name="description" rows="2" class="cc-input">{{ stall.description }}</textarea>
       </div>
 
       <div>
-        <label for="st-banner" class="block text-xs font-bold text-[#2C221E] mb-1">Ganti Foto Banner (Opsional)</label>
+        <label for="st-banner" class="block text-xs font-bold text-[#191919] mb-1">Ganti Foto Banner (Opsional)</label>
         <input id="st-banner" name="banner_file" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*"
-          class="w-full px-3 py-2 rounded-xl bg-[#FAF7F4] border border-[#EAE0D7] text-xs font-semibold text-[#2C221E] file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#A67B5B] file:text-white file:text-xs file:font-bold" />
-        <p class="text-[11px] text-[#7D6E66] mt-1">JPG, PNG, WEBP, HEIC (maks 10 MB, otomatis dikompres).</p>
+          class="w-full px-3 py-2 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] text-xs font-semibold text-[#191919] file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#FF3008] file:text-white file:text-xs file:font-bold" />
+        <p class="text-[11px] text-[#606060] mt-1">JPG, PNG, WEBP, HEIC (maks 10 MB, otomatis dikompres).</p>
       </div>
     </section>
 

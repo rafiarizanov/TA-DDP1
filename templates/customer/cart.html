@@ -5,11 +5,11 @@
 <div class="bg-white pb-8">
 
   <!-- Sticky Top Search Bar + 2-Tab Navigation: Keranjang & Reorder -->
-  <div class="sticky top-0 z-30 bg-white border-b border-[#EAE0D7]">
+  <div class="sticky top-0 z-30 bg-white border-b border-[#EBEBEB]">
     <div class="px-4 pt-3 pb-1.5">
       <div class="relative">
         <label for="cart-search-input" class="sr-only">Cari makanan atau minuman di keranjang</label>
-        <svg class="w-4 h-4 text-[#7D6E66] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-[#606060] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
         </svg>
         <input id="cart-search-input" type="search" oninput="filterCartEntries(this.value)"
@@ -19,15 +19,15 @@
     </div>
     <nav class="grid grid-cols-2 px-4" aria-label="Tab Keranjang">
       <a href="{{ url_for('customer.cart_page', tab='cart') }}"
-         class="min-h-[48px] flex items-center justify-center gap-1.5 text-xs font-bold border-b-2 transition {{ 'border-[#A67B5B] text-[#8C6244]' if active_tab == 'cart' else 'border-transparent text-[#7D6E66] hover:text-[#2C221E]' }}"
+         class="min-h-[48px] flex items-center justify-center gap-1.5 text-xs font-bold border-b-2 transition {{ 'border-[#FF3008] text-[#EB1700]' if active_tab == 'cart' else 'border-transparent text-[#606060] hover:text-[#191919]' }}"
          {% if active_tab == 'cart' %}aria-current="page"{% endif %}>
         <span>Keranjang</span>
         {% if totals.total_qty > 0 %}
-        <span class="px-1.5 py-0.5 rounded-full bg-[#F5EDE6] text-[#8C6244] text-[10px] font-extrabold">{{ totals.total_qty }}</span>
+        <span class="px-1.5 py-0.5 rounded-full bg-[#FFF0ED] text-[#EB1700] text-[10px] font-extrabold">{{ totals.total_qty }}</span>
         {% endif %}
       </a>
       <a href="{{ url_for('customer.cart_page', tab='reorder') }}"
-         class="min-h-[48px] flex items-center justify-center gap-1.5 text-xs font-bold border-b-2 transition {{ 'border-[#A67B5B] text-[#8C6244]' if active_tab == 'reorder' else 'border-transparent text-[#7D6E66] hover:text-[#2C221E]' }}"
+         class="min-h-[48px] flex items-center justify-center gap-1.5 text-xs font-bold border-b-2 transition {{ 'border-[#FF3008] text-[#EB1700]' if active_tab == 'reorder' else 'border-transparent text-[#606060] hover:text-[#191919]' }}"
          {% if active_tab == 'reorder' %}aria-current="page"{% endif %}>
         <span>Reorder</span>
       </a>
@@ -40,23 +40,23 @@
       <!-- TAB 2: REORDER (RIWAYAT PESANAN SEBELUMNYA) -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="font-display text-base font-extrabold text-[#2C221E]">Pesan Lagi</h1>
-          <p class="text-xs text-[#7D6E66] mt-0.5">Masukkan ulang pesanan sebelumnya ke keranjang dalam 1 klik</p>
+          <h1 class="font-display text-base font-extrabold text-[#191919]">Pesan Lagi</h1>
+          <p class="text-xs text-[#606060] mt-0.5">Masukkan ulang pesanan sebelumnya ke keranjang dalam 1 klik</p>
         </div>
       </div>
 
       {% if not current_user %}
         <div class="cc-surface p-8 text-center space-y-3">
-          <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Login untuk Melihat Riwayat Reorder</h2>
-          <p class="text-xs text-[#7D6E66]">Masuk ke akun pelanggan Anda agar pesanan sebelumnya muncul di sini.</p>
+          <h2 class="font-display text-sm font-extrabold text-[#191919]">Login untuk Melihat Riwayat Reorder</h2>
+          <p class="text-xs text-[#606060]">Masuk ke akun pelanggan Anda agar pesanan sebelumnya muncul di sini.</p>
           <a href="{{ url_for('auth.login', next=url_for('customer.cart_page', tab='reorder')) }}" class="w-full cc-btn-primary">
             Login Sekarang
           </a>
         </div>
       {% elif not past_orders %}
         <div class="cc-surface p-8 text-center space-y-3">
-          <h2 class="font-display text-sm font-extrabold text-[#2C221E]">Belum Ada Riwayat Pesanan</h2>
-          <p class="text-xs text-[#7D6E66]">Pesanan yang pernah Anda buat akan muncul di tab ini untuk dipesan ulang.</p>
+          <h2 class="font-display text-sm font-extrabold text-[#191919]">Belum Ada Riwayat Pesanan</h2>
+          <p class="text-xs text-[#606060]">Pesanan yang pernah Anda buat akan muncul di tab ini untuk dipesan ulang.</p>
           <a href="/kantin" class="w-full cc-btn-primary">Jelajahi Daftar Merchant</a>
         </div>
       {% else %}
@@ -65,27 +65,27 @@
           <article class="cc-card p-3.5 space-y-3" data-cart-searchable="{{ (ord.stall.name ~ ' ' ~ (ord.items|map(attribute='menu_name')|join(' ')))|lower }}">
             <div class="flex items-start gap-3">
               <img src="{{ ord.stall.banner_url }}" alt="{{ ord.stall.name }}" width="52" height="52"
-                   class="w-13 h-13 rounded-xl object-cover bg-[#FAF7F4] border border-[#EAE0D7] shrink-0" />
+                   class="w-13 h-13 rounded-xl object-cover bg-[#F7F7F7] border border-[#EBEBEB] shrink-0" />
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex items-center justify-between gap-2">
-                  <h2 class="font-display text-xs font-extrabold text-[#2C221E] truncate">{{ ord.stall.name }}</h2>
-                  <span class="px-2 py-0.5 rounded-md bg-[#F5EDE6] text-[#8C6244] text-[10px] font-bold shrink-0">
+                  <h2 class="font-display text-xs font-extrabold text-[#191919] truncate">{{ ord.stall.name }}</h2>
+                  <span class="px-2 py-0.5 rounded-md bg-[#FFF0ED] text-[#EB1700] text-[10px] font-bold shrink-0">
                     {{ t_status(ord.order_status) }}
                   </span>
                 </div>
-                <p class="text-[11px] text-[#7D6E66] truncate">
+                <p class="text-[11px] text-[#606060] truncate">
                   {% for it in ord.items[:3] %}{{ it.quantity }}x {{ it.menu_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% if ord.items|length > 3 %} +{{ ord.items|length - 3 }} lainnya{% endif %}
                 </p>
-                <p class="text-[10px] text-[#7D6E66]">
+                <p class="text-[10px] text-[#606060]">
                   {{ ord.created_at.strftime('%d %b %Y, %H:%M') if ord.created_at else '' }}
                 </p>
               </div>
             </div>
 
-            <div class="pt-2.5 border-t border-[#EAE0D7] flex items-center justify-between gap-2">
+            <div class="pt-2.5 border-t border-[#EBEBEB] flex items-center justify-between gap-2">
               <div>
-                <span class="block text-[10px] text-[#7D6E66]">Total Pesanan</span>
-                <span class="font-display text-sm font-extrabold text-[#2C221E]">{{ ord.total_amount|rupiah }}</span>
+                <span class="block text-[10px] text-[#606060]">Total Pesanan</span>
+                <span class="font-display text-sm font-extrabold text-[#191919]">{{ ord.total_amount|rupiah }}</span>
               </div>
               <form method="post" action="{{ url_for('customer.reorder', order_code=ord.order_code) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -104,14 +104,14 @@
       {% if not merchant_groups %}
         <!-- Clean Empty Cart State -->
         <div class="cc-surface p-8 text-center space-y-4 mt-2">
-          <div class="w-14 h-14 mx-auto rounded-full bg-white border border-[#DFCBB9] text-[#A67B5B] flex items-center justify-center">
+          <div class="w-14 h-14 mx-auto rounded-full bg-white border border-[#FFD2C9] text-[#FF3008] flex items-center justify-center">
             <svg class="w-7 h-7" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13"/>
             </svg>
           </div>
           <div class="space-y-1">
-            <h1 class="font-display text-base font-extrabold text-[#2C221E]">{{ t('empty_cart_title') }}</h1>
-            <p class="text-xs text-[#7D6E66] leading-relaxed">{{ t('empty_cart_desc') }}</p>
+            <h1 class="font-display text-base font-extrabold text-[#191919]">{{ t('empty_cart_title') }}</h1>
+            <p class="text-xs text-[#606060] leading-relaxed">{{ t('empty_cart_desc') }}</p>
           </div>
           <a href="/kantin" class="w-full cc-btn-primary">
             Jelajahi Daftar Merchant
@@ -122,10 +122,10 @@
         <!-- TAMPILAN AWAL TAB KERANJANG: DAFTAR KARTU MERCHANT -->
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="font-display text-base font-extrabold text-[#2C221E]">Keranjang per Merchant</h1>
-            <p class="text-xs text-[#7D6E66] mt-0.5">Pilih stan untuk melihat rincian pesanan dan checkout</p>
+            <h1 class="font-display text-base font-extrabold text-[#191919]">Keranjang per Merchant</h1>
+            <p class="text-xs text-[#606060] mt-0.5">Pilih stan untuk melihat rincian pesanan dan checkout</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-[#F5EDE6] text-[#8C6244] text-[11px] font-bold">
+          <span class="px-2.5 py-1 rounded-lg bg-[#FFF0ED] text-[#EB1700] text-[11px] font-bold">
             {{ merchant_groups|length }} stan
           </span>
         </div>
@@ -134,21 +134,21 @@
           {% for grp in merchant_groups %}
           <a href="{{ url_for('customer.cart_page', tab='cart', merchant_id=grp.merchant_id) }}"
              data-cart-searchable="{{ (grp.stall.name ~ ' ' ~ grp.item_summary)|lower }}"
-             class="cc-card p-4 flex items-center gap-3.5 hover:border-[#A67B5B] hover:bg-[#FAF7F4] transition group">
+             class="cc-card p-4 flex items-center gap-3.5 hover:border-[#FF3008] hover:bg-[#F7F7F7] transition group">
             <img src="{{ grp.stall.banner_url }}" alt="{{ grp.stall.name }}" width="56" height="56"
-                 class="w-14 h-14 rounded-xl object-cover bg-[#FAF7F4] border border-[#EAE0D7] shrink-0" />
+                 class="w-14 h-14 rounded-xl object-cover bg-[#F7F7F7] border border-[#EBEBEB] shrink-0" />
             <div class="min-w-0 flex-1 space-y-1">
-              <h2 class="font-display text-sm font-extrabold text-[#2C221E] group-hover:text-[#8C6244] truncate transition">
+              <h2 class="font-display text-sm font-extrabold text-[#191919] group-hover:text-[#EB1700] truncate transition">
                 {{ grp.stall.name }}
               </h2>
-              <p class="text-xs text-[#7D6E66] truncate">
-                <strong class="text-[#2C221E]">{{ grp.total_qty }} item</strong> &bull; {{ grp.item_summary }}
+              <p class="text-xs text-[#606060] truncate">
+                <strong class="text-[#191919]">{{ grp.total_qty }} item</strong> &bull; {{ grp.item_summary }}
               </p>
-              <p class="font-display text-sm font-extrabold text-[#8C6244]">
+              <p class="font-display text-sm font-extrabold text-[#EB1700]">
                 {{ grp.subtotal|rupiah }}
               </p>
             </div>
-            <span class="w-8 h-8 rounded-full bg-[#F5EDE6] text-[#8C6244] flex items-center justify-center text-base font-bold shrink-0" aria-hidden="true">
+            <span class="w-8 h-8 rounded-full bg-[#FFF0ED] text-[#EB1700] flex items-center justify-center text-base font-bold shrink-0" aria-hidden="true">
               &rsaquo;
             </span>
           </a>
@@ -157,14 +157,14 @@
 
       {% else %}
         <!-- RINCIAN KERANJANG & CHECKOUT KHUSUS MERCHANT TERPILIH (?merchant_id=...) -->
-        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EAE0D7]">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EBEBEB]">
           <a href="{{ url_for('customer.cart_page', tab='cart') }}"
-             class="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-bold text-[#8C6244] hover:underline">
-            <span aria-hidden="true">&larr;</span>
+             class="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-bold text-[#EB1700] hover:underline">
+            <span aria-hidden="true">&lsaquo;</span>
             <span>Semua Merchant</span>
           </a>
           <button type="button" onclick="clearCartConfirm()"
-            class="min-h-[36px] px-3 rounded-lg bg-[#F5EDE6] border border-[#DFCBB9] text-[#2C221E] text-xs font-bold shrink-0">
+            class="min-h-[36px] px-3 rounded-lg bg-[#FFF0ED] border border-[#FFD2C9] text-[#191919] text-xs font-bold shrink-0">
             {{ t('clear_cart') }}
           </button>
         </div>
@@ -173,26 +173,26 @@
         <div class="cc-surface p-3.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <img src="{{ selected_group.stall.banner_url }}" alt="{{ selected_group.stall.name }}" width="48" height="48"
-                 class="w-12 h-12 rounded-xl object-cover bg-white border border-[#DFCBB9] shrink-0" />
+                 class="w-12 h-12 rounded-xl object-cover bg-white border border-[#FFD2C9] shrink-0" />
             <div class="min-w-0">
-              <h1 class="font-display text-sm font-extrabold text-[#2C221E] truncate">{{ selected_group.stall.name }}</h1>
-              <p class="text-[11px] text-[#7D6E66]">&#9733; {{ "%.1f"|format(selected_group.stall.rating) }} &bull; {{ selected_group.stall.open_time }}-{{ selected_group.stall.close_time }}</p>
+              <h1 class="font-display text-sm font-extrabold text-[#191919] truncate">{{ selected_group.stall.name }}</h1>
+              <p class="text-[11px] text-[#606060]">&#9733; {{ "%.1f"|format(selected_group.stall.rating) }} &bull; {{ selected_group.stall.open_time }}-{{ selected_group.stall.close_time }}</p>
             </div>
           </div>
           <a href="{{ url_for('customer.stall_detail', slug=selected_group.stall.slug) }}"
-             class="text-xs font-bold text-[#8C6244] hover:underline shrink-0">+ Tambah</a>
+             class="text-xs font-bold text-[#EB1700] hover:underline shrink-0">+ Tambah</a>
         </div>
 
         <!-- Opsi Layanan Merchant (Dine-in / Takeaway / Delivery Kampus) -->
         {% if available_services %}
         <section class="cc-card p-3.5 space-y-2.5">
-          <span class="block text-xs font-bold text-[#2C221E]">Opsi Layanan</span>
+          <span class="block text-xs font-bold text-[#191919]">Opsi Layanan</span>
           <div class="grid gap-1.5 {{ 'grid-cols-1' if available_services|length == 1 else ('grid-cols-2' if available_services|length == 2 else 'grid-cols-3') }}">
             {% for svc in available_services %}
             <button type="button" onclick="switchCartServiceType('{{ svc.code }}', {{ selected_group.merchant_id }})"
-              class="min-h-[44px] px-2.5 py-2 rounded-xl border text-center transition {{ 'bg-[#A67B5B] border-[#A67B5B] text-white' if service_type == svc.code else 'bg-[#FAF7F4] border-[#EAE0D7] text-[#2C221E] hover:border-[#A67B5B]' }}">
+              class="min-h-[44px] px-2.5 py-2 rounded-xl border text-center transition {{ 'bg-[#FF3008] border-[#FF3008] text-white' if service_type == svc.code else 'bg-[#F7F7F7] border-[#EBEBEB] text-[#191919] hover:border-[#FF3008]' }}">
               <span class="block text-xs font-bold leading-tight">{{ svc.label }}</span>
-              <span class="block text-[10px] mt-0.5 {{ 'text-white/90' if service_type == svc.code else 'text-[#7D6E66]' }}">
+              <span class="block text-[10px] mt-0.5 {{ 'text-white/90' if service_type == svc.code else 'text-[#606060]' }}">
                 {{ 'Rp 2.000' if svc.code == 'delivery' else 'Rp 0' }}
               </span>
             </button>
@@ -203,53 +203,53 @@
 
         <!-- Order Timing (ASAP vs Pre-Order) -->
         <section class="cc-card p-3.5 space-y-2.5">
-          <span class="block text-xs font-bold text-[#2C221E]">{{ t('order_time_type') }}</span>
+          <span class="block text-xs font-bold text-[#191919]">{{ t('order_time_type') }}</span>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="updateSchedule('ASAP', '')"
-              class="p-2.5 rounded-xl border text-left transition {{ 'border-[#A67B5B] bg-[#F5EDE6]' if order_time_type == 'ASAP' else 'border-[#EAE0D7] bg-white' }}">
-              <span class="font-bold text-xs text-[#2C221E] block">{{ t('asap_label') }}</span>
-              <span class="text-[11px] text-[#7D6E66] block mt-0.5">{{ t('asap_desc') }}</span>
+              class="p-2.5 rounded-xl border text-left transition {{ 'border-[#FF3008] bg-[#FFF0ED]' if order_time_type == 'ASAP' else 'border-[#EBEBEB] bg-white' }}">
+              <span class="font-bold text-xs text-[#191919] block">{{ t('asap_label') }}</span>
+              <span class="text-[11px] text-[#606060] block mt-0.5">{{ t('asap_desc') }}</span>
             </button>
             <button type="button" onclick="updateSchedule('PREORDER', '{{ scheduled_time }}')"
-              class="p-2.5 rounded-xl border text-left transition {{ 'border-[#A67B5B] bg-[#F5EDE6]' if order_time_type == 'PREORDER' else 'border-[#EAE0D7] bg-white' }}">
-              <span class="font-bold text-xs text-[#2C221E] block">{{ t('preorder_label') }}</span>
-              <span class="text-[11px] text-[#7D6E66] block mt-0.5">{{ t('preorder_desc') }}</span>
+              class="p-2.5 rounded-xl border text-left transition {{ 'border-[#FF3008] bg-[#FFF0ED]' if order_time_type == 'PREORDER' else 'border-[#EBEBEB] bg-white' }}">
+              <span class="font-bold text-xs text-[#191919] block">{{ t('preorder_label') }}</span>
+              <span class="text-[11px] text-[#606060] block mt-0.5">{{ t('preorder_desc') }}</span>
             </button>
           </div>
 
           {% if order_time_type == 'PREORDER' %}
-          <div class="pt-2 border-t border-[#EAE0D7] flex flex-wrap items-center gap-1.5">
+          <div class="pt-2 border-t border-[#EBEBEB] flex flex-wrap items-center gap-1.5">
             {% for slot in preorder_slots %}
             <button type="button" onclick="updateSchedule('PREORDER', '{{ slot }}')"
-              class="min-h-[36px] px-3 rounded-lg text-xs font-bold border transition {{ 'bg-[#A67B5B] text-white border-[#A67B5B]' if scheduled_time == slot else 'bg-[#FAF7F4] text-[#2C221E] border-[#EAE0D7]' }}">
+              class="min-h-[36px] px-3 rounded-lg text-xs font-bold border transition {{ 'bg-[#FF3008] text-white border-[#FF3008]' if scheduled_time == slot else 'bg-[#F7F7F7] text-[#191919] border-[#EBEBEB]' }}">
               {{ slot }}
             </button>
             {% endfor %}
             <input id="manual-preorder-time" type="time" value="{{ scheduled_time }}" onchange="updateSchedule('PREORDER', this.value)"
               aria-label="Jam Pre-Order"
-              class="min-h-[36px] px-2.5 rounded-lg border border-[#EAE0D7] bg-white text-xs font-bold text-[#2C221E]" />
+              class="min-h-[36px] px-2.5 rounded-lg border border-[#EBEBEB] bg-white text-xs font-bold text-[#191919]" />
           </div>
           {% endif %}
         </section>
 
         <!-- Rincian Item Merchant Terpilih (- / +) -->
-        <section class="divide-y divide-[#EAE0D7] border-t border-b border-[#EAE0D7]" aria-label="Rincian Item Merchant">
+        <section class="divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB]" aria-label="Rincian Item Merchant">
           {% for item in selected_group['items'] %}
           <div class="py-3.5 flex items-center gap-3" data-cart-searchable="{{ (item.name ~ ' ' ~ (item.variant or '') ~ ' ' ~ (item.note or ''))|lower }}">
             <img src="{{ item.image_url }}" alt="{{ item.name }}" width="64" height="64"
-                 class="w-16 h-16 rounded-xl object-cover bg-[#FAF7F4] border border-[#EAE0D7] shrink-0" />
+                 class="w-16 h-16 rounded-xl object-cover bg-[#F7F7F7] border border-[#EBEBEB] shrink-0" />
             <div class="flex-1 min-w-0">
-              <h2 class="font-bold text-xs text-[#2C221E] line-clamp-1">{{ item.name }}</h2>
-              {% if item.variant %}<p class="text-[11px] text-[#8C6244] font-semibold">{{ item.variant }}</p>{% endif %}
-              {% if item.note %}<p class="text-[11px] text-[#7D6E66] italic truncate">"{{ item.note }}"</p>{% endif %}
+              <h2 class="font-bold text-xs text-[#191919] line-clamp-1">{{ item.name }}</h2>
+              {% if item.variant %}<p class="text-[11px] text-[#EB1700] font-semibold">{{ item.variant }}</p>{% endif %}
+              {% if item.note %}<p class="text-[11px] text-[#606060] italic truncate">"{{ item.note }}"</p>{% endif %}
               <div class="mt-2 flex items-center justify-between">
-                <span class="font-display font-extrabold text-xs text-[#2C221E]">{{ (item.price * item.quantity)|rupiah }}</span>
-                <div class="flex items-center gap-1.5 bg-[#FAF7F4] border border-[#DFCBB9] rounded-lg p-0.5">
+                <span class="font-display font-extrabold text-xs text-[#191919]">{{ (item.price * item.quantity)|rupiah }}</span>
+                <div class="flex items-center gap-1.5 bg-[#F7F7F7] border border-[#FFD2C9] rounded-lg p-0.5">
                   <button type="button" onclick='updateCartItemQty({{ item.key|tojson }}, {{ item.quantity - 1 }})' aria-label="Kurangi {{ item.name }}"
-                    class="w-7 h-7 rounded-md bg-white border border-[#DFCBB9] font-bold text-xs text-[#2C221E]">-</button>
-                  <span class="w-5 text-center text-xs font-extrabold text-[#2C221E]">{{ item.quantity }}</span>
+                    class="w-7 h-7 rounded-md bg-white border border-[#FFD2C9] font-bold text-xs text-[#191919]">-</button>
+                  <span class="w-5 text-center text-xs font-extrabold text-[#191919]">{{ item.quantity }}</span>
                   <button type="button" onclick='updateCartItemQty({{ item.key|tojson }}, {{ item.quantity + 1 }})' aria-label="Tambah {{ item.name }}"
-                    class="w-7 h-7 rounded-md bg-white border border-[#DFCBB9] font-bold text-xs text-[#8C6244]">+</button>
+                    class="w-7 h-7 rounded-md bg-white border border-[#FFD2C9] font-bold text-xs text-[#EB1700]">+</button>
                 </div>
               </div>
             </div>
@@ -260,9 +260,9 @@
         <!-- Promo / Voucher Box -->
         <section class="cc-surface p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <label for="promo-code-input" class="text-xs font-bold text-[#2C221E]">Kode Promo / Voucher</label>
+            <label for="promo-code-input" class="text-xs font-bold text-[#191919]">Kode Promo / Voucher</label>
             {% if totals.promo_code %}
-              <button type="button" onclick="applyPromoCode('')" class="text-xs font-bold text-[#8C6244] hover:underline">Hapus ({{ totals.promo_code }})</button>
+              <button type="button" onclick="applyPromoCode('')" class="text-xs font-bold text-[#EB1700] hover:underline">Hapus ({{ totals.promo_code }})</button>
             {% endif %}
           </div>
           <div class="flex gap-2">
@@ -276,7 +276,7 @@
           <div class="flex flex-wrap gap-1.5">
             {% for code, info in promo_codes.items() %}
             <button type="button" onclick="applyPromoCode('{{ code }}')"
-              class="min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold border transition {{ 'bg-[#A67B5B] text-white border-[#A67B5B]' if totals.promo_code == code else 'bg-white text-[#8C6244] border-[#DFCBB9]' }}"
+              class="min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold border transition {{ 'bg-[#FF3008] text-white border-[#FF3008]' if totals.promo_code == code else 'bg-white text-[#EB1700] border-[#FFD2C9]' }}"
               title="{{ info.label }}">
               {{ code }}
             </button>
@@ -287,25 +287,25 @@
         <!-- Summary & Checkout Sekarang CTA -->
         <section class="cc-card p-4 space-y-3">
           <div class="space-y-1.5 text-xs">
-            <div class="flex justify-between text-[#7D6E66]">
+            <div class="flex justify-between text-[#606060]">
               <span>Subtotal ({{ selected_group.total_qty }} item)</span>
-              <span class="font-bold text-[#2C221E]">{{ totals.subtotal|rupiah }}</span>
+              <span class="font-bold text-[#191919]">{{ totals.subtotal|rupiah }}</span>
             </div>
-            <div class="flex justify-between text-[#7D6E66]">
+            <div class="flex justify-between text-[#606060]">
               <span>{{ t('delivery_fee_flat') if fulfillment == 'delivery' else t('pickup_fee') }}</span>
-              <span class="font-bold text-[#2C221E]">
+              <span class="font-bold text-[#191919]">
                 {{ t('free_rp0') if totals.delivery_fee == 0 else totals.delivery_fee|rupiah }}
               </span>
             </div>
             {% if totals.discount > 0 %}
-            <div class="flex justify-between text-[#8C6244] font-bold">
+            <div class="flex justify-between text-[#EB1700] font-bold">
               <span>Diskon ({{ totals.promo_code }})</span>
               <span>-{{ totals.discount|rupiah }}</span>
             </div>
             {% endif %}
-            <div class="pt-2.5 border-t border-[#EAE0D7] flex justify-between items-center">
-              <span class="font-extrabold text-[#2C221E]">{{ t('total_payment') }}</span>
-              <span class="font-display font-extrabold text-base text-[#8C6244]">{{ totals.total|rupiah }}</span>
+            <div class="pt-2.5 border-t border-[#EBEBEB] flex justify-between items-center">
+              <span class="font-extrabold text-[#191919]">{{ t('total_payment') }}</span>
+              <span class="font-display font-extrabold text-base text-[#EB1700]">{{ totals.total|rupiah }}</span>
             </div>
           </div>
 
