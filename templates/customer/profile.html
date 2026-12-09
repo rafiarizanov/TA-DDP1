@@ -3,11 +3,10 @@
 
 {% block content %}
 <div class="px-4 py-5 space-y-5 bg-white">
-  <!-- Clean Profile Header -->
+  <!-- Clean Profile Header with Food Mascot Avatar -->
   <section class="flex items-center gap-3.5 pb-4 border-b border-[#EBEBEB]">
-    <div class="w-14 h-14 rounded-full bg-[#FF3008] text-white font-display font-extrabold text-xl flex items-center justify-center shrink-0">
-      {{ user.full_name[0]|upper }}
-    </div>
+    <img src="{{ user.get_avatar_url() }}" alt="{{ user.full_name }}" width="60" height="60"
+         class="w-15 h-15 rounded-full object-cover ring-2 ring-[#FFD2C9] shrink-0" />
     <div class="min-w-0">
       <h1 class="font-display text-lg font-extrabold text-[#191919] truncate">{{ user.full_name }}</h1>
       <p class="text-xs text-[#606060] truncate">@{{ user.username }} &bull; {{ user.email }}</p>
@@ -15,6 +14,27 @@
       <p class="text-[11px] text-[#EB1700] font-semibold truncate mt-0.5">NPM {{ user.npm }}{% if user.fakultas_org %} &bull; {{ user.fakultas_org }}{% endif %}</p>
       {% endif %}
     </div>
+  </section>
+
+  <!-- Food Mascot Avatar Picker -->
+  <section class="cc-card p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="font-display text-sm font-extrabold text-[#191919]">Maskot Avatar Kamu</h2>
+        <p class="text-[11px] text-[#606060]">Ketuk maskot makanan untuk mengganti avatar profilmu</p>
+      </div>
+    </div>
+    <form method="post" action="{{ url_for('customer.update_avatar') }}" class="grid grid-cols-4 gap-2.5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      {% for m in mascot_avatars %}
+      {% set is_selected = (active_mascot == m.slug) %}
+      <button type="submit" name="avatar_mascot" value="{{ m.slug }}"
+        class="p-2 rounded-2xl border flex flex-col items-center gap-1.5 transition {{ 'border-[#FF3008] bg-[#FFF0ED] shadow-xs' if is_selected else 'border-[#EBEBEB] bg-white hover:border-[#FFD2C9]' }}">
+        <img src="{{ m.url }}" alt="{{ m.name }}" width="44" height="44" class="w-11 h-11 rounded-full object-cover" />
+        <span class="text-[10px] font-bold {{ 'text-[#FF3008]' if is_selected else 'text-[#191919]' }} truncate max-w-full">{{ m.name }}</span>
+      </button>
+      {% endfor %}
+    </form>
   </section>
 
   <!-- Profile Details Form (Name & WhatsApp only) -->

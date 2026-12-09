@@ -249,6 +249,7 @@ def _ensure_schema():
             ("has_local_password", "BOOLEAN NOT NULL DEFAULT 1"),
             ("npm", "VARCHAR(30)"),
             ("fakultas_org", "VARCHAR(100)"),
+            ("avatar_mascot", "VARCHAR(40)"),
         ]:
             if col_name not in user_cols:
                 db.session.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}"))

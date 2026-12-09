@@ -1,4 +1,4 @@
-const CACHE_NAME = 'canchill-static-v1';
+const CACHE_NAME = 'canchill-static-v2';
 const CORE_ASSETS = [
   '/static/css/style.css',
   '/static/js/app.js',

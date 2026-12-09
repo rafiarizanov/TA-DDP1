@@ -31,6 +31,8 @@ from models import (
     CATEGORY_TAGS,
     ORDER_STATUSES,
     PREORDER_SLOTS,
+    FOOD_MASCOT_AVATARS,
+    VALID_MASCOT_SLUGS,
     wib_now,
 )
 from utils import (
@@ -1531,7 +1533,26 @@ def profile():
             flash("Profil berhasil diperbarui.", "success")
         return redirect(url_for("customer.profile"))
 
-    return render_template("customer/profile.html", user=user)
+    return render_template(
+        "customer/profile.html",
+        user=user,
+        mascot_avatars=FOOD_MASCOT_AVATARS,
+        active_mascot=user.get_avatar_slug(),
+    )
+
+
+@customer_bp.route("/profile/avatar", methods=["POST"])
+@customer_required
+def update_avatar():
+    user = get_current_user()
+    mascot = (request.form.get("avatar_mascot") or "").strip().lower()
+    if mascot not in VALID_MASCOT_SLUGS:
+        flash("Pilihan maskot avatar tidak valid.", "danger")
+        return redirect(url_for("customer.profile"))
+    user.avatar_mascot = mascot
+    db.session.commit()
+    flash("Avatar maskot berhasil diperbarui!", "success")
+    return redirect(url_for("customer.profile"))
 
 
 @customer_bp.route("/profile/password", methods=["POST"])
