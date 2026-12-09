@@ -11,12 +11,21 @@ from utils import (
     merchant_account_required,
     create_stall_for_merchant,
     get_current_user,
+    logout_user,
+    apply_no_cache_headers,
     NEXT_STATUS_MAP,
     NEXT_ACTION_LABEL,
     save_compressed_image,
 )
 
 merchant_bp = Blueprint("merchant", __name__, url_prefix="/merchant")
+
+
+@merchant_bp.route("/logout", methods=["GET", "POST"])
+def logout():
+    logout_user()
+    flash("Anda telah keluar dari akun penjual.", "info")
+    return apply_no_cache_headers(redirect(url_for("auth.login")))
 
 
 @merchant_bp.route("/setup", methods=["GET", "POST"])

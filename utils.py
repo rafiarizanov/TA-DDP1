@@ -204,11 +204,31 @@ def login_user(user: User, preserve_sso: bool = False) -> None:
 def logout_user() -> None:
     """Cleanly clear authenticated session while preserving language preference."""
     lang = session.get("lang", "id")
+    for key in (
+        "user_id",
+        "merchant_id",
+        "user_role",
+        "role",
+        "user_name",
+        "username",
+        "sso_logged_in",
+        "sso_is_mock",
+        "cart",
+    ):
+        session.pop(key, None)
     session.clear()
     session.permanent = True
     session["lang"] = lang
     session["csrf_token"] = secrets.token_hex(16)
     session.modified = True
+
+
+def apply_no_cache_headers(response):
+    """Prevent browsers or proxies from caching auth/merchant responses."""
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
 
 
 def create_stall_for_merchant(

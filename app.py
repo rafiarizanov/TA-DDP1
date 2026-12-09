@@ -77,8 +77,23 @@ def create_app():
     @app.after_request
     def optimize_cache_and_gzip(response):
         # Long-lived caching for static assets & compressed WebP images
+        no_store_prefixes = (
+            "/merchant",
+            "/logout",
+            "/login",
+            "/register",
+            "/signup",
+            "/profile",
+            "/cart",
+            "/checkout",
+            "/orders",
+        )
         if request.path.startswith("/static/"):
             response.headers["Cache-Control"] = "public, max-age=604800, stale-while-revalidate=86400"
+        elif any(request.path.startswith(p) for p in no_store_prefixes):
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
         elif request.method == "GET" and response.status_code == 200 and not request.path.startswith("/api/"):
             response.headers.setdefault("Cache-Control", "private, max-age=0, must-revalidate")
 

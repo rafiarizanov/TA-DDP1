@@ -31,13 +31,21 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[408px] z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
 
-    <!-- Clean Mobile Top Header (Merchant Dashboard only; Home logo sits inline with location bar) -->
-    {% if current_user and current_user.role == 'merchant' and request.endpoint == 'merchant.dashboard' %}
-    <header class="bg-white border-b border-[#EBEBEB]">
+    <!-- Clean Mobile Top Header for Merchant Pages -->
+    {% if current_user and current_user.role == 'merchant' %}
+    <header class="sticky top-0 z-30 bg-white border-b border-[#EBEBEB]">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
         <a href="{{ url_for('merchant.dashboard') }}" class="shrink-0 flex items-center gap-2">
           <img src="{{ url_for('static', filename='images/logo_canchill_full.png') }}" alt="CanChill" class="h-8 w-auto object-contain" />
           <span class="text-[10px] font-bold text-[#606060] border-l border-[#EBEBEB] pl-2">Merchant</span>
+        </a>
+        <a href="{{ url_for('merchant.logout') }}"
+           class="min-h-[38px] px-3 rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] hover:border-[#FF3008] text-[#EB1700] text-xs font-bold inline-flex items-center gap-1.5 transition shrink-0"
+           aria-label="Keluar dari akun penjual">
+          <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          <span>Keluar</span>
         </a>
       </div>
     </header>
