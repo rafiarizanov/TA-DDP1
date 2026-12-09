@@ -1,8 +1,21 @@
-const CACHE_NAME = 'canchill-static-v2';
+const CACHE_NAME = 'canchill-static-v3';
 const CORE_ASSETS = [
   '/static/css/style.css',
   '/static/js/app.js',
   '/static/manifest.json',
+];
+const NO_CACHE_PREFIXES = [
+  '/api/',
+  '/logout',
+  '/login',
+  '/register',
+  '/signup',
+  '/mock-sso-ui',
+  '/merchant',
+  '/profile',
+  '/cart',
+  '/checkout',
+  '/orders',
 ];
 
 self.addEventListener('install', (event) => {
@@ -25,7 +38,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/')) return;
+  if (NO_CACHE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return;
 
   // Stale-While-Revalidate for static assets & compressed images
   if (url.pathname.startsWith('/static/')) {

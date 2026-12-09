@@ -17,6 +17,7 @@ from utils import (
     get_current_user,
     login_user,
     logout_user,
+    apply_no_cache_headers,
     is_safe_next_url,
     create_stall_for_merchant,
 )
@@ -409,7 +410,7 @@ def login_sso():
     return redirect(url_for("customer.welcome"))
 
 
-@auth_bp.route("/logout-sso")
+@auth_bp.route("/logout-sso", methods=["GET", "POST"])
 def logout_sso():
     lang = get_lang()
     was_sso = session.get("sso_logged_in", False)
@@ -418,9 +419,11 @@ def logout_sso():
 
     if was_sso and not is_mock:
         cas_client = _build_cas_client()
-        return redirect(
-            cas_client.get_logout_url(
-                redirect_url=url_for("auth.login", _external=True)
+        return apply_no_cache_headers(
+            redirect(
+                cas_client.get_logout_url(
+                    redirect_url=url_for("auth.login", _external=True)
+                )
             )
         )
 
@@ -430,7 +433,7 @@ def logout_sso():
         else "You have signed out from your SSO UI session.",
         "info",
     )
-    return redirect(url_for("auth.login"))
+    return apply_no_cache_headers(redirect(url_for("auth.login")))
 
 
 @auth_bp.route("/mock-sso-ui", methods=["GET", "POST"])
@@ -455,10 +458,10 @@ def mock_sso_ui():
     return render_template("auth/mock_sso_ui.html", dummy_users=DUMMY_SSO_USERS)
 
 
-@auth_bp.route("/logout")
+@auth_bp.route("/logout", methods=["GET", "POST"])
 def logout():
-    if session.get("sso_logged_in"):
-        return redirect(url_for("auth.logout_sso"))
+    if session.get("sso_logged_in") and session.get("user_role") != "merchant":
+        return apply_no_cache_headers(redirect(url_for("auth.logout_sso")))
     lang = get_lang()
     logout_user()
     flash(
@@ -467,4 +470,4 @@ def logout():
         else "You have signed out.",
         "info",
     )
-    return redirect(url_for("auth.login"))
+    return apply_no_cache_headers(redirect(url_for("auth.login")))
