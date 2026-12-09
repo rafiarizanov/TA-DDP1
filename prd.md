@@ -20,8 +20,8 @@
 
 | Peran (`role`) | Deskripsi Pengguna | Hak Akses Utama |
 | :--- | :--- | :--- |
-| **Mahasiswa / Pelanggan (`customer`)** | Civitas akademika Fasilkom UI (daftar lokal dengan role Mahasiswa atau login instan via SSO UI). | Menjelajahi 5 gerai & katalog menu, membuat pesanan *Solo* maupun *Group Order*, memilih metode layanan (*Dine-in*, *Takeaway*, *Delivery* Gedung Baru), menggunakan keranjang per-gerai & *Reorder*, memantau status pesanan & QR pengambilan, serta memberi ulasan. |
-| **Penjual / Mitra Gerai (`merchant`)** | Pengelola masing-masing gerai Kantin Fasilkom UI (Gerai A–E atau stan baru hasil registrasi). | Membuat profil stan pertama kali (`/merchant/setup`), mengelola status buka/tutup toko & jam operasional, memverifikasi pembayaran & QR pengambilan pesanan, memproses status antrean pesanan masuk secara *real-time*, mengelola katalog & stok menu, serta melihat analitik & ekspor laporan CSV. |
+| **Mahasiswa / Pelanggan (`customer`)** | Civitas akademika Fasilkom UI (daftar lokal dengan role Mahasiswa atau login instan via SSO UI). | Menjelajahi 3 gerai & katalog menu, membuat pesanan *Solo* maupun *Group Order*, memilih metode layanan (*Dine-in*, *Takeaway*, *Delivery* Gedung Baru), menggunakan keranjang per-gerai & *Reorder*, memantau status pesanan & QR pengambilan, serta memberi ulasan. |
+| **Penjual / Mitra Gerai (`merchant`)** | Pengelola masing-masing gerai Kantin Fasilkom UI (Gerai A–C atau stan baru hasil registrasi). | Membuat profil stan pertama kali (`/merchant/setup`), mengelola status buka/tutup toko & jam operasional, memverifikasi pembayaran & QR pengambilan pesanan, memproses status antrean pesanan masuk secara *real-time*, mengelola katalog & stok menu, serta melihat analitik & ekspor laporan CSV. |
 
 ---
 
@@ -62,7 +62,7 @@
     * `merchant` dengan stan -> `/merchant/dashboard`
     * `merchant` tanpa stan -> `/merchant/setup`
     * `customer` -> URL `next` yang aman atau Beranda Kantin Fasilkom (`/`)
-  * Menyediakan akun demo cepat (`@mahasiswa` dan `@penjual1` s.d. `@penjual5`, password `password123`).
+  * Menyediakan akun demo cepat (`@mahasiswa` dan `@penjual1` s.d. `@penjual3`, password `password123`).
 * **Integrasi SSO UI (CAS v2 & Simulasi Localhost):**
   * Autentikasi melalui `https://sso.ui.ac.id/cas2/` (`/login-sso`, `/logout-sso`) yang otomatis mengekstrak atribut `nama`, `npm`, `kd_org`, serta membuat `username` unik otomatis.
   * Mode simulasi lokal (`/mock-sso-ui`) dengan 3 akun mahasiswa UI dummy dan formulir data kustom.
@@ -76,7 +76,7 @@
 
 ### B. Eksplorasi Katalog & Pemesanan Pelanggan (`routes/customer.py` & `routes/api.py`)
 * **Beranda & Katalog Pintar (`/`, `/kantin`, `/categories`):**
-  * Menampilkan 5 gerai Kantin Fasilkom UI (Gerai A–E) tanpa informasi jarak (`45 m`), banner promo, kategori eksplorasi dengan highlight saat diarahkan (*hover/active*), tab filter cepat (`Semua`, `Hemat`, `Terlaris`, `Nasi`, `Ayam`, `Mie & Bakso`, `Minuman`, `Kopi & Teh`, `Menu Sehat`, `Cemilan`, `Pedas`, `Western`), serta pencarian *real-time* (`/api/search`).
+  * Menampilkan 3 gerai Kantin Fasilkom UI (Gerai A–C) tanpa informasi jarak (`45 m`), banner promo, kategori eksplorasi dengan highlight saat diarahkan (*hover/active*), tab filter cepat (`Semua`, `Hemat`, `Terlaris`, `Nasi`, `Ayam`, `Mie & Bakso`, `Minuman`, `Kopi & Teh`, `Menu Sehat`, `Cemilan`, `Pedas`, `Western`), serta pencarian *real-time* (`/api/search`).
   * Carousel menu di halaman utama dan katalog tidak menampilkan tombol `+` (klik kartu membuka detail menu/gerai).
 * **Detail Gerai & Kustomisasi Menu (`/stall/<slug>`):** Menampilkan status buka/tutup gerai berdasarkan *toggle* manual maupun jam operasional WIB (`is_currently_open()`), ulasan pelanggan, tombol `+` untuk tambah cepat, pilihan varian/level pedas, serta catatan khusus penjual.
 * **Keranjang Belanja 2-Tab & Reorder (`/cart`, diproteksi `@login_required`):**
