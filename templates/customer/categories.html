@@ -4,16 +4,16 @@
 {% block content %}
 <div class="bg-white pb-8 min-h-screen">
   <!-- Sticky Top Bar -->
-  <div class="sticky top-0 z-30 bg-white border-b border-[#EBEBEB] px-4 py-3.5 flex items-center gap-3">
-    <a href="/" aria-label="Kembali ke Beranda"
+  <div class="sticky top-0 z-30 bg-white border-b border-[#EBEBEB] px-4 pt-5 pb-3.5 flex items-center gap-3">
+    <a href="/" aria-label="{{ 'Back to Home' if current_lang == 'en' else 'Kembali ke Beranda' }}"
        class="w-9 h-9 rounded-full bg-[#F7F7F7] hover:bg-[#FFF0ED] text-[#191919] hover:text-[#FF3008] flex items-center justify-center shrink-0 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
       </svg>
     </a>
     <div class="min-w-0">
-      <h1 class="font-display text-base font-extrabold text-[#191919] leading-tight">Semua Kategori</h1>
-      <p class="text-[11px] text-[#606060]">Pilih kategori favoritmu di Kantin Fasilkom UI</p>
+      <h1 class="font-display text-base font-extrabold text-[#191919] leading-tight">{{ 'All Categories' if current_lang == 'en' else 'Semua Kategori' }}</h1>
+      <p class="text-[11px] text-[#606060]">{{ 'Choose your favorite category at Kantin Fasilkom UI' if current_lang == 'en' else 'Pilih kategori favoritmu di Kantin Fasilkom UI' }}</p>
     </div>
   </div>
 
@@ -47,8 +47,8 @@
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16M5 11a7 7 0 0114 0M4 15h16M6 19h12"/></svg>
         {% endif %}
       </span>
-      <span class="font-display text-xs font-extrabold text-[#191919] group-hover:text-[#FF3008] transition leading-tight">{{ cat.name }}</span>
-      <span class="text-[10px] font-semibold text-[#606060]">{{ cat.count }} menu</span>
+      <span class="font-display text-xs font-extrabold text-[#191919] group-hover:text-[#FF3008] transition leading-tight">{{ t_category(cat.slug) }}</span>
+      <span class="text-[10px] font-semibold text-[#606060]">{{ cat.count }} {{ 'items' if current_lang == 'en' else 'menu' }}</span>
     </a>
     {% endfor %}
   </div>

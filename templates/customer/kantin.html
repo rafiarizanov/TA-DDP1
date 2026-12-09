@@ -6,7 +6,7 @@
 
   <!-- Sticky Top Back + Spacious Search Bar + Horizontal Scrollable Underline Tabs -->
   <div class="cc-underline-tabs-wrap">
-    <div class="px-4 pt-4 pb-2.5 flex items-center gap-2.5">
+    <div class="px-4 pt-5 pb-2.5 flex items-center gap-2.5">
       <a href="/" aria-label="Kembali ke Beranda"
          class="w-11 h-11 rounded-2xl bg-[#F7F7F7] hover:bg-[#FFF0ED] border border-[#EBEBEB] text-[#191919] hover:text-[#FF3008] flex items-center justify-center shrink-0 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -38,7 +38,7 @@
          onclick="return filterKantinCategory(event, '{{ tab.slug }}')"
          class="cc-underline-tab {{ 'is-active' if is_active else '' }}"
          {% if is_active %}aria-current="page"{% endif %}>
-        {{ tab.name }}
+        {{ t_category(tab.slug) }}
       </a>
       {% endfor %}
     </nav>
@@ -54,8 +54,8 @@
 
     <!-- Section Header -->
     <div class="flex items-center justify-between">
-      <h1 class="font-display text-base font-extrabold text-[#191919]">Daftar Merchant &amp; Menu</h1>
-      <span id="kantin-merchant-count" class="text-[11px] font-bold text-[#606060]">{{ stall_cards|length }} gerai</span>
+      <h1 class="font-display text-base font-extrabold text-[#191919]">{{ 'Stalls & Menu' if current_lang == 'en' else 'Daftar Merchant & Menu' }}</h1>
+      <span id="kantin-merchant-count" class="text-[11px] font-bold text-[#606060]">{{ stall_cards|length }} {{ 'stalls' if current_lang == 'en' else 'gerai' }}</span>
     </div>
 
     <!-- Merchant Cards + Horizontal Menu Carousel (Link ke Detail Merchant, Tanpa Tombol +) -->
@@ -74,7 +74,7 @@
             <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" width="56" height="56" class="w-full h-full object-cover" />
             {% if not stall_open %}
               <div class="absolute inset-0 bg-[#191919]/70 flex items-center justify-center">
-                <span class="text-[9px] font-bold text-white uppercase">Tutup</span>
+                <span class="text-[9px] font-bold text-white uppercase">{{ 'Closed' if current_lang == 'en' else 'Tutup' }}</span>
               </div>
             {% endif %}
           </div>
@@ -85,7 +85,7 @@
                 {{ stall.name }}
               </h2>
               <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold shrink-0 {{ 'bg-[#FFF0ED] border-[#FFD2C9] text-[#191919]' if stall_open else 'bg-[#F7F7F7] border-[#EBEBEB] text-[#606060]' }}">
-                {{ 'Buka' if stall_open else 'Tutup' }}
+                {{ ('Open' if stall_open else 'Closed') if current_lang == 'en' else ('Buka' if stall_open else 'Tutup') }}
               </span>
             </div>
             <p class="text-[11px] text-[#606060] truncate">
@@ -94,7 +94,7 @@
             <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
               {% if stall.badge %}
                 <span class="cc-promo-chip {{ 'is-top' if stall.badge != 'Promo' else '' }}">
-                  {{ 'Promo Hemat' if stall.badge == 'Promo' else t_badge(stall.badge) }}
+                  {{ ('Promo Deal' if current_lang == 'en' else 'Promo Hemat') if stall.badge == 'Promo' else t_badge(stall.badge) }}
                 </span>
               {% endif %}
               {% for svc in stall.supported_services() %}
@@ -121,7 +121,7 @@
               <img src="{{ menu.image_url }}" alt="{{ menu.name }}" width="124" height="104" loading="lazy" class="w-full h-full object-cover" />
               {% if not orderable %}
                 <div class="absolute inset-0 bg-[#191919]/65 flex items-center justify-center">
-                  <span class="px-2 py-0.5 rounded bg-white text-[#191919] text-[9px] font-extrabold">{{ 'Tutup' if not stall_open else 'Habis' }}</span>
+                  <span class="px-2 py-0.5 rounded bg-white text-[#191919] text-[9px] font-extrabold">{{ ('Closed' if not stall_open else 'Sold Out') if current_lang == 'en' else ('Tutup' if not stall_open else 'Habis') }}</span>
                 </div>
               {% endif %}
             </div>
@@ -140,10 +140,10 @@
 
     <!-- Empty Filter State -->
     <div id="kantin-empty-state" class="{{ '' if stall_cards|length == 0 else 'hidden' }} cc-surface p-8 text-center space-y-2.5">
-      <h2 class="font-display text-sm font-extrabold text-[#191919]">Menu tidak ditemukan</h2>
-      <p class="text-xs text-[#606060]">Coba pilih kategori lain atau hapus kata kunci pencarian.</p>
+      <h2 class="font-display text-sm font-extrabold text-[#191919]">{{ 'No menu found' if current_lang == 'en' else 'Menu tidak ditemukan' }}</h2>
+      <p class="text-xs text-[#606060]">{{ 'Try choosing another category or clearing your search keywords.' if current_lang == 'en' else 'Coba pilih kategori lain atau hapus kata kunci pencarian.' }}</p>
       <a href="/kantin" onclick="return filterKantinCategory(event, 'semua')" class="cc-btn-primary text-xs">
-        Tampilkan Semua Menu
+        {{ 'Show All Menu' if current_lang == 'en' else 'Tampilkan Semua Menu' }}
       </a>
     </div>
 
@@ -225,8 +225,19 @@
   if (searchInput) {
     searchInput.addEventListener('input', () => applyKantinFilters());
 
-    // 10 rotating fun placeholders
-    const funPlaceholders = [
+    // 10 rotating fun placeholders (ID / EN)
+    const funPlaceholders = "{{ current_lang }}" === "en" ? [
+      'What do you feel like eating today?',
+      'Hungry? Find something tasty...',
+      'Craving crispy chicken or noodles?',
+      'Coffee break while coding? Search here...',
+      'Find budget-friendly campus meals...',
+      'In the mood for something spicy?',
+      'Iced tea or fresh juice? Just type...',
+      'Grab a quick bite after class...',
+      'Heavy meal or light snack today?',
+      'Search your favorite canteen stall...',
+    ] : [
       'Mau makan apa hari ini?',
       'Laper gini enaknya makan apa ya...',
       'Lagi ngidam geprek atau mie ayam?',

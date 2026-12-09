@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo_canchill_icon.png') }}" />
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo_canchill_icon.png') }}" />
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
-  <title>{% block title %}CanChill - Kantin Fasilkom UI{% endblock %}</title>
+  <title>{% block title %}{{ 'CanChill — Order Easy, Skip the Line' if current_lang == 'en' else 'CanChill — Jajan Santai, Tanpa Antre' }}{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     window.I18N = {{ js_i18n|tojson }};
@@ -25,7 +25,7 @@
 
     <!-- Offline / Weak Network Banner -->
     <div id="offline-banner" class="hidden bg-[#FF3008] text-white text-[11px] font-bold text-center py-1.5 px-3">
-      Koneksi terputus: menampilkan halaman tersimpan (mode cache).
+      {{ 'Connection lost: showing cached page.' if current_lang == 'en' else 'Koneksi terputus: menampilkan halaman tersimpan (mode cache).' }}
     </div>
 
     <!-- Toast Container -->
@@ -117,9 +117,9 @@
             </svg>
           </span>
           <div class="leading-tight">
-            <span class="font-display text-sm font-extrabold block">Keranjang</span>
+            <span class="font-display text-sm font-extrabold block">{{ 'Cart' if current_lang == 'en' else 'Keranjang' }}</span>
             <span class="text-[11px] font-semibold text-white/90 block">
-              <span data-cart-count>{{ cart_count }}</span> item
+              <span data-cart-count>{{ cart_count }}</span> {{ 'items' if current_lang == 'en' else 'item' }}
             </span>
           </div>
         </div>
@@ -141,7 +141,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4"/>
           </svg>
         </span>
-        <span class="cc-nav-label">Beranda</span>
+        <span class="cc-nav-label">{{ 'Home' if current_lang == 'en' else 'Beranda' }}</span>
       </a>
 
       <a href="/kantin" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.catalog', 'customer.stall_detail', 'customer.group_order_page', 'customer.group_basket'] else '' }}" {% if request.endpoint in ['customer.catalog', 'customer.stall_detail', 'customer.group_order_page', 'customer.group_basket'] %}aria-current="page"{% endif %}>
@@ -162,7 +162,7 @@
             {{ cart_count }}
           </span>
         </span>
-        <span class="cc-nav-label">Keranjang</span>
+        <span class="cc-nav-label">{{ 'Cart' if current_lang == 'en' else 'Keranjang' }}</span>
       </a>
 
       <a href="{{ url_for('customer.order_history') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.order_history', 'customer.order_tracking'] else '' }}" {% if request.endpoint in ['customer.order_history', 'customer.order_tracking'] %}aria-current="page"{% endif %}>
@@ -171,7 +171,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
           </svg>
         </span>
-        <span class="cc-nav-label">Pesanan</span>
+        <span class="cc-nav-label">{{ 'Orders' if current_lang == 'en' else 'Pesanan' }}</span>
       </a>
 
       <a href="{{ url_for('customer.profile') if current_user else url_for('auth.login') }}" class="cc-nav-item {{ 'is-active' if request.endpoint in ['customer.profile', 'auth.login', 'auth.register', 'auth.signup'] else '' }}" {% if request.endpoint in ['customer.profile', 'auth.login', 'auth.register', 'auth.signup'] %}aria-current="page"{% endif %}>
@@ -185,7 +185,7 @@
             </svg>
           {% endif %}
         </span>
-        <span class="cc-nav-label">{{ 'Profil' if current_user else t('login') }}</span>
+        <span class="cc-nav-label">{{ ('Profile' if current_lang == 'en' else 'Profil') if current_user else t('login') }}</span>
       </a>
     </nav>
     {% endif %}
@@ -231,7 +231,7 @@
 
         <!-- Description -->
         <div class="space-y-1">
-          <h4 class="font-display text-xs font-extrabold text-[#191919]">Deskripsi</h4>
+          <h4 class="font-display text-xs font-extrabold text-[#191919]">{{ 'Description' if current_lang == 'en' else 'Deskripsi' }}</h4>
           <p id="modal-menu-desc" class="text-xs text-[#606060] leading-relaxed"></p>
         </div>
 
@@ -242,15 +242,15 @@
               <span class="text-amber-500">&#9733;</span>
               <span id="modal-menu-rating">4.8</span>
             </div>
-            <span class="block text-[10px] text-[#767676] mt-0.5">Rating gerai</span>
+            <span class="block text-[10px] text-[#767676] mt-0.5">{{ 'Stall rating' if current_lang == 'en' else 'Rating gerai' }}</span>
           </div>
           <div class="px-1">
             <div id="modal-menu-stock" class="font-display font-extrabold text-xs text-[#191919]">-</div>
-            <span class="block text-[10px] text-[#767676] mt-0.5">Tersedia</span>
+            <span class="block text-[10px] text-[#767676] mt-0.5">{{ 'Available' if current_lang == 'en' else 'Tersedia' }}</span>
           </div>
           <div class="px-1">
             <div id="modal-menu-time" class="font-display font-extrabold text-xs text-[#191919]">10-15 mnt</div>
-            <span class="block text-[10px] text-[#767676] mt-0.5">Estimasi</span>
+            <span class="block text-[10px] text-[#767676] mt-0.5">{{ 'Est. time' if current_lang == 'en' else 'Estimasi' }}</span>
           </div>
         </div>
 
@@ -277,7 +277,7 @@
       <!-- Bottom Sticky Total & Add to Cart Pill (Right-Phone Reference) -->
       <div class="px-5 py-4 border-t border-[#F0F0F0] bg-white flex items-center justify-between gap-4 shrink-0">
         <div>
-          <span class="block text-[11px] font-semibold text-[#767676]">Total Harga</span>
+          <span class="block text-[11px] font-semibold text-[#767676]">{{ 'Total Price' if current_lang == 'en' else 'Total Harga' }}</span>
           <span id="modal-add-total" class="font-display text-lg font-extrabold text-[#191919]">Rp 0</span>
         </div>
         <button type="button" onclick="submitModalToCart()"

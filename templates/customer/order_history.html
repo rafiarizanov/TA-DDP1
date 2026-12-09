@@ -1,70 +1,144 @@
 {% extends "base.html" %}
-{% block title %}{{ t('order_history_title') }} - CanChill{% endblock %}
+{% block title %}{{ 'Orders' if current_lang == 'en' else 'Pesanan' }} - CanChill{% endblock %}
 
 {% block content %}
-<div class="px-4 py-5 space-y-4 bg-white">
-  <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EBEBEB]">
-    <div>
-      <h1 class="font-display text-lg font-extrabold text-[#191919]">{{ t('order_history_title') }}</h1>
-      <p class="text-xs text-[#606060] mt-0.5">{{ t('order_history_sub') }}</p>
+<div class="bg-white pb-8 min-h-screen">
+  <!-- Sticky Top Search Bar + 2 Tabs (Pesanan Aktif & Selesai) -->
+  <div class="sticky top-0 z-30 bg-white border-b border-[#EBEBEB]">
+    <div class="px-4 pt-5 pb-2.5">
+      <div class="relative">
+        <label for="order-search-input" class="sr-only">{{ 'Search menu or restaurant' if current_lang == 'en' else 'Cari nama menu atau restoran pesanan' }}</label>
+        <svg class="w-4 h-4 text-[#606060] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input id="order-search-input" type="search" oninput="filterOrders(this.value)"
+          placeholder="{{ 'Search menu, restaurant, or order code...' if current_lang == 'en' else 'Cari nama menu, restoran, atau kode pesanan...' }}"
+          class="cc-input pl-11 pr-4 min-h-[48px] py-3 rounded-2xl text-[13px]" />
+      </div>
     </div>
-    <a href="/kantin" class="cc-btn-primary min-h-[40px] px-3.5 text-xs shrink-0">{{ t('order_again') }}</a>
+
+    <nav class="grid grid-cols-2 px-4" aria-label="Tab Pesanan">
+      <a href="{{ url_for('customer.order_history', tab='active') }}"
+         class="min-h-[46px] flex items-center justify-center gap-1.5 text-xs font-bold border-b-2 transition {{ 'border-[#FF3008] text-[#FF3008]' if active_tab == 'active' else 'border-transparent text-[#606060] hover:text-[#191919]' }}"
+         {% if active_tab == 'active' %}aria-current="page"{% endif %}>
+        <span>{{ 'Active Orders' if current_lang == 'en' else 'Pesanan Aktif' }}</span>
+        {% if active_count > 0 %}
+        <span class="px-1.5 py-0.5 rounded-full bg-[#FFF0ED] text-[#FF3008] text-[10px] font-extrabold">{{ active_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('customer.order_history', tab='history') }}"
+         class="min-h-[46px] flex items-center justify-center gap-1.5 text-xs font-bold border-b-2 transition {{ 'border-[#FF3008] text-[#FF3008]' if active_tab == 'history' else 'border-transparent text-[#606060] hover:text-[#191919]' }}"
+         {% if active_tab == 'history' %}aria-current="page"{% endif %}>
+        <span>{{ 'Completed' if current_lang == 'en' else 'Selesai' }}</span>
+        {% if completed_count > 0 %}
+        <span class="px-1.5 py-0.5 rounded-full bg-[#F7F7F7] text-[#606060] text-[10px] font-extrabold">{{ completed_count }}</span>
+        {% endif %}
+      </a>
+    </nav>
   </div>
 
-  {% if not orders %}
-    <div class="cc-surface p-8 text-center space-y-3">
-      <h2 class="font-display font-extrabold text-[#191919] text-base">{{ t('no_orders_title') }}</h2>
-      <p class="text-xs text-[#606060]">{{ t('no_orders_desc') }}</p>
-      <a href="/kantin" class="w-full cc-btn-primary">{{ t('explore_stalls') }}</a>
-    </div>
-  {% else %}
-    <div class="divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB]">
-      {% for order in orders %}
-      <article class="py-4 space-y-3">
-        <a href="{{ url_for('customer.order_tracking', order_code=order.order_code) }}" class="block space-y-2.5 group">
-          <div class="flex items-start justify-between gap-2.5">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="px-2.5 py-1.5 rounded-xl bg-[#FF3008] text-white font-mono font-black text-sm shrink-0">
-                {{ order.queue_code }}
-              </span>
-              <div class="min-w-0">
-                <h2 class="font-display font-extrabold text-sm text-[#191919] group-hover:text-[#EB1700] truncate transition">{{ order.stall.name }}</h2>
-                <span class="block text-[11px] text-[#606060] font-mono truncate">{{ order.order_code }} &bull; {{ order.created_at.strftime('%d %b, %H:%M') if order.created_at else '' }}</span>
-              </div>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 {{ 'bg-[#F7F7F7] text-[#606060] border-[#EBEBEB]' if order.order_status == 'Dibatalkan' else 'bg-[#FFF0ED] text-[#191919] border-[#FFD2C9]' }}">
-              {{ t_status(order.order_status) }}
-            </span>
-          </div>
-
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="px-2 py-0.5 rounded-md bg-[#FFF0ED] text-[#EB1700] text-[10px] font-bold">{{ order.payment_status }}</span>
-            {% if order.order_time_type == 'PREORDER' %}
-              <span class="px-2 py-0.5 rounded-md bg-[#F7F7F7] border border-[#FFD2C9] text-[#191919] text-[10px] font-bold">PRE-ORDER {{ order.scheduled_time }}</span>
-            {% endif %}
-            {% if order.is_group_order %}
-              <span class="px-2 py-0.5 rounded-md bg-[#FF3008] text-white text-[10px] font-bold">Group Order</span>
-            {% endif %}
-          </div>
+  <div class="px-4 py-4 space-y-3">
+    {% if not orders %}
+      <div class="cc-surface p-8 text-center space-y-3 mt-2">
+        <h2 class="font-display font-extrabold text-[#191919] text-sm">
+          {% if active_tab == 'active' %}
+            {{ 'No Active Orders' if current_lang == 'en' else 'Belum Ada Pesanan Aktif' }}
+          {% else %}
+            {{ 'No Completed Orders Yet' if current_lang == 'en' else 'Belum Ada Pesanan Selesai' }}
+          {% endif %}
+        </h2>
+        <p class="text-xs text-[#606060]">
+          {% if active_tab == 'active' %}
+            {{ 'Orders currently being prepared will appear here.' if current_lang == 'en' else 'Pesanan yang sedang diproses akan muncul di sini.' }}
+          {% else %}
+            {{ 'Your completed and past orders will appear here.' if current_lang == 'en' else 'Pesanan yang sudah selesai akan tersimpan di tab ini.' }}
+          {% endif %}
+        </p>
+        <a href="/kantin" class="w-full cc-btn-primary">
+          {{ 'Explore Menu' if current_lang == 'en' else 'Jelajahi Menu' }}
         </a>
+      </div>
+    {% else %}
+      <div id="orders-list" class="space-y-3">
+        {% for order in orders %}
+        {% set item_names = order.items|map(attribute='menu_name')|join(' ') %}
+        <article class="cc-card p-4 space-y-3"
+                 data-order-searchable="{{ (order.stall.name ~ ' ' ~ item_names ~ ' ' ~ order.order_code ~ ' ' ~ order.queue_code)|lower }}">
+          <a href="{{ url_for('customer.order_tracking', order_code=order.order_code) }}" class="block space-y-2.5 group">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="px-2.5 py-1.5 rounded-xl bg-[#FF3008] text-white font-mono font-black text-sm shrink-0">
+                  {{ order.queue_code }}
+                </span>
+                <div class="min-w-0">
+                  <h2 class="font-display font-extrabold text-sm text-[#191919] group-hover:text-[#FF3008] truncate transition">{{ order.stall.name }}</h2>
+                  <span class="block text-[11px] text-[#606060] truncate">
+                    {% for it in order.items[:2] %}{{ it.quantity }}x {{ it.menu_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% if order.items|length > 2 %} +{{ order.items|length - 2 }}{% endif %}
+                  </span>
+                  <span class="block text-[10px] text-[#767676] font-mono truncate">{{ order.order_code }} &bull; {{ order.created_at.strftime('%d %b, %H:%M') if order.created_at else '' }}</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 {{ 'bg-[#F7F7F7] text-[#606060] border-[#EBEBEB]' if order.order_status == 'Dibatalkan' else 'bg-[#FFF0ED] text-[#FF3008] border-[#FFD2C9]' }}">
+                {{ t_status(order.order_status) }}
+              </span>
+            </div>
 
-        <div class="flex items-center justify-between gap-2 text-xs pt-1">
-          <span class="font-display font-extrabold text-sm text-[#191919]">{{ order.total_amount|rupiah }}</span>
-          <div class="flex items-center gap-2">
-            <form method="post" action="{{ url_for('customer.reorder', order_code=order.order_code) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-              <button type="submit" class="min-h-[36px] px-3 rounded-lg bg-[#FFF0ED] border border-[#FFD2C9] hover:bg-[#FF3008] hover:border-[#FF3008] text-[#191919] hover:text-white text-xs font-bold transition">
-                Pesan Lagi
-              </button>
-            </form>
-            <a href="{{ url_for('customer.order_tracking', order_code=order.order_code) }}" class="min-h-[36px] px-3 rounded-lg bg-[#FF3008] hover:bg-[#EB1700] text-white text-xs font-bold inline-flex items-center transition">
-              {{ t('track') }}
-            </a>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-[#FFF0ED] text-[#EB1700] text-[10px] font-bold">{{ order.payment_status }}</span>
+              {% if order.order_time_type == 'PREORDER' %}
+                <span class="px-2 py-0.5 rounded-md bg-[#F7F7F7] border border-[#FFD2C9] text-[#191919] text-[10px] font-bold">PRE-ORDER {{ order.scheduled_time }}</span>
+              {% endif %}
+              {% if order.is_group_order %}
+                <span class="px-2 py-0.5 rounded-md bg-[#FF3008] text-white text-[10px] font-bold">Group Order</span>
+              {% endif %}
+            </div>
+          </a>
+
+          <div class="pt-2.5 border-t border-[#F0F0F0] flex items-center justify-between gap-2 text-xs">
+            <span class="font-display font-extrabold text-sm text-[#191919]">{{ order.total_amount|rupiah }}</span>
+            <div class="flex items-center gap-2">
+              <form method="post" action="{{ url_for('customer.reorder', order_code=order.order_code) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="min-h-[36px] px-3 rounded-lg bg-[#FFF0ED] border border-[#FFD2C9] hover:bg-[#FF3008] hover:border-[#FF3008] text-[#191919] hover:text-white text-xs font-bold transition">
+                  {{ 'Reorder' if current_lang == 'en' else 'Pesan Lagi' }}
+                </button>
+              </form>
+              <a href="{{ url_for('customer.order_tracking', order_code=order.order_code) }}" class="min-h-[36px] px-3 rounded-lg bg-[#FF3008] hover:bg-[#EB1700] text-white text-xs font-bold inline-flex items-center transition">
+                {{ t('track') }}
+              </a>
+            </div>
           </div>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-  {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+
+      <div id="orders-search-empty" class="hidden cc-surface p-8 text-center space-y-2">
+        <p class="font-display text-sm font-extrabold text-[#191919]">
+          {{ 'No matching orders found' if current_lang == 'en' else 'Pesanan tidak ditemukan' }}
+        </p>
+        <p class="text-xs text-[#606060]">
+          {{ 'Try another menu or restaurant name.' if current_lang == 'en' else 'Coba kata kunci nama menu atau restoran lain.' }}
+        </p>
+      </div>
+    {% endif %}
+  </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterOrders(query) {
+    const q = (query || '').trim().toLowerCase();
+    const cards = document.querySelectorAll('[data-order-searchable]');
+    let visible = 0;
+    cards.forEach((el) => {
+      const hay = el.getAttribute('data-order-searchable') || '';
+      const show = !q || hay.includes(q);
+      el.classList.toggle('hidden', !show);
+      if (show) visible += 1;
+    });
+    const emptyEl = document.getElementById('orders-search-empty');
+    if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0 || cards.length === 0);
+  }
+</script>
 {% endblock %}

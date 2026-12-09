@@ -184,6 +184,25 @@ def all_categories():
     return render_template("customer/categories.html", categories=enriched)
 
 
+@customer_bp.route("/locations")
+def canteen_locations():
+    stalls = Stall.query.all()
+    open_count = sum(1 for s in stalls if s.is_currently_open())
+    canteens = [
+        {
+            "name": "Kantin Fasilkom UI",
+            "subtitle_id": "Fakultas Ilmu Komputer, Universitas Indonesia",
+            "subtitle_en": "Faculty of Computer Science, Universitas Indonesia",
+            "stalls_count": len(stalls),
+            "open_count": open_count,
+            "hours": "07:30 - 17:00 WIB",
+            "url": "/kantin",
+            "active": True,
+        }
+    ]
+    return render_template("customer/locations.html", canteens=canteens)
+
+
 def _build_stall_cards(all_stalls, selected_category="semua", search_query=""):
     cat_slug = (selected_category or "semua").strip().lower()
     ql = (search_query or "").strip().lower()
@@ -1311,12 +1330,27 @@ def checkout():
 @customer_required
 def order_history():
     user = get_current_user()
-    orders = (
+    active_tab = (request.args.get("tab") or "active").strip().lower()
+    if active_tab not in ("active", "history"):
+        active_tab = "active"
+
+    all_orders = (
         Order.query.filter_by(customer_id=user.id)
         .order_by(Order.created_at.desc())
         .all()
     )
-    return render_template("customer/order_history.html", orders=orders)
+    active_statuses = set(ORDER_STATUSES[:3])
+    active_orders = [o for o in all_orders if o.order_status in active_statuses]
+    completed_orders = [o for o in all_orders if o.order_status not in active_statuses]
+    orders = active_orders if active_tab == "active" else completed_orders
+
+    return render_template(
+        "customer/order_history.html",
+        orders=orders,
+        active_tab=active_tab,
+        active_count=len(active_orders),
+        completed_count=len(completed_orders),
+    )
 
 
 @customer_bp.route("/orders/<order_code>")
