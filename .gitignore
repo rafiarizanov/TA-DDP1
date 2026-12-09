@@ -20,3 +20,6 @@ Thumbs.db
 
 .agents/
 AGENTS.md
+__pycache__/
+*.py[cod]
+*.db
