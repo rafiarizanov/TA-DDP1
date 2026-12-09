@@ -4,11 +4,9 @@
 {% block content %}
 <div class="px-4 py-8 bg-white">
   <div class="space-y-6">
-    <!-- Pure Warm Latte Typography Logo -->
-    <div class="text-center space-y-1.5">
-      <div class="font-display text-3xl font-extrabold tracking-tight">
-        <span style="color:#191919">Can</span><span style="color:#FF3008">Chill</span>
-      </div>
+    <!-- Brand Logo -->
+    <div class="text-center space-y-2">
+      <img src="{{ url_for('static', filename='images/logo_canchill_full.png') }}" alt="CanChill" class="h-14 w-auto mx-auto object-contain" />
       <h1 class="font-display text-lg font-extrabold text-[#191919] pt-1">{{ t('login_title') }}</h1>
       <p class="text-xs text-[#606060]">{{ t('login_sub') }}</p>
     </div>
