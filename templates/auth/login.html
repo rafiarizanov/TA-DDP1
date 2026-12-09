@@ -99,12 +99,15 @@
         <span class="text-[#EB1700] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
       </button>
 
-      <div class="space-y-1.5">
+      <div class="max-h-[296px] overflow-y-auto space-y-1.5 pr-1">
         {% for m in demo_merchants %}
         <button type="button" onclick="fillLogin('{{ m.username or m.email }}', '{{ m.password }}')"
-          class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#FF3008] text-[11px] flex items-center justify-between transition">
-          <span class="truncate text-[#606060]"><strong class="text-[#191919]">@{{ m.username or m.email.split('@')[0] }}</strong> &bull; {{ m.stall.name }}</span>
-          <span class="text-[#EB1700] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
+          class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#FF3008] text-[11px] flex items-center justify-between gap-2 transition">
+          <div class="min-w-0">
+            <span class="font-bold text-[#191919] block truncate">Gerai {{ m.stall.stall_code }} &bull; {{ m.stall.name }}</span>
+            <span class="text-[10px] text-[#606060] block truncate">@{{ m.username or m.email.split('@')[0] }} &bull; {{ m.email }}</span>
+          </div>
+          <span class="text-[#EB1700] font-bold shrink-0">{{ t('use_btn') }}</span>
         </button>
         {% endfor %}
       </div>

@@ -440,6 +440,9 @@ def menus():
         .all()
     )
     preset_images = [
+        ("/static/images/menu_a1_sate_ayam_nasi.webp", "Sate Ayam + Nasi"),
+        ("/static/images/menu_c1_mie_ayam_polos.webp", "Mie Ayam / Yamin"),
+        ("/static/images/menu_e1_es_teh_jumbo.webp", "Es Teh Manis Jumbo"),
         ("/static/images/menu_geprek.svg", "Ayam Geprek"),
         ("/static/images/menu_geprek_keju.svg", "Geprek Keju"),
         ("/static/images/menu_ayam_bakar.svg", "Ayam Panggang / Bakar"),
