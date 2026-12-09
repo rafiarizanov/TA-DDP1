@@ -18,7 +18,7 @@ Aplikasi web full-stack pemesanan makanan jarak jauh untuk ekosistem **Kantin Fa
    http://127.0.0.1:5000
    ```
 
-Saat aplikasi pertama kali dijalankan, `kantin.db` otomatis dibuat dan fungsi `seed_database()` akan mengisi 3 akun penjual, 3 gerai Kantin Fasilkom UI (`A`–`C`), 18 menu lengkap, dan 1 akun pelanggan demo.
+Saat aplikasi pertama kali dijalankan, `kantin.db` otomatis dibuat dan fungsi `seed_database()` akan mengisi 9 akun penjual, 9 gerai Kantin Fasilkom UI (`A`–`I`), 104 menu lengkap, dan 1 akun pelanggan demo.
 
 ## Akun Demo Testing
 
@@ -27,10 +27,16 @@ Password semua akun demo: **`password123`**
 ### Pelanggan Demo
 - `mahasiswa@kantin.com` (Rafi Mahasiswa UI)
 
-### 3 Akun Penjual Kantin Fasilkom UI
+### 9 Akun Penjual Kantin Fasilkom UI
 1. `penjual1@kantin.com` &rarr; **Gerai A: Sate Legend Pacil**
 2. `penjual2@kantin.com` &rarr; **Gerai B: Stand Ayam KPK & Mas Wano**
 3. `penjual3@kantin.com` &rarr; **Gerai C: Mie Ayam & Bakso Fasilkom**
+4. `penjual4@kantin.com` &rarr; **Gerai D: Ayam Goreng Tulang Lunak Rajawali 48**
+5. `penjual5@kantin.com` &rarr; **Gerai E: Minuman Segar Arifin**
+6. `penjual6@kantin.com` &rarr; **Gerai F: Dapur Magenta**
+7. `penjual7@kantin.com` &rarr; **Gerai G: Masakan Jepang (Masjep)**
+8. `penjual8@kantin.com` &rarr; **Gerai H: Nasi Padang MK (Mama Killa)**
+9. `penjual9@kantin.com` &rarr; **Gerai I: Pempek Nyai & Pancong Lumer**
 
 ## Fitur Utama
 - **5 Titik Lokasi Fasilkom UI:** Gedung Lama (Gedung A), Gedung Baru (Gedung B), Perpustakaan Fasilkom UI, Sekretariat BEM/Ristek/Lab Komputer, serta **Ambil Sendiri di Kantin (Self Pick-Up)** (Ongkir Rp 0).
