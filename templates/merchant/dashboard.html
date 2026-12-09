@@ -53,10 +53,10 @@
   <!-- Merchant Stall Header -->
   <section class="cc-surface p-4 space-y-3.5">
     <div class="flex items-center justify-between">
-      <span class="font-display text-sm font-extrabold tracking-tight">
-        <span style="color:#191919">Can</span><span style="color:#FF3008">Chill</span>
-        <span class="font-semibold text-[11px] text-[#606060] ml-1">Merchant</span>
-      </span>
+      <div class="flex items-center gap-2">
+        <img src="{{ url_for('static', filename='images/logo_canchill_icon.png') }}" alt="CanChill" class="h-6 w-6 object-contain" />
+        <span class="font-display font-bold text-xs text-[#606060]">Merchant</span>
+      </div>
       <span class="px-2 py-0.5 rounded-md bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700] text-[10px] font-bold">Gerai {{ stall.stall_code }}</span>
     </div>
 
