@@ -1,0 +1,65 @@
+============================================================
+DAFTAR AKUN CANCHILL - KANTIN FASILKOM UI
+============================================================
+Catatan:
+- Semua akun bawaan di bawah ini menggunakan password yang sama:
+  password123
+- Bisa login menggunakan Username ATAU Email di halaman /login
+  (atau khusus penjual di /merchant/login).
+
+------------------------------------------------------------
+1. AKUN PEMBELI (MAHASISWA)
+------------------------------------------------------------
+Nama     : Rafi Mahasiswa UI
+Username : mahasiswa
+Email    : mahasiswa@kantin.com
+Password : password123
+
+------------------------------------------------------------
+2. AKUN PENJUAL / MERCHANT (9 GERAI KANTIN FASILKOM UI)
+------------------------------------------------------------
+Gerai A - Sate Legend Pacil
+  Username : penjual1
+  Email    : penjual1@kantin.com
+  Password : password123
+
+Gerai B - Stand Ayam KPK & Mas Wano
+  Username : penjual2
+  Email    : penjual2@kantin.com
+  Password : password123
+
+Gerai C - Mie Ayam & Bakso Fasilkom
+  Username : penjual3
+  Email    : penjual3@kantin.com
+  Password : password123
+
+Gerai D - Ayam Goreng Tulang Lunak Rajawali 48
+  Username : penjual4
+  Email    : penjual4@kantin.com
+  Password : password123
+
+Gerai E - Minuman Segar Arifin
+  Username : penjual5
+  Email    : penjual5@kantin.com
+  Password : password123
+
+Gerai F - Dapur Magenta
+  Username : penjual6
+  Email    : penjual6@kantin.com
+  Password : password123
+
+Gerai G - Masakan Jepang (Masjep)
+  Username : penjual7
+  Email    : penjual7@kantin.com
+  Password : password123
+
+Gerai H - Nasi Padang MK (Mama Killa)
+  Username : penjual8
+  Email    : penjual8@kantin.com
+  Password : password123
+
+Gerai I - Pempek Nyai & Pancong Lumer
+  Username : penjual9
+  Email    : penjual9@kantin.com
+  Password : password123
+============================================================

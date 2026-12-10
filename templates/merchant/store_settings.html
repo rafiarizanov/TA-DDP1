@@ -8,10 +8,10 @@
   <!-- Header -->
   <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EBEBEB]">
     <div class="min-w-0">
-      <a href="{{ url_for('merchant.dashboard') }}" class="text-xs font-bold text-[#EB1700] hover:underline">&lsaquo; Dashboard Pesanan</a>
-      <h1 class="font-display text-lg font-extrabold text-[#191919] mt-0.5">Pengaturan Toko</h1>
+      <h1 class="font-display text-lg font-extrabold text-[#191919]">Pengaturan Toko</h1>
+      <p class="text-[11px] text-[#606060] truncate">{{ stall.name }} &bull; Gerai {{ stall.stall_code }}</p>
     </div>
-    <span class="px-2.5 py-1 rounded-md text-[11px] font-bold {{ 'bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700]' if currently_open else 'bg-[#F7F7F7] border border-[#EBEBEB] text-[#606060]' }}">
+    <span class="px-2.5 py-1 rounded-md text-[11px] font-bold shrink-0 {{ 'bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700]' if currently_open else 'bg-[#F7F7F7] border border-[#EBEBEB] text-[#606060]' }}">
       {{ 'Buka' if currently_open else 'Tutup' }}
     </span>
   </div>
@@ -153,19 +153,11 @@
     </button>
   </form>
 
-  <!-- Merchant Account Logout Section -->
-  <section class="cc-card p-4 space-y-3">
-    <div class="min-w-0">
-      <h2 class="font-display text-sm font-extrabold text-[#191919]">Akun Penjual</h2>
-      <p class="text-xs text-[#606060] truncate mt-0.5">{{ current_user.full_name }} &bull; {{ current_user.email }}</p>
-    </div>
-    <a href="{{ url_for('merchant.logout') }}"
-       class="w-full min-h-[44px] px-4 rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] hover:border-[#FF3008] text-[#EB1700] text-xs font-extrabold flex items-center justify-center gap-2 transition">
-      <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-      </svg>
-      <span>Keluar dari Akun Penjual</span>
-    </a>
+  <!-- Merchant Account Info -->
+  <section class="cc-card p-4">
+    <h2 class="font-display text-xs font-extrabold text-[#606060] uppercase tracking-wider">Akun Penjual Aktif</h2>
+    <p class="text-xs font-bold text-[#191919] truncate mt-1">{{ current_user.full_name }}</p>
+    <p class="text-[11px] text-[#606060] truncate">{{ current_user.email }}</p>
   </section>
 </div>
 {% endblock %}

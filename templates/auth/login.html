@@ -82,36 +82,6 @@
       <span>{{ t('no_account') }} <a href="{{ url_for('auth.register') }}" class="text-[#EB1700] font-bold hover:underline">Daftar Akun</a></span>
       <a href="{{ url_for('auth.merchant_login') }}" class="text-[#191919] font-bold hover:text-[#EB1700]">{{ t('merchant_login_link') }}</a>
     </div>
-
-    <!-- Demo Accounts -->
-    <section class="cc-surface p-4 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-extrabold text-[#EB1700]">{{ t('demo_accounts') }}</span>
-        <span class="text-[11px] text-[#606060]">Pass: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-[#EBEBEB] text-[#191919]">password123</code></span>
-      </div>
-
-      <button type="button" onclick="fillLogin('mahasiswa', 'password123')"
-        class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#FF3008] text-xs flex items-center justify-between transition">
-        <div class="truncate">
-          <span class="font-bold text-[#191919] block truncate">@mahasiswa</span>
-          <span class="text-[11px] text-[#606060]">mahasiswa@kantin.com &bull; Pembeli</span>
-        </div>
-        <span class="text-[#EB1700] font-bold shrink-0 ml-2">{{ t('use_btn') }}</span>
-      </button>
-
-      <div class="max-h-[296px] overflow-y-auto space-y-1.5 pr-1">
-        {% for m in demo_merchants %}
-        <button type="button" onclick="fillLogin('{{ m.username or m.email }}', '{{ m.password }}')"
-          class="w-full min-h-[44px] text-left px-3.5 py-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#FF3008] text-[11px] flex items-center justify-between gap-2 transition">
-          <div class="min-w-0">
-            <span class="font-bold text-[#191919] block truncate">Gerai {{ m.stall.stall_code }} &bull; {{ m.stall.name }}</span>
-            <span class="text-[10px] text-[#606060] block truncate">@{{ m.username or m.email.split('@')[0] }} &bull; {{ m.email }}</span>
-          </div>
-          <span class="text-[#EB1700] font-bold shrink-0">{{ t('use_btn') }}</span>
-        </button>
-        {% endfor %}
-      </div>
-    </section>
   </div>
 </div>
 {% endblock %}
@@ -129,12 +99,6 @@
       openIcon.classList.toggle('hidden', show);
       closedIcon.classList.toggle('hidden', !show);
     }
-  }
-
-  function fillLogin(identifier, password) {
-    document.getElementById('login-identifier').value = identifier;
-    document.getElementById('login-password').value = password;
-    showToast('{{ t("login_now") }}: ' + identifier, 'info');
   }
 </script>
 {% endblock %}

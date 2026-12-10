@@ -44,37 +44,23 @@
           </span>
         {% endfor %}
       </div>
-      <a href="{{ url_for('merchant.store_settings') }}" class="text-xs font-extrabold text-[#EB1700] hover:underline shrink-0">
-        Pengaturan Toko &rsaquo;
-      </a>
+      <span class="text-[11px] font-bold text-[#606060] shrink-0">
+        {{ stall.open_time }} - {{ stall.close_time }} WIB
+      </span>
     </div>
   </section>
 
   <!-- Merchant Stall Header -->
   <section class="cc-surface p-4 space-y-3.5">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <img src="{{ url_for('static', filename='images/logo_canchill_icon.png') }}" alt="CanChill" class="h-6 w-6 object-contain" />
-        <span class="font-display font-bold text-xs text-[#606060]">Merchant</span>
-      </div>
-      <span class="px-2 py-0.5 rounded-md bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700] text-[10px] font-bold">Gerai {{ stall.stall_code }}</span>
-    </div>
-
     <div class="flex items-center gap-3">
       <img src="{{ stall.banner_url }}" alt="{{ stall.name }}" width="56" height="56" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-white border border-[#EBEBEB]" />
       <div class="min-w-0 flex-1">
-        <h1 class="font-display text-base font-extrabold text-[#191919] truncate">{{ stall.name }}</h1>
-        <p class="text-[11px] text-[#606060] truncate">{{ current_user.name }} &bull; {{ stall.open_time }} - {{ stall.close_time }} WIB</p>
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="font-display text-base font-extrabold text-[#191919] truncate">{{ stall.name }}</h1>
+          <span class="px-2 py-0.5 rounded-md bg-[#FFF0ED] border border-[#FFD2C9] text-[#EB1700] text-[10px] font-bold shrink-0">Gerai {{ stall.stall_code }}</span>
+        </div>
+        <p class="text-[11px] text-[#606060] truncate mt-0.5">{{ current_user.full_name }} &bull; &#9733; {{ "%.1f"|format(stall.rating) }}</p>
       </div>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2">
-      <a href="{{ url_for('merchant.store_settings') }}" class="min-h-[44px] rounded-xl bg-white border border-[#EBEBEB] text-[#191919] text-xs font-bold flex items-center justify-center hover:border-[#FF3008] transition">
-        Pengaturan Toko
-      </a>
-      <a href="{{ url_for('merchant.analytics') }}" class="min-h-[44px] rounded-xl bg-[#FFF0ED] border border-[#FFD2C9] text-[#191919] text-xs font-bold flex items-center justify-center hover:border-[#FF3008] transition">
-        Laporan Penjualan
-      </a>
     </div>
 
     <button type="button" onclick="openQrScannerModal()" class="w-full cc-btn-primary text-xs">
@@ -359,7 +345,7 @@
           ` : ''}
           ${o.next_status ? `
             <div class="pt-2.5 border-t border-[#EBEBEB] flex items-center gap-2">
-              ${o.order_status === 'Sudah Masuk' ? `<form method="post" action="/merchant/orders/${o.id}/cancel" onsubmit="return confirm('${i18n('confirm_cancel', 'Batalkan pesanan ini?')}');"><button type="submit" class="min-h-[44px] px-3.5 rounded-xl bg-[#F7F7F7] border border-[#FFD2C9] text-[#606060] text-xs font-bold">${i18n('reject_cancel', 'Tolak')}</button></form>` : ''}
+              ${o.order_status === 'Sudah Masuk' ? `<form method="post" action="/merchant/orders/${o.id}/cancel" onsubmit="return confirm('${i18n('confirm_cancel', 'Batalkan pesanan ini?')}');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button type="submit" class="min-h-[44px] px-3.5 rounded-xl bg-[#F7F7F7] border border-[#FFD2C9] text-[#606060] text-xs font-bold">${i18n('reject_cancel', 'Tolak')}</button></form>` : ''}
               <button type="button" onclick="advanceOrderStatus(${o.id})" class="flex-1 cc-btn-primary text-xs">${trAction(o.order_status)}</button>
             </div>
           ` : ''}

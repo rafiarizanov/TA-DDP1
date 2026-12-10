@@ -6,8 +6,8 @@
 
   <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EBEBEB]">
     <div class="min-w-0">
-      <a href="{{ url_for('merchant.dashboard') }}" class="text-xs font-bold text-[#EB1700] hover:underline">&lsaquo; {{ t('back_to_incoming') }}</a>
-      <h1 class="font-display text-lg font-extrabold text-[#191919] truncate mt-0.5">Laporan Penjualan</h1>
+      <h1 class="font-display text-lg font-extrabold text-[#191919] truncate">Laporan Penjualan</h1>
+      <p class="text-[11px] text-[#606060] truncate">{{ stall.name }} &bull; Gerai {{ stall.stall_code }}</p>
     </div>
     <a href="{{ url_for('merchant.export_analytics_csv', period=period) }}" class="cc-btn-primary text-xs shrink-0">
       Export CSV

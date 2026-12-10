@@ -6,11 +6,11 @@
 
   <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EBEBEB]">
     <div class="min-w-0">
-      <a href="{{ url_for('merchant.dashboard') }}" class="text-xs font-bold text-[#EB1700] hover:underline">&lsaquo; {{ t('back_to_incoming') }}</a>
-      <h1 class="font-display text-lg font-extrabold text-[#191919] truncate mt-0.5">{{ t('manage_menus') }}</h1>
+      <h1 class="font-display text-lg font-extrabold text-[#191919] truncate">{{ t('manage_menus') }}</h1>
+      <p class="text-[11px] text-[#606060] truncate">{{ stall.name }} &bull; {{ menu_items|length }} menu</p>
     </div>
     <button type="button" onclick="openAddMenuModal()" class="cc-btn-primary text-xs shrink-0">
-      + {{ t('add_new_menu') }}
+      {{ t('add_new_menu') }}
     </button>
   </div>
 
@@ -74,7 +74,7 @@
 <div id="merchant-menu-modal" role="dialog" aria-modal="true" aria-labelledby="mm-modal-title" class="hidden fixed inset-0 z-50 bg-[#191919]/45 flex items-end justify-center">
   <div class="bg-white w-full max-w-[440px] rounded-t-2xl border-t border-[#EBEBEB] overflow-hidden max-h-[90dvh] flex flex-col">
     <div class="p-4 border-b border-[#EBEBEB] flex items-center justify-between">
-      <h3 id="mm-modal-title" class="font-display font-extrabold text-sm text-[#191919]">{{ t('add_new_menu') }}</h3>
+      <h3 id="mm-modal-title" class="font-display font-extrabold text-sm text-[#191919]">{{ t('add_new_menu')|replace('+ ', '') }}</h3>
       <button type="button" onclick="closeMerchantMenuModal()" aria-label="Tutup modal menu" class="w-10 h-10 rounded-xl bg-[#F7F7F7] border border-[#EBEBEB] text-[#191919] flex items-center justify-center font-bold">&times;</button>
     </div>
 
@@ -167,7 +167,7 @@
   const mmForm = document.getElementById('mm-form');
 
   function openAddMenuModal() {
-    document.getElementById('mm-modal-title').textContent = '{{ t("add_new_menu") }}';
+    document.getElementById('mm-modal-title').textContent = '{{ t("add_new_menu")|replace("+ ", "") }}';
     mmForm.action = "{{ url_for('merchant.add_menu') }}";
     mmForm.reset();
     document.getElementById('mm-stock').value = 20;
@@ -177,6 +177,7 @@
   function openEditMenuModal(menu) {
     document.getElementById('mm-modal-title').textContent = '{{ t("edit_menu_title") }} ' + menu.name;
     mmForm.action = `/merchant/menus/${menu.id}/edit`;
+    document.getElementById('mm-image-file').value = '';
     document.getElementById('mm-name').value = menu.name;
     document.getElementById('mm-category').value = menu.category;
     document.getElementById('mm-filter-tag').value = menu.filter_tag;
