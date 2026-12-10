@@ -154,7 +154,13 @@
   <section class="px-4 pt-5 space-y-3" aria-label="Jelajahi Kategori">
     <div class="flex items-center justify-between">
       <h2 class="font-display text-base font-extrabold text-[#191919]">{{ 'Explore by Category' if current_lang == 'en' else 'Jelajahi Kategori' }}</h2>
-      <a href="{{ url_for('customer.all_categories') }}" class="text-xs font-bold text-[#606060] hover:text-[#FF3008] transition">{{ 'See All' if current_lang == 'en' else 'Lihat Semua' }} &rsaquo;</a>
+      <a href="{{ url_for('customer.all_categories') }}"
+         class="inline-flex items-center gap-0.5 px-2.5 py-1 -mr-2 rounded-full text-xs font-bold text-[#FF3008] hover:bg-[#FFF0ED] active:scale-95 transition-all shrink-0 group">
+        <span>{{ 'See All' if current_lang == 'en' else 'Lihat Semua' }}</span>
+        <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </a>
     </div>
 
     <div class="flex items-start gap-3 overflow-x-auto no-scrollbar pb-1" style="scroll-snap-type: x proximity;">
@@ -265,8 +271,12 @@
     <section class="space-y-3" aria-label="Populer di Kantin Fasilkom">
       <div class="flex items-center justify-between gap-2">
         <h2 class="font-display text-base font-extrabold text-[#191919]">{{ 'Popular Near You' if current_lang == 'en' else 'Populer di Kantin' }}</h2>
-        <a href="/kantin" class="text-xs font-bold text-[#FF3008] hover:underline shrink-0">
-          {{ 'See All' if current_lang == 'en' else 'Lihat Semua' }}
+        <a href="/kantin"
+           class="inline-flex items-center gap-0.5 px-2.5 py-1 -mr-2 rounded-full text-xs font-bold text-[#FF3008] hover:bg-[#FFF0ED] active:scale-95 transition-all shrink-0 group">
+          <span>{{ 'See All' if current_lang == 'en' else 'Lihat Semua' }}</span>
+          <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
         </a>
       </div>
 
@@ -346,9 +356,9 @@
       <div class="flex items-center justify-between gap-2">
         <h2 class="font-display text-[15px] font-extrabold text-[#191919]">{{ 'Order Again' if current_lang == 'en' else 'Order Lagi' }}</h2>
         <a href="{{ url_for('customer.order_history', tab='history') }}" aria-label="{{ 'View all purchase history' if current_lang == 'en' else 'Lihat semua histori pembelian' }}"
-           class="inline-flex items-center gap-1 text-xs font-bold text-[#EB1700] hover:underline">
-          <span>{{ 'All' if current_lang == 'en' else 'Semua' }}</span>
-          <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+           class="inline-flex items-center gap-0.5 px-2.5 py-1 -mr-2 rounded-full text-xs font-bold text-[#FF3008] hover:bg-[#FFF0ED] active:scale-95 transition-all shrink-0 group">
+          <span>{{ 'See All' if current_lang == 'en' else 'Lihat Semua' }}</span>
+          <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
           </svg>
         </a>
